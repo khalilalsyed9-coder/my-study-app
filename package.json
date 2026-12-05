@@ -1,8 +1,9 @@
 {
-  "name": "telegram-lecture-bot",
+  "name": "dwp-telegram-bot",
   "version": "1.0.0",
   "private": true,
-  "description": "Telegram -> Gemini -> Supabase lecture sorter for Digital Weekly Planner",
   "engines": { "node": ">=18" },
-  "dependencies": { "pdf-lib": "^1.17.1" }
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  }
 }
