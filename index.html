@@ -15,7 +15,7 @@
 /* layout fixes */
 html{max-width:100%}
 body{overflow-x:clip; max-width:100%}
-.view,.top,.topr,.bar,.card,.tg-card,.panel,.ai-box,.de-item{max-width:100%; box-sizing:border-box}
+.view,.top,.topr,.bar,.card,.gm-card,.panel,.ai-box,.de-item{max-width:100%; box-sizing:border-box}
 .top,.topr,.tabs,.tools,.nav,.weeks,.mz-bar,.mz-top,.bk-row,.ai-head,.ai-acts{flex-wrap:wrap}
 .tabs{overflow-x:visible}
 .mz-pt{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; width:100%}
@@ -54,15 +54,13 @@ body{font-family:'Cairo','Tajawal','Segoe UI',Tahoma,sans-serif;background:#1212
 @keyframes fxH{0%{box-shadow:0 0 0 0 rgba(240,120,111,0)}35%{box-shadow:0 0 18px 2px rgba(240,120,111,.4)}100%{box-shadow:inset -5px 0 16px -6px var(--hd)}}
 #vSubject .mz-pt .ib:not(.mz-star){filter:grayscale(1) opacity(.5);transition:filter .2s,color .2s,background .2s}
 #vSubject .mz-pt .ib:not(.mz-star):hover,#vSubject .mz-pt .ib:not(.mz-star):focus-visible{filter:none}
-#vSubject .mz-pt .mz-add{border-color:transparent;color:var(--muted);opacity:.7}
-#vSubject .mz-pt .mz-add:hover{border-color:var(--accent);color:var(--accent);opacity:1}
 .day.full{box-shadow:0 0 0 1px rgba(245,179,1,.5),0 0 26px rgba(245,179,1,.18)}
 .day.full .medal{filter:drop-shadow(0 0 8px rgba(245,179,1,.8))}
 
 /* ===== v15 matte charcoal: no blue backgrounds, !important so older rules can't win ===== */
 html,body{background:#121212!important;color:#e4e4e7!important}
-.card,.tg-card,.panel,.tile,.day,.de-item,.ai-box,.ai-dlg,.backup,.chartbox,.editp,.mz-pt,.mz-c,.grp{background-color:#1e1e1e!important}
-.card,.tg-card,.panel,.tile,.de-item,.ai-box,.ai-dlg,.backup,.chartbox,.editp{border-color:#2e2e2e!important}
+.card,.gm-card,.panel,.tile,.day,.de-item,.ai-box,.ai-dlg,.backup,.chartbox,.editp,.mz-pt,.mz-c,.grp{background-color:#1e1e1e!important}
+.card,.gm-card,.panel,.tile,.de-item,.ai-box,.ai-dlg,.backup,.chartbox,.editp{border-color:#2e2e2e!important}
 input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#27272a!important;color:#e4e4e7!important;border-color:#2e2e2e!important}
 .btn,.tab,.wk,.mz-f,.seg button,.pbtn{background-color:#27272a!important;color:#e4e4e7!important;border:1px solid #2e2e2e}
 .btn.qb{border-color:var(--accent)}
@@ -112,7 +110,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 .tr-box[data-d="3"]{font-size:.85em;color:#c4c4cc}
 /* v17: layers - every pop-up window above everything, sticky HUD below them */
 .ai-modal,.ai-zoom,.tr-modal{z-index:10000!important}
-.tg-toast{z-index:10001!important}
+.gm-toast{z-index:10001!important}
 #vSubject .mz-hud,.mz-hud{z-index:100!important}
 #topLine{z-index:100!important}
 #qSave{background-color:rgba(95,196,168,.2)!important;color:#7fd8c0!important;border-color:var(--accent)!important;font-weight:800}
@@ -127,7 +125,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 .mz-crumb{font-size:.8rem;color:var(--accent);font-weight:700;padding:2px 6px;overflow-wrap:anywhere}
 .gk-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border:1px solid rgba(128,128,128,.35);border-radius:10px;margin:6px 0}
 .gk-row.best{border-color:rgba(95,196,168,.9);box-shadow:0 0 0 1px rgba(95,196,168,.5)}
-.gk-row .tg-in{flex:1 1 120px;min-width:0}
+.gk-row .gm-in{flex:1 1 120px;min-width:0}
 .gk-badge{font-size:.8rem;font-weight:700;flex:1 1 100%}
 .gk-mask{font-size:.8rem;opacity:.7;direction:ltr}
 </style><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
@@ -443,29 +441,51 @@ button.ai-s{width:32px; height:32px}
 .ai-src{font-size:.82rem; color:var(--muted); max-height:4.8em; overflow:auto; overflow-wrap:anywhere}
 .ai-ans{overflow:auto; min-height:60px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext}
 .mz-empty{padding:18px; text-align:center; color:var(--muted)}
-/* telegram quiz */
-.tg-card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; display:grid; gap:10px; min-width:0}
-.tg-card h3{margin:0; font-size:1rem; font-weight:700}
-.tg-in{display:block; width:100%; min-width:0; border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--bg); color:var(--fg); font:inherit; line-height:1.6}
-textarea.tg-in{resize:vertical; min-height:90px}
-.tg-lbl{display:grid; gap:4px; font-size:.82rem; color:var(--muted); font-weight:600; min-width:0}
-.tg-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:0}
-.tg-row .tg-in{flex:1 1 180px}
-.tg-opt{display:flex; gap:8px; align-items:center; min-width:0}
-.tg-opt .tg-in{flex:1}
-.tg-radio{flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); cursor:pointer}
-.tg-cnt{font-size:.75rem; color:var(--muted); font-variant-numeric:tabular-nums; direction:ltr; text-align:end}
-.tg-cnt.over{color:#C0392B; font-weight:700}
-.tg-msg{min-height:1.4em; font-size:.9rem; font-weight:700; color:var(--muted); overflow-wrap:anywhere}
-.tg-msg.ok{color:#1F9C4F} .tg-msg.err{color:#C0392B}
+/* shared cards and fields */
+.gm-card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; display:grid; gap:10px; min-width:0}
+.gm-card h3{margin:0; font-size:1rem; font-weight:700}
+.gm-in{display:block; width:100%; min-width:0; border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--bg); color:var(--fg); font:inherit; line-height:1.6}
+textarea.gm-in{resize:vertical; min-height:90px}
+.gm-lbl{display:grid; gap:4px; font-size:.82rem; color:var(--muted); font-weight:600; min-width:0}
+.gm-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:0}
+.gm-row .gm-in{flex:1 1 180px}
+.gm-msg{min-height:1.4em; font-size:.9rem; font-weight:700; color:var(--muted); overflow-wrap:anywhere}
+.gm-msg.ok{color:#1F9C4F} .gm-msg.err{color:#C0392B}
 .mz-row{flex-wrap:wrap}
-.mz-add{border:1px solid var(--mzline); background:transparent; color:var(--mzfg); border-radius:8px; padding:4px 10px; font-weight:700; font-size:.82rem; line-height:1.4; white-space:nowrap}
-.mz-add:hover{border-color:var(--accent); color:var(--accent)}
-.tg-opt{flex-wrap:wrap}
-.tg-opt .tg-in{flex:1 1 180px}
-.tg-evil{flex:none; font-size:.8rem; padding:4px 10px; white-space:nowrap}
-.tg-evil:disabled{opacity:.5}
-.tg-toast{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:50; background:#0E1514; color:#fff; border:1px solid var(--accent); border-radius:99px; padding:8px 18px; font-weight:700; font-size:.88rem; max-width:90vw; width:max-content; text-align:center; pointer-events:none}
+.gm-toast{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:50; background:#0E1514; color:#fff; border:1px solid var(--accent); border-radius:99px; padding:8px 18px; font-weight:700; font-size:.88rem; max-width:90vw; width:max-content; text-align:center; pointer-events:none}
+
+/* daily achievement */
+.dy-row{display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; margin:0 0 14px}
+.dy-card{min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; padding:12px 6px 10px; background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:0 10px 24px -16px var(--dc)}
+.dy-card .dy-ring{display:block; width:100%; max-width:116px; height:auto}
+.dy-t{font-weight:800; font-size:.86rem; margin-top:2px; overflow-wrap:anywhere}
+.dy-s{font-size:.74rem; color:var(--muted); font-weight:600; overflow-wrap:anywhere}
+.dy-pill{font-size:.7rem; font-weight:800; white-space:normal; line-height:1.35; font-variant-numeric:tabular-nums; padding:2px 10px; border-radius:99px; background:color-mix(in srgb, var(--dc) 14%, transparent); margin-top:4px; direction:ltr; unicode-bidi:isolate}
+.dy-chart{margin-bottom:10px}
+.dy-chart .ch{flex-wrap:wrap; gap:8px}
+.dy-chips{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 8px}
+.dy-chip{font-size:.78rem; font-weight:700; color:var(--muted); background:var(--bg); border:1px solid var(--line); border-radius:99px; padding:2px 10px; font-variant-numeric:tabular-nums}
+.dy-host{position:relative; width:100%; min-height:200px; overflow:hidden}
+.dy-svg{display:block; max-width:100%; touch-action:manipulation}
+.dy-grid{stroke:var(--line); stroke-width:1}
+.dy-goal{stroke:#c792ea; stroke-width:1.2; stroke-dasharray:5 5; opacity:.85}
+.dy-gl{font-size:10px; fill:#c792ea; font-weight:700}
+.dy-ax{font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums}
+.dy-at{font-size:11px; fill:var(--muted); font-weight:700}
+.dy-line{fill:none; stroke:#4fc2b1; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round}
+.dy-dot{fill:#4fc2b1; stroke:var(--surface); stroke-width:2; pointer-events:none}
+.dy-dot.now{fill:#fbbf24}
+.dy-dot.sel{stroke:var(--fg); stroke-width:2.5}
+.dy-hit{fill:transparent; cursor:pointer; outline:none}
+.dy-hit:focus-visible{stroke:var(--accent); stroke-width:2}
+.dy-tip{position:absolute; z-index:5; pointer-events:none; background:var(--surface); border:1px solid var(--accent); border-radius:12px; padding:8px 12px; min-width:150px; max-width:80%; box-shadow:0 10px 24px -8px rgba(0,0,0,.55); font-size:.8rem}
+.dy-tt{color:var(--muted); font-weight:600; margin-bottom:2px}
+.dy-tv{font-weight:800; font-size:1.05rem; margin-bottom:4px; font-variant-numeric:tabular-nums}
+.dy-tl{display:flex; align-items:center; gap:6px; font-weight:600}
+.dy-tl i{width:9px; height:9px; border-radius:50%; flex:none}
+.dy-tl span{flex:1}
+.dy-tl b{font-variant-numeric:tabular-nums}
+.dy-empty{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); padding:0 24px; pointer-events:none; font-weight:600}
 </style>
 
 <header class="top">
@@ -485,8 +505,8 @@ textarea.tg-in{resize:vertical; min-height:90px}
 <section class="backup" id="advBox" hidden>
   <h2>⚙️ إعدادات متقدمة · Advanced</h2>
   <p class="bk-help">اتصال Supabase (يُستخدم الافتراضي المدمج إن تركتها كما هي) · Supabase connection</p>
-  <label class="tg-lbl"><span>Supabase URL</span><input type="text" id="advUrl" class="tg-in" dir="ltr" spellcheck="false"></label>
-  <label class="tg-lbl"><span>Supabase Anon Key</span><input type="password" id="advKey" class="tg-in" dir="ltr" spellcheck="false"></label>
+  <label class="gm-lbl"><span>Supabase URL</span><input type="text" id="advUrl" class="gm-in" dir="ltr" spellcheck="false"></label>
+  <label class="gm-lbl"><span>Supabase Anon Key</span><input type="password" id="advKey" class="gm-in" dir="ltr" spellcheck="false"></label>
   <div class="bk-row">
     <button class="btn" id="advSave" type="button">حفظ وإعادة تحميل</button>
     <button class="btn" id="advReset" type="button">رجوع للافتراضي</button>
@@ -510,8 +530,8 @@ textarea.tg-in{resize:vertical; min-height:90px}
 </section>
 
 <div class="view" id="vChallenge">
-<section class="tg-card" id="planGen" style="margin:0 0 14px"></section>
-<section class="tg-card" id="taskDes" style="margin:0 0 14px"></section>
+<section class="gm-card" id="planGen" style="margin:0 0 14px"></section>
+<section class="gm-card" id="taskDes" style="margin:0 0 14px"></section>
 <div class="bar">
   <div class="ttl">
     <h1 id="h1"></h1>
@@ -570,7 +590,8 @@ textarea.tg-in{resize:vertical; min-height:90px}
 <div class="view" id="vOverview" hidden></div>
 <div class="view" id="vPins" hidden></div>
 <div class="view" id="vSubject" hidden></div>
-<div class="view" id="vTelegram" hidden></div>
+<div class="view" id="vDaily" hidden></div>
+<div class="view" id="vGemini" hidden></div>
 <div class="view" id="vGerman" hidden></div>
 
 <script>
@@ -851,7 +872,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     }) };
   }
 
-  var RESERVED = ['challenge', 'overview', 'pins', 'telegram', 'german', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
+  var RESERVED = ['challenge', 'daily', 'overview', 'pins', 'gemini', 'german', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
   function cleanLog(a) {
     if (!Array.isArray(a)) return [];
     return a.slice(0, 500).map(function (e) {
@@ -1002,7 +1023,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   function mirrorNow() {
     clearTimeout(mirrorTimer); mirrorDirty = false;
     var at = Date.now();
-    var snap = { S: S, DE: (typeof DE !== 'undefined' ? DE : null), TGS: (typeof TGS !== 'undefined' ? TGS : null), at: at };
+    var snap = { S: S, DE: (typeof DE !== 'undefined' ? DE : null), GS: (typeof GS !== 'undefined' ? GS : null), D: (typeof DAILY !== 'undefined' ? DAILY : null), at: at };
     return idbPut('state', snap).then(function () { lastMirrorAt = at; return at; });
   }
   function mirrorLater() {
@@ -1017,7 +1038,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   function idbSaveFile(key, file) {
     if (!persistAsked) { persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
     return idbPut(key, file).then(function () { idbFiles[key] = 1; }, function (e) {
-      tgToast('⚠️ ' + (S && S.lang === 'en' ? 'Could not store the PDF in the browser database: ' : 'تعذّر حفظ ملف PDF في قاعدة بيانات المتصفح: ') + ((e && e.message) || '?'), 6000);
+      toast('⚠️ ' + (S && S.lang === 'en' ? 'Could not store the PDF in the browser database: ' : 'تعذّر حفظ ملف PDF في قاعدة بيانات المتصفح: ') + ((e && e.message) || '?'), 6000);
     }).then(function () { return cloudUploadFile(key, file); });
   }
 
@@ -1072,7 +1093,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     cloudPushing = true;
     var uid = cloudUid, seq = cloudSeq, at = Date.now();
     /* Deep-merge on write: start from what the cloud row already holds, so keys this code version does not know (newer tabs, bot fields) are never dropped */
-    var main = Object.assign({}, remoteSnap || {}, { format: 'dwp-challenge40', version: 2, _v: 3, lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, german: DE, settings: tgSettingsOut(), _at: at });
+    var main = Object.assign({}, remoteSnap || {}, { format: 'dwp-challenge40', version: 2, _v: 3, lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, german: DE, settings: gsOut(), daily: DAILY, _at: at });
     delete main.images;
     var keys = Object.keys(imgMem).filter(function (k) { return typeof imgMem[k] === 'string' && imgMem[k]; }).sort();
     var sig = keys.map(function (k) { return k + ':' + imgMem[k].length; }).join('|');
@@ -1091,7 +1112,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       if (cloudUid) cloudRetry = setTimeout(cloudPush, 10000);
     }).then(function () {
       cloudPushing = false; cloudPaint();
-      if (conflict && cloudUid) { cloudAgain = false; setTimeout(function () { cloudSync(true); }, 50); return; }   /* someone else (Telegram bot / another device) wrote first: pull + merge, then push again */
+      if (conflict && cloudUid) { cloudAgain = false; setTimeout(function () { cloudSync(true); }, 50); return; }   /* someone else (another device) wrote first: pull + merge, then push again */
       if (cloudUid && cloudState !== 'err' && (cloudAgain || cloudMeta.dirty)) { cloudAgain = false; cloudTimer = setTimeout(cloudPush, 300); }
     });
   }
@@ -1123,7 +1144,6 @@ textarea.tg-in{resize:vertical; min-height:90px}
   }
   /* ---------- live sync: Supabase Realtime (instant) + a check every 10 seconds as a fallback ---------- */
   var liveBusy = false, liveTimer = null, liveChan = null, liveOn = false;
-  function lecMap() { var o = {}; S.study.subjects.forEach(function (s) { s.lectures.forEach(function (l) { o[l.id] = { name: l.name, sub: s.name[S.lang], n: (l.cards || []).length }; }); }); return o; }
   function cloudLive() {
     if (!sb || !cloudUid || !cloudReady || cloudPushing || cloudSyncing || liveBusy || cloudMeta.dirty || document.hidden) return;
     var ae = document.activeElement;
@@ -1165,29 +1185,24 @@ textarea.tg-in{resize:vertical; min-height:90px}
       if (!main) {
         /* empty cloud: seed it only if this device holds real data. A fresh, untouched app never writes its defaults over the cloud */
         cloudReady = true;
-        if (hadLS || tgHas()) { cloudMeta.dirty = true; return cloudPush(); }
+        if (hadLS || gsHas()) { cloudMeta.dirty = true; return cloudPush(); }
         cloudState = 'ok'; cloudErr = ''; return;
       }
       var snap0 = Object.assign({}, main); delete snap0.images; remoteSnap = snap0;
       var rev = +main._at || 0, newer = rev !== cloudMeta.rev;
-      if (!newer) { cloudReady = true; if (!main.settings && tgHas()) cloudMeta.dirty = true; if (cloudMeta.dirty) return cloudPush(); cloudState = 'ok'; cloudErr = ''; return; }
+      if (!newer) { cloudReady = true; if (!main.settings && gsHas()) cloudMeta.dirty = true; if (cloudMeta.dirty) return cloudPush(); cloudState = 'ok'; cloudErr = ''; return; }
       if (media && media.images) main.images = media.images;
-      var merge = cloudMeta.dirty || (!cloudMeta.rev && hadLS), ok = false, before = light ? lecMap() : null;
+      var merge = cloudMeta.dirty || (!cloudMeta.rev && hadLS), ok = false;
       cloudQuiet = true;
       try { ok = applyRestore(main, merge ? 'merge' : 'replace', true); } finally { cloudQuiet = false; }
       if (!ok) throw new Error('invalid remote data');
-      if (!main.settings && tgHas()) merge = true;   /* old cloud row without settings: push ours */
-      if (before) {
-        var after = lecMap(), fresh = Object.keys(after).filter(function (k) { return !before[k]; }), grown = Object.keys(after).filter(function (k) { return before[k] && after[k].n > before[k].n; });
-        if (fresh.length) tgToast('📥 ' + (S.lang === 'en' ? 'New lecture from Telegram: ' : 'وصلت محاضرة جديدة من تيليجرام: ') + after[fresh[fresh.length - 1]].name + ' · ' + after[fresh[fresh.length - 1]].sub + (fresh.length > 1 ? ' (+' + (fresh.length - 1) + ')' : ''), 6000);
-        else if (grown.length) tgToast('📥 ' + (S.lang === 'en' ? 'Lecture updated from Telegram: ' : 'تحديث محاضرة من تيليجرام: ') + after[grown[0]].name, 5000);
-      }
+      if (!main.settings && gsHas()) merge = true;   /* old cloud row without settings: push ours */
       cloudMeta.rev = rev; cloudReady = true;
       if (merge) { cloudMeta.dirty = true; cloudMetaSave(); return cloudPush(); }
       cloudMeta.dirty = false; cloudMetaSave(); cloudState = 'ok'; cloudErr = '';
     }).catch(function (e) {
       cloudState = 'err'; cloudErr = cloudWhy(e);
-      if (!cloudWarned) { cloudWarned = true; tgToast('☁️ ' + cloudErr, 7000); }
+      if (!cloudWarned) { cloudWarned = true; toast('☁️ ' + cloudErr, 7000); }
       if (cloudUid) setTimeout(cloudSync, 15000);
     }).then(function () { cloudSyncing = false; cloudPaint(); });
   }
@@ -1208,7 +1223,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       cloudSetUrl(key, sb.storage.from('pdfs').getPublicUrl(path).data.publicUrl + '?v=' + Date.now());
     }).catch(function (e) {
       cloudState = 'err'; cloudErr = cloudWhy(e); cloudPaint();
-      tgToast('☁️ ' + (S && S.lang === 'en' ? 'PDF cloud upload failed: ' : 'تعذّر رفع الملف إلى السحابة: ') + cloudErr, 8000);
+      toast('☁️ ' + (S && S.lang === 'en' ? 'PDF cloud upload failed: ' : 'تعذّر رفع الملف إلى السحابة: ') + cloudErr, 8000);
     });
   }
   function cloudFetchFile(ref, name) {
@@ -1224,12 +1239,12 @@ textarea.tg-in{resize:vertical; min-height:90px}
   function authShow(note, offerLocal) {
     authHide();
     var en = S && S.lang === 'en';
-    var us = h('input', { type: 'text', class: 'tg-in', dir: 'ltr', autocomplete: 'username', autocapitalize: 'none', placeholder: en ? 'Username' : 'اسم المستخدم', 'aria-label': 'Username' });
-    var pw = h('input', { type: 'password', class: 'tg-in', dir: 'ltr', autocomplete: 'current-password', placeholder: en ? 'Password' : 'كلمة المرور', 'aria-label': 'Password' });
+    var us = h('input', { type: 'text', class: 'gm-in', dir: 'ltr', autocomplete: 'username', autocapitalize: 'none', placeholder: en ? 'Username' : 'اسم المستخدم', 'aria-label': 'Username' });
+    var pw = h('input', { type: 'password', class: 'gm-in', dir: 'ltr', autocomplete: 'current-password', placeholder: en ? 'Password' : 'كلمة المرور', 'aria-label': 'Password' });
     var rm = h('input', { type: 'checkbox', id: 'lockRem' }); rm.checked = true;
-    var msg = h('div', { class: 'tg-msg' + (note ? ' err' : ''), role: 'status', text: note || '' });
+    var msg = h('div', { class: 'gm-msg' + (note ? ' err' : ''), role: 'status', text: note || '' });
     var go = h('button', { class: 'pbtn', type: 'submit', text: en ? 'Unlock 🔓' : 'دخول 🔓' });
-    var form = h('form', { class: 'tg-card', style: 'width:100%;max-width:360px;margin:0' }, [
+    var form = h('form', { class: 'gm-card', style: 'width:100%;max-width:360px;margin:0' }, [
       h('h2', { style: 'margin:0;text-align:center', text: en ? '🔒 Planner locked' : '🔒 المخطط مقفل' }), us, pw,
       h('label', { style: 'display:flex;gap:8px;align-items:center;cursor:pointer' }, [rm, h('span', { text: en ? 'Remember me on this device' : 'تذكر دخولي على هذا الجهاز' })]), go, msg]);
     form.addEventListener('submit', function (ev) {
@@ -1237,7 +1252,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       if (us.value.trim().toLowerCase() === LOCK_USER && pw.value === LOCK_PASS) {
         try { if (rm.checked) localStorage.setItem(LS_LOCK, '1'); else localStorage.removeItem(LS_LOCK); } catch (e) {}
         cloudStart();
-      } else { msg.className = 'tg-msg err'; msg.textContent = en ? 'Wrong username or password.' : 'اسم المستخدم أو كلمة المرور غير صحيحة.'; pw.value = ''; pw.focus(); }
+      } else { msg.className = 'gm-msg err'; msg.textContent = en ? 'Wrong username or password.' : 'اسم المستخدم أو كلمة المرور غير صحيحة.'; pw.value = ''; pw.focus(); }
     });
     var box = h('div', { id: 'authBox', dir: en ? 'ltr' : 'rtl', style: 'position:fixed;inset:0;z-index:20000;background:#121212;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto' }, [form]);
     document.body.appendChild(box); us.focus();
@@ -1693,7 +1708,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   /* ---------- backup ---------- */
   var pendingDe = null, impArmed = false, impTimer = null, pendingState = null, downloads = null;
   function exportJSON() {
-    return JSON.stringify({ format: 'dwp-challenge40', version: 2, exportedAt: new Date().toISOString(), lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, images: imgMem, german: DE }, null, 2);
+    return JSON.stringify({ format: 'dwp-challenge40', version: 2, exportedAt: new Date().toISOString(), lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, images: imgMem, german: DE, daily: DAILY }, null, 2);
   }
   function setMsg(m) { $('bkMsg').textContent = m || ''; }
   function disarm() {
@@ -1771,7 +1786,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   /* ---------- tabs and study tracking ---------- */
   var TS = {
     ar: {
-      tabsLbl: 'الأقسام', tabChallenge: 'التحدي اليومي', tabOverview: 'المنهاج العام',
+      tabsLbl: 'الأقسام', tabChallenge: 'التحدي اليومي', tabDaily: 'الإنجاز اليومي 📈', tabOverview: 'المنهاج العام',
       ovTitle: 'نظرة شاملة على المنهاج', ovSub: 'نسبة الإتمام = متوسط نسبة الصفحات ونسبة أسئلة الدورات.',
       overall: 'إتمام المنهاج', pages: 'الصفحات', questions: 'أسئلة الدورات',
       done: 'المنجز', rem: 'المتبقي', total: 'الإجمالي', subject: 'المادة', all: 'كل المواد', subjOverall: 'إتمام المادة',
@@ -1788,7 +1803,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       back: 'رجوع إلى المحاضرات', imp: 'استيراد نقاط (نص/MD)', impHint: 'الصق النص هنا: كل سطر غير فارغ يصبح بطاقة مستقلة، ويتم تنظيف رموز مثل # و - في بداية السطر تلقائياً.', impBtn: 'تحويل إلى بطاقات', impDone: function (n) { return 'أُضيفت ' + n + ' بطاقة.'; }, impNone: 'لم أجد نصاً صالحاً للتحويل.', impHead: 'نقاط مستوردة', noPts: 'لا توجد نقاط لهذه المحاضرة بعد. استخدم زر الاستيراد لإضافتها.', noMatch: 'لا توجد نقاط بهذا التصنيف.', mzSum: function (d, t, p) { return 'أتممت ' + d + ' من أصل ' + t + ' نقطة = ' + p + '%'; }, pts: 'نقطة'
     },
     en: {
-      tabsLbl: 'Sections', tabChallenge: 'Daily Challenge', tabOverview: 'Curriculum',
+      tabsLbl: 'Sections', tabChallenge: 'Daily Challenge', tabDaily: 'Daily Achievement 📈', tabOverview: 'Curriculum',
       ovTitle: 'Curriculum overview', ovSub: 'Completion = average of the pages % and the course-questions %.',
       overall: 'Curriculum completion', pages: 'Pages', questions: 'Course questions',
       done: 'Done', rem: 'Remaining', total: 'Total', subject: 'Subject', all: 'All subjects', subjOverall: 'Subject completion',
@@ -1831,7 +1846,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     for (var i = 0; i < S.study.subjects.length; i++) if (S.study.subjects[i].id === id) return S.study.subjects[i];
     return null;
   }
-  function tabIds() { return ['challenge', 'overview', 'telegram', 'german'].concat(S.study.subjects.map(function (s) { return s.id; })); }
+  function tabIds() { return ['challenge', 'daily', 'overview', 'gemini', 'german'].concat(S.study.subjects.map(function (s) { return s.id; })); }
   function tabFromHash() {
     var x = (location.hash || '').replace(/^#/, '');
     return tabIds().indexOf(x) > -1 ? x : 'challenge';
@@ -1880,7 +1895,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     nav.innerHTML = '';
     nav.setAttribute('aria-label', t.tabsLbl);
     tabIds().forEach(function (id) {
-      var label = id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'telegram' ? G().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : subById(id).name[S.lang];
+      var label = id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : subById(id).name[S.lang];
       var b = h('button', { class: 'tab', type: 'button', text: label });
       if (id === tab) { b.setAttribute('aria-current', 'page'); cur = b; }
       b.addEventListener('click', function () { setTab(id); });
@@ -1897,9 +1912,10 @@ textarea.tg-in{resize:vertical; min-height:90px}
     $('vChallenge').hidden = tab !== 'challenge';
     $('vOverview').hidden = tab !== 'overview';
     $('vPins').hidden = tab !== 'pins';
-    $('vSubject').hidden = (tab === 'challenge' || tab === 'overview' || tab === 'pins' || tab === 'telegram' || tab === 'german');
+    $('vSubject').hidden = (tab === 'challenge' || tab === 'daily' || tab === 'overview' || tab === 'pins' || tab === 'gemini' || tab === 'german');
     $('vGerman').hidden = tab !== 'german';
-    $('vTelegram').hidden = tab !== 'telegram';
+    $('vDaily').hidden = tab !== 'daily';
+    $('vGemini').hidden = tab !== 'gemini';
     if (tab === 'challenge') {
       renderPlan(); renderDesigner();
       renderChart();
@@ -1912,7 +1928,8 @@ textarea.tg-in{resize:vertical; min-height:90px}
     setTop(null);
     if (tab === 'overview') renderOverview();
     else if (tab === 'pins') renderPins();
-    else if (tab === 'telegram') renderTelegram();
+    else if (tab === 'daily') renderDaily();
+    else if (tab === 'gemini') renderGemini();
     else if (tab === 'german') renderGerman();
     else if (tab !== 'challenge') renderSubject(tab);
   }
@@ -2029,7 +2046,8 @@ textarea.tg-in{resize:vertical; min-height:90px}
       var n = Math.round(Number(qi.value)), r = sub.qTotal - qDone(sub), msg = null;
       if (!(n >= 1) || r <= 0) { flash = { id: 'q', text: t.invalid }; focusId = key; renderStudyView(); return; }
       if (n > r) { n = r; msg = t.capped(r); }
-      sub.qLog.push({ id: uid(), n: n, t: Date.now() });
+      var qe = { id: uid(), n: n, t: Date.now() };
+      sub.qLog.push(qe); dailyAdd('q', n * PT_Q, qe.id);
       save(); flash = msg ? { id: 'q', text: msg } : null; focusId = key; renderStudyView();
     });
     tools.appendChild(qf);
@@ -2144,7 +2162,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   var AI = {
     ar: {
       up: 'رفع PDF واستخراج البطاقات الذكي 📄✨', busy: 'جاري تحليل المحاضرة واستخراج البطاقات...', cancel: 'إلغاء', other: 'بطاقات عامة',
-      noKey: 'أضف مفتاح Gemini API أولاً من الإعدادات في تبويب اختبارات تيليجرام.', notPdf: 'اختر ملف PDF.', big: 'الملف أكبر من 300MB.',
+      noKey: 'أضف مفتاح Gemini API أولاً من تبويب Gemini.', notPdf: 'اختر ملف PDF.', big: 'الملف أكبر من 300MB.',
       one: 'يوجد ملف قيد التحليل الآن، انتظر حتى ينتهي.', done: function (n, k) { return 'أُضيفت ' + n + ' بطاقة ضمن ' + k + ' فكرة فرعية. قارنها بالمحاضرة للتأكد.'; },
       partial: ' تنبيه: الاستخراج لم يكتمل، قد تنقص معلومات من آخر الملف.', full: ' بلغت المحاضرة الحد الأقصى 3000 بطاقة.', none: 'لم تُضف أي بطاقة جديدة.',
       fail: 'فشل التحليل: ', noSave: ' تعذّر الحفظ في المتصفح (المساحة ممتلئة).', gone: 'لم تعد المحاضرة موجودة.',
@@ -2155,7 +2173,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     },
     en: {
       up: 'Upload PDF and extract smart cards 📄✨', busy: 'Analyzing the lecture and extracting cards...', cancel: 'Cancel', other: 'General cards',
-      noKey: 'Add a Gemini API key first in the settings of the Telegram Quizzes tab.', notPdf: 'Choose a PDF file.', big: 'The file is over 300MB.',
+      noKey: 'Add a Gemini API key first in the Gemini tab.', notPdf: 'Choose a PDF file.', big: 'The file is over 300MB.',
       one: 'A file is already being analyzed.', done: function (n, k) { return 'Added ' + n + ' cards in ' + k + ' sub-topics. Check them against the lecture.'; },
       partial: ' Warning: extraction did not finish; the end of the file may be missing.', full: ' The lecture reached the 3000 card limit.', none: 'No new cards were added.',
       fail: 'Analysis failed: ', noSave: ' Could not save in the browser (storage is full).', gone: 'The lecture no longer exists.',
@@ -2182,24 +2200,24 @@ textarea.tg-in{resize:vertical; min-height:90px}
     return null;
   }
   function gkSwitch(key, kind, tried) {
-    var cur = null; TGS.gkeys.forEach(function (k) { if (k.key === key) cur = k; });
+    var cur = null; GS.gkeys.forEach(function (k) { if (k.key === key) cur = k; });
     if (cur) { tried[cur.id] = 1; gkStat[cur.id] = { s: kind, ms: 0, at: Date.now() }; }
-    var n = TGS.gkeys.length, start = cur ? TGS.gkeys.indexOf(cur) : -1, nx = null;
-    for (var i = 1; i <= n; i++) { var c = TGS.gkeys[(start + i + n) % n]; if (c && !tried[c.id]) { nx = c; break; } }
+    var n = GS.gkeys.length, start = cur ? GS.gkeys.indexOf(cur) : -1, nx = null;
+    for (var i = 1; i <= n; i++) { var c = GS.gkeys[(start + i + n) % n]; if (c && !tried[c.id]) { nx = c; break; } }
     if (!nx) return false;
-    TGS.gact = nx.id; TGS.gkey = nx.key; tgSave();
-    tgToast('🔄 ' + (S.lang === 'en' ? 'Switched to key: ' : 'تم التبديل تلقائياً إلى المفتاح: ') + (nx.name || ('…' + nx.key.slice(-4))), 3500);
-    if (tab === 'telegram') renderTelegram();
+    GS.gact = nx.id; GS.gkey = nx.key; gsSave();
+    toast('🔄 ' + (S.lang === 'en' ? 'Switched to key: ' : 'تم التبديل تلقائياً إلى المفتاح: ') + (nx.name || ('…' + nx.key.slice(-4))), 3500);
+    if (tab === 'gemini') renderGemini();
     return true;
   }
   function geminiCall(contents, ctl, ms, fast) {
     var cfg = { temperature: 0.2 };
-    var model = (TGS.gmodel || GEMINI_DEF).replace(/^models\//, '');
+    var model = (GS.gmodel || GEMINI_DEF).replace(/^models\//, '');
     if (fast && /gemini-(3|flash)/.test(model)) cfg.thinkingConfig = { thinkingLevel: 'low' };
     var timer = ms ? setTimeout(function () { ctl.abort(); }, ms) : null;
     var tried = {};
     function attempt() {
-      var key = TGS.gkey;
+      var key = GS.gkey;
       return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
         method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({ contents: contents, generationConfig: cfg })
@@ -2263,7 +2281,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     S.study.subjects.forEach(function (s) { s.lectures.forEach(function (l) { if (l.id === id) found = l; }); });
     return found;
   }
-  function refreshLec(id) { if (curLec && curLec.id === id && tab !== 'telegram') renderStudyView(); }
+  function refreshLec(id) { if (tab === 'gemini') { renderGemini(); return; } if (curLec && curLec.id === id) renderStudyView(); }
   function trySave() { try { localStorage.setItem(LS, JSON.stringify(S)); mirrorLater(); return true; } catch (e) { return false; } }
 
   /* ----- numbers & percentages detection (Arabic + Latin digits, %, measures, ages) ----- */
@@ -2334,7 +2352,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var id = l.id, a = A();
     function say(ok, text) { auditMsg[id] = { ok: ok, text: text }; refreshLec(id); }
     if (pdfJob) return say(false, a.one);
-    if (!TGS.gkey) return say(false, a.noKey);
+    if (!GS.gkey) return say(false, a.noKey);
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return say(false, a.notPdf);
     pdfMem[id] = file; idbSaveFile('lec:' + id, file); delete auditRes[id]; delete auditMsg[id];
     var ctl = new AbortController(), job = pdfJob = { id: id, ctl: ctl, paused: false, idx: 0, count: 0, from: 0, to: 0, book: file.name, err: '', added: 0, groups: {} };
@@ -2379,16 +2397,16 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var b = h('button', { class: 'pbtn ai-up', type: 'button', text: dt('تدقيق شامل وكشف النواقص 🛡️', 'Full audit: find missing points 🛡️') }); b.disabled = !!pdfJob;
     var inp = h('input', { type: 'file', accept: '.pdf,application/pdf', hidden: '' });
     b.addEventListener('click', function () {
-      if (!TGS.gkey) { auditMsg[l.id] = { ok: false, text: a.noKey }; return renderStudyView(); }
+      if (!GS.gkey) { auditMsg[l.id] = { ok: false, text: a.noKey }; return renderStudyView(); }
       if (pdfMem[l.id]) startAudit(l, pdfMem[l.id]); else inp.click();
     });
     inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; inp.value = ''; if (f) startAudit(l, f); });
     kids.push(b, inp, h('div', { class: 'mz-mini', dir: 'auto', text: pdfMem[l.id] ? dt('ملف المحاضرة في ذاكرة الجلسة: ', 'Lecture PDF in session memory: ') + pdfMem[l.id].name : dt('لا يوجد PDF في ذاكرة الجلسة؛ سيُطلب منك اختياره من جهازك.', 'No PDF in session memory; you will be asked to pick it.') }));
-    var m = auditMsg[l.id]; if (m && m.text) kids.push(h('div', { class: 'tg-msg ' + (m.ok ? 'ok' : 'err'), role: 'status', text: m.text }));
+    var m = auditMsg[l.id]; if (m && m.text) kids.push(h('div', { class: 'gm-msg ' + (m.ok ? 'ok' : 'err'), role: 'status', text: m.text }));
     var r = auditRes[l.id];
     if (r) {
       kids.push(h('div', { class: 'mz-pc', text: dt('دقة وشمولية الاستخراج: ', 'Extraction accuracy: ') + r.pct + '%' }));
-      if (!r.missing.length) kids.push(h('div', { class: 'tg-msg ok', text: dt('✓ لا توجد نواقص: كل معلومات الملف موجودة في البطاقات.', '✓ Nothing missing.') }));
+      if (!r.missing.length) kids.push(h('div', { class: 'gm-msg ok', text: dt('✓ لا توجد نواقص: كل معلومات الملف موجودة في البطاقات.', '✓ Nothing missing.') }));
       else {
         var all = h('button', { class: 'btn qb', type: 'button', text: dt('إضافة الكل إلى أماكنها ➕', 'Add all to their places ➕') + ' (' + r.missing.length + ')' });
         all.addEventListener('click', function () { r.missing.slice().forEach(function (z) { addMissing(l, z); }); save(); renderStudyView(); });
@@ -2458,7 +2476,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   }
   function makeMap(l) {
     var id = l.id, ts = selTitles(l); if (!ts.length || mapBusy[id]) return;
-    if (!TGS.gkey) { tgToast(A().noKey); return; }
+    if (!GS.gkey) { toast(A().noKey); return; }
     var ctl = mapBusy[id] = new AbortController(); renderStudyView();
     var body = ts.map(function (t) { return '## ' + (t || A().other) + '\n' + (l.cards || []).filter(function (c) { return (c.g || '') === t; }).map(function (c) { return '- ' + c.t; }).join('\n'); }).join('\n\n').slice(0, 24000);
     var prompt = 'أنت خبير تنظيم معرفي طبي. حوّل الفقرات التالية إلى مخطط شجري منظم (Structured Tree) على 4 مستويات كحد أقصى: الفكرة الرئيسية (الجذر) ثم فروع أساسية ثم فروع ثانوية ثم نقاط تفصيلية. اجعل فرعاً أساسياً لكل فقرة مختارة (أو اجمع الفقرات المتقاربة)، وأبرز المقارنات والأرقام والنسب المهمة داخل نصوص العقد. كل عقدة عبارة قصيرة (حتى 90 حرفاً) مفهومة بذاتها، وأبقِ المصطلحات والأدوية بالإنجليزية. استخدم المعلومات التالية فقط ولا تضف شيئاً من عندك، ولا تتجاوز 60 عقدة. أعد JSON فقط دون شرح ودون Markdown بهذا الشكل بالضبط: {"t":"الفكرة الرئيسية","c":[{"t":"فرع أساسي","c":[{"t":"فرع ثانوي","c":[{"t":"نقطة تفصيلية"}]}]}]}\n\n' + body;
@@ -2470,8 +2488,8 @@ textarea.tg-in{resize:vertical; min-height:90px}
       var title = ts.map(function (t) { return t || A().other; }).slice(0, 3).join(' + ') + (ts.length > 3 ? ' …' : '');
       lec.maps.unshift({ id: uid(), title: title.slice(0, 140), tree: tree, src: ts.slice(0, 60), t: Date.now() }); lec.maps = lec.maps.slice(0, 30);
       mapSel[id] = {};
-      tgToast(trySave() ? dt('✓ حُفظ المخطط في قسم المخططات الذهنية 🗂️', '✓ Map saved in the mind-maps section 🗂️') : A().noSave);
-    }).catch(function (e) { if (!ctl.signal.aborted) tgToast('✗ ' + ((e && e.message) || '?')); })
+      toast(trySave() ? dt('✓ حُفظ المخطط في قسم المخططات الذهنية 🗂️', '✓ Map saved in the mind-maps section 🗂️') : A().noSave);
+    }).catch(function (e) { if (!ctl.signal.aborted) toast('✗ ' + ((e && e.message) || '?')); })
       .then(function () { if (mapBusy[id] === ctl) delete mapBusy[id]; refreshLec(id); });
   }
   function mapSection(l) {
@@ -2536,14 +2554,14 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var btn = h('button', { class: 'pbtn ai-up', type: 'button', text: a.up });
     btn.disabled = !!pdfJob;
     btn.addEventListener('click', function () {
-      if (!TGS.gkey) { pdfMsg[l.id] = { ok: false, text: a.noKey }; return renderStudyView(); }
+      if (!GS.gkey) { pdfMsg[l.id] = { ok: false, text: a.noKey }; return renderStudyView(); }
       file.click();
     });
     file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; if (f) startPdf(l, f); });
     var kids = [btn, file, h('div', { class: 'mz-mini', text: a.pdfNote }), auditUI(l)];
     if (mine) kids.push(jobBar(pdfJob, function () { jobToggle(pdfJob); refreshLec(l.id); }, function () { jobCancel(pdfJob); }));
     var m = pdfMsg[l.id];
-    if (m) kids.push(h('div', { class: 'tg-msg ' + (m.ok ? 'ok' : 'err'), role: 'status', text: m.text }));
+    if (m) kids.push(h('div', { class: 'gm-msg ' + (m.ok ? 'ok' : 'err'), role: 'status', text: m.text }));
     return h('div', { class: 'ai-panel' }, kids);
   }
 
@@ -2562,7 +2580,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   function makeFigure(l, title, cards) {
     var id = l.id, key = id + '|' + title, a = A();
     if (figBusy[key]) return;
-    if (!TGS.gkey) { figErr[key] = a.noKey; return renderStudyView(); }
+    if (!GS.gkey) { figErr[key] = a.noKey; return renderStudyView(); }
     var ctl = figBusy[key] = new AbortController(); delete figErr[key]; renderStudyView();
     var prompt = 'أنت فنان إنفوجرافيك طبي محترف. ارسم لوحة بصرية طبية غنية (Rich Visual SVG Infographic) لهذه الفقرة في ملف SVG واحد مستقل، لتسهيل الحفظ البصري والفهم السريع.\n' +
       'المواصفات: viewBox="0 0 800 600" مع width="800" و height="600"، خلفية فاتحة، عنوان في الأعلى. لا تستخدم مربعات نصية جامدة: ارسم فعلياً بالأشكال (path, circle, ellipse, polygon) العضو أو الخلية أو الجهاز أو الآلية أو المسار المرضي بشكل مبسّط ومميّز، مع تدرجات لونية (linearGradient/radialGradient) وألوان دلالية (أحمر للدم والالتهاب، أزرق للأوردة، أصفر للأعصاب، أخضر للأدوية...)، وأيقونات صغيرة مرسومة (قلب، قطرة، خلية، جرثومة، حبة دواء، سهم صعود/هبوط)، وأسهم منحنية مرقّمة توضح التسلسل والعلاقات، وتسميات قصيرة (callouts) بخطوط مؤشرة تصل إلى الجزء المقصود. اجعل الرسم هو الأساس والنص قليلاً ومختصراً. كل الشرح بالعربية مع إبقاء المصطلحات والأدوية بالإنجليزية، وخط لا يقل عن 16، دون تداخل بين النصوص، واستخدم text-anchor وdirection="rtl" للنص العربي. استخدم المعلومات التالية فقط. دون سكربتات أو صور خارجية أو خطوط خارجية. ضع مباشرة بعد وسم <svg> تعليقاً بهذا الشكل: <!--EN: المصطلح الإنجليزي الطبي الدقيق للفقرة--> . أعد كود SVG فقط.\nالعنوان: ' +
@@ -2620,7 +2638,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     function show(text) { lastText = text; ans.innerHTML = esc(text.replace(/^#{1,6}\s*/gm, '').replace(/^(\s*)\* /gm, '$1• ')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
     function load(force) {
       again.disabled = true;
-      if (!TGS.gkey) { ans.textContent = a.noKey; return; }
+      if (!GS.gkey) { ans.textContent = a.noKey; return; }
       if (!force && smartCache.has(key)) { show(smartCache.get(key)); again.disabled = false; return; }
       ans.innerHTML = ''; ans.appendChild(h('div', { class: 'ai-load' }, [h('span', { class: 'ai-spin' }), h('span', { text: a.smartBusy })]));
       var mine = ctl = new AbortController();
@@ -2679,7 +2697,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       acts.push(stop);
     }
     var kids = [h('div', { class: 'ai-head' }, [h('h3', { text: name, dir: 'auto' }), h('div', { class: 'ai-acts' }, acts)])];
-    if (figErr[key]) kids.push(h('div', { class: 'tg-msg err', role: 'status', text: figErr[key] }));
+    if (figErr[key]) kids.push(h('div', { class: 'gm-msg err', role: 'status', text: figErr[key] }));
     var svg = l.figs && l.figs[title];
     if (svg) {
       var img = h('img', { class: 'ai-fig', src: svgUrl(svg), alt: name });
@@ -2804,7 +2822,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   }
   function makeImage(l, title, cards) {
     var key = l.id + '|' + title; if (figBusy[key]) return;
-    if (!TGS.gkey) { figErr[key] = A().noKey; return renderStudyView(); }
+    if (!GS.gkey) { figErr[key] = A().noKey; return renderStudyView(); }
     var ctl = figBusy[key] = new AbortController(); delete figErr[key]; renderStudyView();
     pdfDoc(l).then(function (doc) { return findPage(doc, title, cards, ctl).then(function (n) { return renderPage(doc, n).then(function (c) { return findBox(c, title, cards, ctl).then(function (b) { return { n: n, d: cropCanvas(c, b), cut: !!b }; }); }); }); })
       .then(function (r) {
@@ -2816,7 +2834,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   }
   function makeFast(l, title, cards) {
     var key = l.id + '|' + title; if (fastBusy[key]) return;
-    if (!TGS.gkey) { figErr[key] = A().noKey; return renderStudyView(); }
+    if (!GS.gkey) { figErr[key] = A().noKey; return renderStudyView(); }
     var ctl = fastBusy[key] = new AbortController(); delete figErr[key]; renderStudyView();
     var prompt = 'أنت مدرّس طب خبير بالحفظ السريع. لخّص الفقرة التالية بصرياً بأقل عدد ممكن من الكلمات على شكل نقاط قصيرة جداً. اكتب كل شيء باللغة العربية الفصحى المبسطة والواضحة 100%، ولا تكتب أي جملة أو كلمة بالإنجليزية إطلاقاً، ويُسمح فقط بالمصطلح الطبي الأساسي (اللاتيني/الإنجليزي) بين قوسين بعد ترجمته العربية عند الضرورة. استخدم الرموز والأسهم التوضيحية (⬅️ ، = ، ❌ ، ✅) لتوضيح الآلية والعلاقات بسرعة. استخدم المعلومات التالية فقط ولا تضف شيئاً. اختم بسطر واحد عربي بعنوان «🔑 قاعدة ذهبية للحفظ:» يجمع الفكرة كلها في سطر واحد. دون جداول ودون مقدمات.\nالعنوان: ' + title + '\n' + cards.map(function (c) { return '- ' + c.t; }).join('\n').slice(0, 8000);
     geminiCall([{ role: 'user', parts: [{ text: prompt }] }], ctl, 0, true).then(function (r) {
@@ -2838,12 +2856,12 @@ textarea.tg-in{resize:vertical; min-height:90px}
   function pinBtn(l, type, title, getExtra) {
     var b = h('button', { class: 'btn mini', type: 'button', text: dt('تثبيت في Overview 📌', 'Pin to Overview 📌') });
     b.addEventListener('click', function () {
-      var x = getExtra(); if (!x) { tgToast(dt('لا يوجد محتوى لتثبيته بعد', 'Nothing to pin yet')); return; }
+      var x = getExtra(); if (!x) { toast(dt('لا يوجد محتوى لتثبيته بعد', 'Nothing to pin yet')); return; }
       var s = subOf(l), p = { id: uid(), lid: l.id, type: type, subj: s ? s.id : '', sn: s ? s.name[S.lang] : '', lec: l.name, title: title, t: Date.now() };
       Object.keys(x).forEach(function (k) { p[k] = x[k]; });
       if (type === 'img') { p.ik = 'pin:' + p.id; imgMem[p.ik] = x.data; idbPut(p.ik, x.data).catch(function () {}); delete p.data; }
       S.pins.unshift(p); S.pins = S.pins.slice(0, 300);
-      tgToast(trySave() ? dt('📌 تم التثبيت في Overview', '📌 Pinned to Overview') : A().noSave);
+      toast(trySave() ? dt('📌 تم التثبيت في Overview', '📌 Pinned to Overview') : A().noSave);
     });
     return b;
   }
@@ -3025,11 +3043,11 @@ textarea.tg-in{resize:vertical; min-height:90px}
       if (rsBtn.disabled) return;
       mzS.t0 = 0; mzS.n = 0; mzS.lastRate = 0;
       updateLive(); pulse(cRate);
-      tgToast(dt('تم تصفير السرعة والمؤقت ✓', 'Speed and timer reset ✓'));
+      toast(dt('تم تصفير السرعة والمؤقت ✓', 'Speed and timer reset ✓'));
     });
     function doJump() {
       var el = list.querySelector('.mz-pt:not([data-r])');
-      if (!el) { tgToast(dt('🏆 لا توجد بطاقات غير مقيَّمة', '🏆 No unrated cards left')); return; }
+      if (!el) { toast(dt('🏆 لا توجد بطاقات غير مقيَّمة', '🏆 No unrated cards left')); return; }
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.classList.remove('mz-flash'); void el.offsetWidth; el.classList.add('mz-flash');
       setTimeout(function () { el.classList.remove('mz-flash'); }, 2400);
@@ -3058,6 +3076,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
           mzS.streak = alive ? mzS.streak + 1 : 1;
           if (mzS.streak > mzS.best) mzS.best = mzS.streak;
           mzS.n++;
+          dailyAdd('c', PT_CARD, c.id);
           pulse(cCombo);
         }
         mzS.last = now;
@@ -3078,12 +3097,6 @@ textarea.tg-in{resize:vertical; min-height:90px}
         l.cards = l.cards.filter(function (z) { return z !== c; });
         save(); updateHud(); dropCard(card);
       });
-      var plane = h('button', { class: 'ib mz-tg', type: 'button', 'aria-label': G().toQuiz, title: G().toQuiz, text: '\u2708\uFE0F' });
-      plane.addEventListener('click', function () { tgFromPoint(c.t); });
-      var asQ = h('button', { class: 'mz-add', type: 'button', text: G().asQ });
-      asQ.addEventListener('click', function () { tgCardQuestion(c.t); });
-      var asO = h('button', { class: 'mz-add', type: 'button', text: G().asO });
-      asO.addEventListener('click', function () { tgCardOption(c.t); });
       card._b = bs;
       var star = h('button', { class: 'ib mz-star', type: 'button' });
       function paintStar() { var lb = dt('سؤال دورة', 'Course question'); star.textContent = c.s ? '⭐' : '☆'; star.title = lb; star.setAttribute('aria-label', lb); star.setAttribute('aria-pressed', c.s ? 'true' : 'false'); if (c.s) card.setAttribute('data-s', '1'); else card.removeAttribute('data-s'); }
@@ -3096,7 +3109,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
         c.x = 1; if (c.r !== 'h') rate(card, c, 'h'); else { save(); paintX(); updateHud(); glow(neon); }
       });
       card.appendChild(txt);
-      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), star, fire, asQ, asO, aiLink('ib ai-s', '\uD83D\uDD0D', A().qCard + c.t, A().search), smartButton('ib ai-s', '\uD83D\uDCA1', c.t), plane, del]));
+      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), star, fire, aiLink('ib ai-s', '\uD83D\uDD0D', A().qCard + c.t, A().search), smartButton('ib ai-s', '\uD83D\uDCA1', c.t), del]));
       paint(card, c); paintStar(); paintX();
       return card;
     }
@@ -3301,7 +3314,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       });
       sheet.appendChild(sec);
     });
-    if (!total) { tgToast(dt('لا توجد بطاقات مصنّفة «صعب» في هذه المادة بعد.', 'No cards rated hard in this subject yet.')); return; }
+    if (!total) { toast(dt('لا توجد بطاقات مصنّفة «صعب» في هذه المادة بعد.', 'No cards rated hard in this subject yet.')); return; }
     var old = $('printSheet'); if (old) old.remove();
     document.body.appendChild(sheet);
     function done() { window.removeEventListener('afterprint', done); sheet.remove(); }
@@ -3312,19 +3325,215 @@ textarea.tg-in{resize:vertical; min-height:90px}
   psCss.textContent = '#printSheet{display:none}@media print{body>*:not(#printSheet){display:none!important}#printSheet{display:block!important;background:#fff;color:#000;font:13pt/1.7 Tahoma,Arial,sans-serif;padding:0}#printSheet h1{font-size:19pt;border-bottom:2px solid #000;padding-bottom:6px;margin:0 0 14px}#printSheet h2{font-size:15pt;margin:18px 0 6px;border-bottom:1px solid #999;break-after:avoid}#printSheet h3{font-size:12pt;margin:10px 0 4px;color:#333;break-after:avoid}#printSheet ul{margin:0 0 8px;padding-inline-start:22px}#printSheet li{margin:3px 0;break-inside:avoid}@page{margin:14mm}}';
   document.head.appendChild(psCss);
 
-  /* ----- Telegram quiz bot ----- */
-  var LS_TG = 'dwp-telegram-v1';
-  var TGS = { token: '', dests: [], sel: '', gkey: '', gmodel: '', gkeys: [], gact: '', del: [], sat: 0 };
-  var TG_MAX = 5, GEMINI_DEF = 'gemini-3-flash-preview';
-  /* one cleaner for every source: this browser, IndexedDB, and the cloud row */
-  function tgLoad(o) {
-    if (!o || typeof o !== 'object') return;
-    TGS.token = typeof o.token === 'string' ? o.token.trim().slice(0, 200) : '';
-    TGS.dests = (Array.isArray(o.dests) ? o.dests : []).filter(function (d) { return d && typeof d.name === 'string' && typeof d.chat === 'string'; }).slice(0, 30).map(function (d) {
-      return { id: (typeof d.id === 'string' && d.id) ? d.id.slice(0, 40) : uid(), name: d.name.slice(0, 60), chat: d.chat.slice(0, 80) };
+  /* ----- Daily achievement: points per day (cards + course questions + German), kept locally and in the cloud row under "daily" ----- */
+  var LS_DAILY = 'dwp-daily-v1', DAILY_GOAL = 500, PT_CARD = 10, PT_Q = 5, PT_DE = 10, PT_DEQ = 5;
+  var DAILY = {}, dyRange = 14, dyPin = -1, dyTimer = null;
+  function dyNum(v) { v = Math.round(Number(v)); return (isFinite(v) && v > 0) ? Math.min(v, 10000000) : 0; }
+  function dailyClean(o) {
+    var out = {};
+    if (!o || typeof o !== 'object') return out;
+    var keepFrom = dyKey(3);
+    Object.keys(o).filter(validISO).sort().slice(-1500).forEach(function (d) {
+      var r = o[d]; if (!r || typeof r !== 'object') return;
+      var e = { c: dyNum(r.c), q: dyNum(r.q), g: dyNum(r.g) };
+      if (d >= keepFrom && r.k && typeof r.k === 'object') {   /* the once-per-item markers are only needed for the last few days */
+        var kk = {}, n = 0;
+        Object.keys(r.k).forEach(function (k) { if (n < 4000 && k.length <= 90) { kk[k] = 1; n++; } });
+        if (n) e.k = kk;
+      }
+      out[d] = e;
     });
-    TGS.sel = typeof o.sel === 'string' ? o.sel : '';
-    TGS.gmodel = typeof o.gmodel === 'string' ? o.gmodel.slice(0, 80) : '';
+    return out;
+  }
+  /* merge never lowers anything: per day the larger total of each part wins, and the item markers are united */
+  function dailyMerge(a, b) {
+    var out = dailyClean(a), add = dailyClean(b);
+    Object.keys(add).forEach(function (d) {
+      var x = out[d], y = add[d];
+      if (!x) { out[d] = y; return; }
+      x.c = Math.max(x.c, y.c); x.q = Math.max(x.q, y.q); x.g = Math.max(x.g, y.g);
+      if (y.k) { x.k = x.k || {}; Object.keys(y.k).forEach(function (k) { x.k[k] = 1; }); }
+    });
+    return out;
+  }
+  function dailyStore() { try { localStorage.setItem(LS_DAILY, JSON.stringify(DAILY)); } catch (e) {} }
+  try { DAILY = dailyClean(JSON.parse(localStorage.getItem(LS_DAILY) || 'null')); } catch (e) { DAILY = {}; }
+  function dailySave() { dailyStore(); mirrorLater(); }
+  /* cat: 'c' cards, 'q' course questions, 'g' German. key makes an item count once per day, even if toggled again */
+  function dailyAdd(cat, pts, key) {
+    pts = Math.round(pts); if (!(pts > 0)) return;
+    var d = iso(new Date()), r = DAILY[d] || (DAILY[d] = { c: 0, q: 0, g: 0 });
+    if (key) {
+      r.k = r.k || {};
+      var kk = cat + ':' + String(key).slice(0, 80);
+      if (r.k[kk]) return;
+      r.k[kk] = 1;
+    }
+    r[cat] = Math.min(10000000, (r[cat] || 0) + pts);
+    dailySave();
+    if (tab === 'daily') renderDaily();
+  }
+  function dyKey(off) { var n = new Date(); return iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() - off)); }
+  function dyTot(r) { return r ? (r.c || 0) + (r.q || 0) + (r.g || 0) : 0; }
+  var DY_COL = { c: '#34d399', q: '#fbbf24', g: '#7aa2f7', tot: '#4fc2b1', cmp: '#c792ea' };
+  var DYT = {
+    ar: {
+      title: 'الإنجاز اليومي', hint: 'تُحسب نقاط اليوم تلقائياً من البطاقات التي قيّمتها وأسئلة الدورات والألماني، وتُحفظ لكل يوم في سحابتك.',
+      today: 'إجمالي اليوم', vs: 'مقارنة بالأمس', cards: 'البطاقات 🃏', courses: 'أسئلة الدورات 📝', german: 'الألماني 🇩🇪', pts: 'نقطة', goal: 'الهدف',
+      yest: 'أمس', now: 'اليوم', share: 'من نقاط اليوم', up: 'ارتفع', down: 'انخفض', same: 'بلا تغيّر', newv: 'بداية جديدة', none: 'لا مقارنة بعد',
+      chart: 'تطور الإنجاز عبر الأيام', days: 'الأيام', points: 'النقاط', d7: '7 أيام', d14: '14 يوماً', d30: '30 يوماً', d90: '90 يوماً',
+      best: 'أعلى يوم', avg: 'المتوسط اليومي', sum: 'مجموع الفترة', empty: 'ابدأ بتقييم بطاقة أو إضافة أسئلة ليظهر المنحنى.',
+      rules: ['كل بطاقة تُقيَّم: ' + PT_CARD + ' نقاط', 'كل سؤال دورة: ' + PT_Q + ' نقاط', 'كل عنصر ألماني يُقيَّم: ' + PT_DE + ' نقاط', 'كل إجابة صحيحة في تمرين ألماني: ' + PT_DEQ + ' نقاط'],
+      rulesNote: 'يُحتسب كل عنصر مرة واحدة في اليوم، وما يُسجَّل من نقاط لا يُنقَص.',
+      goalNote: function (n) { return 'الهدف اليومي ' + n; }, total: 'المجموع', loc: 'ar-u-nu-latn-ca-gregory'
+    },
+    en: {
+      title: 'Daily achievement', hint: 'Today’s points are collected automatically from the cards you rate, course questions and German, and saved for every day in your cloud.',
+      today: 'Today’s total', vs: 'Versus yesterday', cards: 'Flashcards 🃏', courses: 'Course questions 📝', german: 'German 🇩🇪', pts: 'pts', goal: 'goal',
+      yest: 'Yesterday', now: 'Today', share: 'of today’s points', up: 'Up', down: 'Down', same: 'No change', newv: 'Fresh start', none: 'Nothing to compare yet',
+      chart: 'Achievement over the days', days: 'Days', points: 'Points', d7: '7 days', d14: '14 days', d30: '30 days', d90: '90 days',
+      best: 'Best day', avg: 'Daily average', sum: 'Period total', empty: 'Rate a card or log some questions and the curve will appear.',
+      rules: ['Each rated card: ' + PT_CARD + ' pts', 'Each course question: ' + PT_Q + ' pts', 'Each rated German item: ' + PT_DE + ' pts', 'Each correct German exercise answer: ' + PT_DEQ + ' pts'],
+      rulesNote: 'Every item counts once per day, and logged points are never reduced.',
+      goalNote: function (n) { return 'Daily goal ' + n; }, total: 'Total', loc: 'en-US'
+    }
+  };
+  function dyRing(pct, color, big, sub) {
+    var p = Math.max(0, Math.min(100, pct)), c = 2 * Math.PI * 42;
+    return svgEl('<svg class="dy-ring" viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="' + esc(big) + '">' +
+      '<circle cx="50" cy="50" r="42" fill="none" stroke-width="9" style="stroke:color-mix(in srgb,' + color + ' 20%,var(--surface))"/>' +
+      '<circle cx="50" cy="50" r="42" fill="none" stroke-width="9" stroke-linecap="' + (p > 0 ? 'round' : 'butt') + '" style="stroke:' + color + '" stroke-dasharray="' + (c * p / 100).toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(-90 50 50)"/>' +
+      '<text x="50" y="' + (sub ? 51 : 56) + '" text-anchor="middle" font-size="' + (String(big).length > 5 ? 14 : String(big).length > 3 ? 17 : 22) + '" font-weight="800" style="fill:var(--fg)">' + esc('\u200E' + big) + '</text>' +
+      (sub ? '<text x="50" y="67" text-anchor="middle" font-size="9.5" style="fill:var(--muted)">' + esc(sub) + '</text>' : '') + '</svg>');
+  }
+  function dyCard(color, ring, title, line, extra) {
+    return h('div', { class: 'dy-card', style: '--dc:' + color }, [ring, h('div', { class: 'dy-t', text: title }), h('div', { class: 'dy-s', text: line })].concat(extra ? [extra] : []));
+  }
+  function dyNice(v) {
+    var steps = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000, 100000, 1000000], i;
+    for (i = 0; i < steps.length; i++) if (v <= steps[i]) return steps[i];
+    return Math.ceil(v / 1000000) * 1000000;
+  }
+  function renderDaily() {
+    var root = $('vDaily'); if (!root) return;
+    var t = DYT[S.lang === 'en' ? 'en' : 'ar'], en = S.lang === 'en';
+    root.innerHTML = '';
+    root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: t.title }), h('p', { text: t.hint })]));
+    var td = DAILY[dyKey(0)] || { c: 0, q: 0, g: 0 }, yd = DAILY[dyKey(1)] || { c: 0, q: 0, g: 0 }, tt = dyTot(td), yt = dyTot(yd);
+    var pctOf = function (v) { return tt ? v / tt * 100 : 0; };
+
+    /* ---- circular summary cards ---- */
+    var delta = yt > 0 ? (tt - yt) / yt * 100 : 0, dcol = 'var(--muted)', cmpLine;
+    var cmpBig = yt > 0 ? (delta > 0 ? '+' : '') + Math.round(delta) + '%' : (tt > 0 ? '▲' : '—');
+    if (yt > 0) {
+      dcol = tt > yt ? '#34d399' : tt < yt ? '#f0786f' : 'var(--muted)';
+      cmpLine = (tt > yt ? t.up : tt < yt ? t.down : t.same) + (tt !== yt ? ' ' + (en ? 'to ' : 'إلى ') + tt + ' ' + t.pts : '');
+    } else { cmpLine = tt > 0 ? t.newv : t.none; if (tt > 0) dcol = '#34d399'; }
+    var cmpRing = dyRing(yt > 0 ? Math.min(100, tt / yt * 100) : (tt > 0 ? 100 : 0), tt >= yt && tt > 0 ? '#34d399' : (yt > 0 && tt < yt ? '#f0786f' : DY_COL.cmp), cmpBig, null);
+    var cmpCard = dyCard(DY_COL.cmp, cmpRing, t.vs, cmpLine, h('div', { class: 'dy-pill', style: 'color:' + dcol, text: t.yest + ' ' + yt + (en ? '  →  ' : '  ←  ') + t.now + ' ' + tt }));
+    var row = h('div', { class: 'dy-row' }, [
+      dyCard(DY_COL.tot, dyRing(Math.min(100, tt / DAILY_GOAL * 100), DY_COL.tot, String(tt), t.pts), t.today, t.goalNote(DAILY_GOAL)),
+      cmpCard,
+      dyCard(DY_COL.c, dyRing(pctOf(td.c), DY_COL.c, String(td.c), t.pts), t.cards, Math.round(pctOf(td.c)) + '% ' + t.share),
+      dyCard(DY_COL.q, dyRing(pctOf(td.q), DY_COL.q, String(td.q), t.pts), t.courses, Math.round(pctOf(td.q)) + '% ' + t.share),
+      dyCard(DY_COL.g, dyRing(pctOf(td.g), DY_COL.g, String(td.g), t.pts), t.german, Math.round(pctOf(td.g)) + '% ' + t.share)
+    ]);
+    root.appendChild(row);
+
+    /* ---- line chart ---- */
+    var seg = h('div', { class: 'seg', role: 'group', 'aria-label': t.chart });
+    [[7, t.d7], [14, t.d14], [30, t.d30], [90, t.d90]].forEach(function (r) {
+      var b = h('button', { type: 'button', text: r[1] }); b.setAttribute('aria-pressed', dyRange === r[0] ? 'true' : 'false');
+      b.addEventListener('click', function () { dyRange = r[0]; dyPin = -1; renderDaily(); });
+      seg.appendChild(b);
+    });
+    var host = h('div', { class: 'dy-host' });
+    var pts = [], i;
+    for (i = dyRange - 1; i >= 0; i--) { var k = dyKey(i), r = DAILY[k] || { c: 0, q: 0, g: 0 }; pts.push({ d: k, c: r.c || 0, q: r.q || 0, g: r.g || 0, tot: dyTot(r) }); }
+    var sum = 0, best = 0, bestD = '';
+    pts.forEach(function (p) { sum += p.tot; if (p.tot > best) { best = p.tot; bestD = p.d; } });
+    var dfmt = { format: function (d) { return en ? (d.getMonth() + 1) + '/' + d.getDate() : d.getDate() + '/' + (d.getMonth() + 1); } }, lfmt = new Intl.DateTimeFormat(t.loc, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    var chips = h('div', { class: 'dy-chips' }, [
+      h('span', { class: 'dy-chip', text: t.best + ': ' + best + (bestD ? ' (' + dfmt.format(parseISO(bestD)) + ')' : '') }),
+      h('span', { class: 'dy-chip', text: t.avg + ': ' + Math.round(sum / pts.length) }),
+      h('span', { class: 'dy-chip', text: t.sum + ': ' + sum })
+    ]);
+    root.appendChild(h('div', { class: 'chartbox dy-chart' }, [h('div', { class: 'ch' }, [h('h2', { text: t.chart }), seg]), chips, host]));
+    root.appendChild(h('div', { class: 'dy-chips' }, t.rules.map(function (x) { return h('span', { class: 'dy-chip', text: x }); })));
+    root.appendChild(h('p', { class: 'note', text: t.rulesNote }));
+
+    var W = Math.max(280, Math.floor(host.clientWidth || root.clientWidth || 320)), H = W < 420 ? 250 : 290;
+    var ml = 46, mr = 14, mt = 14, mb = 40, iw = W - ml - mr, ih = H - mt - mb;
+    var ymax = dyNice(Math.max(best, DAILY_GOAL) * 1.08);
+    var n = pts.length;
+    function px(j) { return ml + (n === 1 ? iw / 2 : iw * j / (n - 1)); }
+    function py(v) { return mt + ih - ih * v / ymax; }
+    var s = '<svg class="dy-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t.chart) + '" style="direction:ltr">';
+    s += '<defs><linearGradient id="dyArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + DY_COL.tot + '" stop-opacity=".38"/><stop offset="1" stop-color="' + DY_COL.tot + '" stop-opacity="0"/></linearGradient></defs>';
+    for (i = 0; i <= 4; i++) {
+      var gv = ymax * i / 4, gy = py(gv);
+      s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" class="dy-grid"/>';
+      s += '<text x="' + (ml - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" class="dy-ax">' + Math.round(gv) + '</text>';
+    }
+    if (DAILY_GOAL < ymax) s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + py(DAILY_GOAL).toFixed(1) + '" y2="' + py(DAILY_GOAL).toFixed(1) + '" class="dy-goal"/>' +
+      '<text x="' + (W - mr - 2) + '" y="' + (py(DAILY_GOAL) - 5).toFixed(1) + '" text-anchor="end" class="dy-gl">' + esc(t.goal + ' ' + DAILY_GOAL) + '</text>';
+    var step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(iw / 44))));
+    pts.forEach(function (p, j) {
+      if ((n - 1 - j) % step === 0) s += '<text x="' + px(j).toFixed(1) + '" y="' + (H - mb + 17) + '" text-anchor="middle" class="dy-ax">' + esc(dfmt.format(parseISO(p.d))) + '</text>';
+    });
+    s += '<text x="' + (ml + iw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" class="dy-at">' + esc(t.days) + '</text>';
+    s += '<text x="12" y="' + (mt + ih / 2) + '" text-anchor="middle" class="dy-at" transform="rotate(-90 12 ' + (mt + ih / 2) + ')">' + esc(t.points) + '</text>';
+    var line = pts.map(function (p, j) { return (j ? 'L' : 'M') + px(j).toFixed(1) + ' ' + py(p.tot).toFixed(1); }).join(' ');
+    if (n > 1) s += '<path d="' + line + ' L' + px(n - 1).toFixed(1) + ' ' + (mt + ih) + ' L' + px(0).toFixed(1) + ' ' + (mt + ih) + ' Z" fill="url(#dyArea)"/>';
+    s += '<path d="' + line + '" class="dy-line"/>';
+    pts.forEach(function (p, j) {
+      s += '<circle class="dy-dot' + (j === n - 1 ? ' now' : '') + '" data-i="' + j + '" cx="' + px(j).toFixed(1) + '" cy="' + py(p.tot).toFixed(1) + '" r="' + (n > 40 ? 3 : 4.6) + '"/>';
+    });
+    pts.forEach(function (p, j) { s += '<circle class="dy-hit" data-i="' + j + '" cx="' + px(j).toFixed(1) + '" cy="' + py(p.tot).toFixed(1) + '" r="' + (n > 40 ? 8 : 15) + '" tabindex="0" role="button" aria-label="' + esc(dfmt.format(parseISO(p.d)) + ': ' + p.tot + ' ' + t.pts) + '"/>'; });
+    s += '</svg>';
+    host.innerHTML = s;
+    if (!sum) host.appendChild(h('div', { class: 'dy-empty', text: t.empty }));
+    var tip = h('div', { class: 'dy-tip', hidden: '', role: 'status' });
+    host.appendChild(tip);
+    function show(j) {
+      var p = pts[j]; if (!p) return;
+      tip.innerHTML = '';
+      tip.appendChild(h('div', { class: 'dy-tt', text: lfmt.format(parseISO(p.d)) }));
+      tip.appendChild(h('div', { class: 'dy-tv', text: p.tot + ' ' + t.pts }));
+      [['c', t.cards], ['q', t.courses], ['g', t.german]].forEach(function (x) {
+        var li = h('div', { class: 'dy-tl' }, [h('i', { style: 'background:' + DY_COL[x[0]] }), h('span', { text: x[1] }), h('b', { text: String(p[x[0]]) })]);
+        tip.appendChild(li);
+      });
+      tip.hidden = false;
+      var tw = tip.offsetWidth, th = tip.offsetHeight, x = px(j) - tw / 2, y = py(p.tot) - th - 14;
+      if (y < 0) y = py(p.tot) + 16;
+      x = Math.max(4, Math.min(W - tw - 4, x));
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+      Array.prototype.forEach.call(host.querySelectorAll('.dy-dot'), function (d) { d.classList.toggle('sel', +d.getAttribute('data-i') === j); });
+    }
+    function hide() { if (dyPin >= 0) return show(dyPin); tip.hidden = true; Array.prototype.forEach.call(host.querySelectorAll('.dy-dot.sel'), function (d) { d.classList.remove('sel'); }); }
+    Array.prototype.forEach.call(host.querySelectorAll('.dy-hit'), function (c) {
+      var j = +c.getAttribute('data-i');
+      c.addEventListener('pointerenter', function () { show(j); });
+      c.addEventListener('pointerleave', hide);
+      c.addEventListener('focus', function () { show(j); });
+      c.addEventListener('blur', hide);
+      c.addEventListener('click', function (ev) { ev.stopPropagation(); dyPin = (dyPin === j) ? -1 : j; show(j); });
+      c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dyPin = (dyPin === j) ? -1 : j; show(j); } });
+    });
+    host.addEventListener('click', function () { dyPin = -1; hide(); });
+    if (dyPin >= 0 && dyPin < n) show(dyPin); else if (sum) show(n - 1);
+  }
+  window.addEventListener('resize', function () { clearTimeout(dyTimer); dyTimer = setTimeout(function () { if (tab === 'daily') renderDaily(); }, 150); });
+
+  /* ----- Gemini: API key vault, model name, and direct PDF upload + analysis ----- */
+  var LS_GM = 'dwp-gemini-v1', LS_GM_OLD = 'dwp-telegram-v1';   /* LS_GM_OLD is only read once, so Gemini keys saved by earlier versions are never lost */
+  var GS = { gkey: '', gmodel: '', gkeys: [], gact: '', del: [], sat: 0 };
+  var GEMINI_DEF = 'gemini-3-flash-preview';
+  /* one cleaner for every source: this browser, IndexedDB, and the cloud row */
+  function gsLoad(o) {
+    if (!o || typeof o !== 'object') return;
+    GS.gmodel = typeof o.gmodel === 'string' ? o.gmodel.slice(0, 80) : '';
     var ks = [], seen = {};
     (Array.isArray(o.gkeys) ? o.gkeys : []).forEach(function (k) {
       if (!k || typeof k.key !== 'string' || !k.key.trim() || ks.length >= 30) return;
@@ -3333,98 +3542,66 @@ textarea.tg-in{resize:vertical; min-height:90px}
       ks.push({ id: id, name: String(k.name || '').slice(0, 40), key: k.key.trim().slice(0, 200) });
     });
     if (!Array.isArray(o.gkeys) && typeof o.gkey === 'string' && o.gkey.trim()) ks.push({ id: 'legacy', name: 'المفتاح الأساسي', key: o.gkey.trim().slice(0, 200) });   /* older single-key data */
-    TGS.gkeys = ks;
+    GS.gkeys = ks;
     var act = null; ks.forEach(function (k) { if (k.id === o.gact) act = k; });
     if (!act && ks.length) act = ks[0];
-    TGS.gact = act ? act.id : ''; TGS.gkey = act ? act.key : '';
-    TGS.del = (Array.isArray(o.del) ? o.del : []).filter(function (x) { return typeof x === 'string'; }).slice(-80);
-    TGS.sat = +o.sat || 0;
+    GS.gact = act ? act.id : ''; GS.gkey = act ? act.key : '';
+    GS.del = (Array.isArray(o.del) ? o.del : []).filter(function (x) { return typeof x === 'string'; }).slice(-80);
+    GS.sat = +o.sat || 0;
   }
-  function tgSettingsOut() {
-    return { v: 1, token: TGS.token, dests: TGS.dests.map(function (d) { return { id: d.id, name: d.name, chat: d.chat }; }), sel: TGS.sel, gmodel: TGS.gmodel,
-      gkeys: TGS.gkeys.map(function (k) { return { id: k.id, name: k.name, key: k.key }; }), gact: TGS.gact, del: TGS.del.slice(), sat: TGS.sat };
+  function gsOut() {
+    return { v: 2, gmodel: GS.gmodel, gkeys: GS.gkeys.map(function (k) { return { id: k.id, name: k.name, key: k.key }; }), gact: GS.gact, del: GS.del.slice(), sat: GS.sat };
   }
-  function tgHas() { return !!(TGS.token || TGS.dests.length || TGS.gkeys.length); }
-  function tgPersist() { try { localStorage.setItem(LS_TG, JSON.stringify(tgSettingsOut())); } catch (e) {} }
-  /* cloud -> here. Newer settings win as a whole, items that exist only on one side are kept (unless deliberately deleted) */
-  function tgSettingsIn(r, mode) {
+  function gsHas() { return !!GS.gkeys.length; }
+  function gsPersist() { try { localStorage.setItem(LS_GM, JSON.stringify(gsOut())); } catch (e) {} }
+  /* cloud -> here. Keys that exist only on one side are kept (unless deliberately deleted); the newer settings decide model and active key */
+  function gsIn(r, mode) {
     if (!r || typeof r !== 'object') return;
-    var loc = tgSettingsOut();
-    tgLoad(r);
-    var rem = tgSettingsOut();
+    var loc = gsOut();
+    gsLoad(r);
+    var rem = gsOut();
     var adopt = mode !== 'merge' || rem.sat >= loc.sat;
     var base = adopt ? rem : loc, other = adopt ? loc : rem;
     var dels = base.del.concat(other.del).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(-80);
-    var out = { token: base.token, sel: base.sel, gmodel: base.gmodel, gact: base.gact, dests: base.dests.slice(), gkeys: base.gkeys.slice(), del: dels, sat: Math.max(base.sat, other.sat) };
-    if (mode === 'merge') {
-      other.dests.forEach(function (d) { if (dels.indexOf(d.id) < 0 && !out.dests.some(function (x) { return x.id === d.id; })) out.dests.push(d); });
-      other.gkeys.forEach(function (k) { if (dels.indexOf(k.id) < 0 && !out.gkeys.some(function (x) { return x.id === k.id || x.key === k.key; })) out.gkeys.push(k); });
-    }
-    tgLoad(out); tgPersist();
+    var out = { gmodel: base.gmodel, gact: base.gact, gkeys: base.gkeys.slice(), del: dels, sat: Math.max(base.sat, other.sat) };
+    other.gkeys.forEach(function (k) { if (dels.indexOf(k.id) < 0 && !out.gkeys.some(function (x) { return x.id === k.id || x.key === k.key; })) out.gkeys.push(k); });
+    gsLoad(out); gsPersist();
   }
-  try { tgLoad(JSON.parse(localStorage.getItem(LS_TG) || 'null')); } catch (e) {}
-  function tgSave() { TGS.sat = Date.now(); tgPersist(); mirrorLater(); }
-  function tgBlank() { return { q: '', opts: ['', ''], c: -1, exp: '', evil: {} }; }
-  var tgMut = null, tgToastTimer = null;
-  var tgDraft = tgBlank(), tgMsg = null, tgBusy = false, tgFocusQ = false, tgSetMsg = '';
-  var TGT = {
+  try { gsLoad(JSON.parse(localStorage.getItem(LS_GM) || localStorage.getItem(LS_GM_OLD) || 'null')); if (gsHas()) gsPersist(); } catch (e) {}
+  function gsSave() { GS.sat = Date.now(); gsPersist(); mirrorLater(); }
+  var gmSub = '', gmLec = '';
+  var GMT = {
     ar: {
-      tab: 'اختبارات تيليجرام ✈️', title: 'اختبارات تيليجرام', hint: 'يُحفظ التوكن والوجهات ومفاتيح Gemini في سحابتك (Supabase) فتبقى بعد كل تحديث للموقع ومن أي جهاز.',
-      settings: 'الإعدادات', token: 'Bot Token', show: 'إظهار', hide: 'إخفاء', dest: 'الوجهة', newDest: '+ وجهة جديدة',
-      destName: 'اسم الوجهة (مثل: حسابي الشخصي، قناة الدفعة)', chat: 'Chat ID أو @اسم_القناة', saveDest: 'حفظ الوجهة', delDest: 'حذف الوجهة',
-      maker: 'صانع الاختبار', q: 'نص السؤال', opt: 'الخيار', correct: 'الإجابة الصحيحة', addOpt: 'إضافة خيار', rmOpt: 'حذف الخيار',
-      exp: 'شرح الإجابة (اختياري)', send: 'نشر الاختبار في تيليجرام', sending: 'جارٍ الإرسال…', clear: 'مسح الحقول',
-      okSend: function (n) { return 'تم نشر الاختبار بنجاح في «' + n + '».'; }, savedDest: 'تم حفظ الوجهة.', delDone: 'تم حذف الوجهة.',
-      toQuiz: 'نقل إلى صانع اختبارات تيليجرام',
-      eToken: 'أدخل Bot Token صحيحاً (مثل 123456:ABC...).', eDest: 'اختر وجهة محفوظة أولاً (أو احفظ Chat ID).', eChat: 'اكتب Chat ID أولاً.',
-      eQ: 'اكتب نص السؤال.', eQLen: 'نص السؤال أطول من 300 حرف (حد تيليجرام).', eOpt: 'املأ جميع الخيارات الظاهرة (من 2 إلى 5).',
-      asQ: 'كـ سؤال ❓', asO: 'كـ خيار ➕', evil: 'تعديل خبيث 😈', undo: 'تراجع ↩️', thinking: 'يفكّر… 😈',
-      tQ: 'تم وضع البطاقة كنص للسؤال', tO: function (n) { return 'تمت الإضافة كخيار ' + n + '/5'; }, tFull: 'اكتملت الخيارات الخمسة 5/5', tDup: 'هذه البطاقة مضافة كخيار من قبل',
-      tLong: ' — أطول من 100 حرف، اختصره', tWait: 'انتظر حتى ينتهي الإرسال أو التعديل',
-      gKey: 'مفتاح Gemini API (اختياري، للتعديل الخبيث)', gModel: 'اسم نموذج Gemini', gNote: 'المفتاح يُحفظ في هذا المتصفح. عند استخدامه يُرسل نص السؤال والخيار إلى Google.',
-      vEmpty: 'اكتب نص الخيار أولاً.', vAi: 'عدّله Gemini. راجعه قبل النشر.', vLocal: 'عُدّل بالخوارزمية المحلية. راجعه قبل النشر.',
-      vFail: function (e) { return 'تعذّر استخدام Gemini (' + e + ')، فاستُخدمت الخوارزمية المحلية. '; },
-      vNone: 'لم أجد كلمة أو رقماً يمكن عكسه محلياً. عدّل الخيار يدوياً أو أضف مفتاح Gemini.', vUnmark: ' أُلغي تحديده كإجابة صحيحة.',
-      eOptLen: 'أحد الخيارات أطول من 100 حرف.', eCor: 'حدد الإجابة الصحيحة بالزر الدائري.', eExpLen: 'الشرح أطول من 200 حرف.',
-      eNet: 'تعذّر الاتصال بتيليجرام: ', eApi: 'رفض تيليجرام الطلب: '
+      tab: 'Gemini ✨', title: 'Gemini ✨', hint: 'تُحفظ مفاتيح Gemini API واسم النموذج في سحابتك (Supabase) فتبقى بعد كل تحديث للموقع ومن أي جهاز. ومن هنا ترفع ملف PDF يدوياً ليحلّله Gemini داخل الموقع.',
+      settings: 'الإعدادات', gModel: 'اسم نموذج Gemini', gNote: 'عند الاستخدام يُرسل المحتوى المراد تحليله إلى Google.',
+      pdfTitle: 'رفع PDF وتحليله بـ Gemini 📄', pdfHint: 'اختر المادة والمحاضرة، ثم ارفع ملف PDF: يُقسَّم تلقائياً إلى دفعات ويُحلَّل بـ Gemini، وتُضاف البطاقات إلى المحاضرة المختارة دون المساس بما فيها.',
+      sub: 'المادة', lec: 'المحاضرة', pick: 'اختيار ملف PDF وتحليله ✨', noLec: 'لا توجد محاضرات في هذه المادة. أضف محاضرة من تبويب المادة أولاً.',
+      open: 'فتح المحاضرة ↗', keys: function (n) { return 'عدد المفاتيح المحفوظة: ' + n; }, noKeys: 'لا يوجد مفتاح محفوظ بعد. أضف مفتاحاً في الخزنة أدناه.'
     },
     en: {
-      tab: 'Telegram Quizzes ✈️', title: 'Telegram quizzes', hint: 'The token, destinations and Gemini keys are saved in your Supabase cloud, so they survive every site update and work on any device.',
-      settings: 'Settings', token: 'Bot Token', show: 'Show', hide: 'Hide', dest: 'Destination', newDest: '+ New destination',
-      destName: 'Destination name (e.g. My account, Batch channel)', chat: 'Chat ID or @channel_name', saveDest: 'Save destination', delDest: 'Delete destination',
-      maker: 'Quiz maker', q: 'Question text', opt: 'Option', correct: 'Correct answer', addOpt: 'Add option', rmOpt: 'Remove option',
-      exp: 'Answer explanation (optional)', send: 'Publish quiz to Telegram', sending: 'Sending…', clear: 'Clear fields',
-      okSend: function (n) { return 'Quiz published successfully to "' + n + '".'; }, savedDest: 'Destination saved.', delDone: 'Destination deleted.',
-      toQuiz: 'Send to the Telegram quiz maker',
-      eToken: 'Enter a valid Bot Token (like 123456:ABC...).', eDest: 'Pick a saved destination first (or save a Chat ID).', eChat: 'Enter a Chat ID first.',
-      eQ: 'Write the question text.', eQLen: 'The question is over 300 characters (Telegram limit).', eOpt: 'Fill every visible option (2 to 5).',
-      asQ: 'As question ❓', asO: 'As option ➕', evil: 'Evil edit 😈', undo: 'Undo ↩️', thinking: 'Thinking… 😈',
-      tQ: 'Card set as the question text', tO: function (n) { return 'Added as option ' + n + '/5'; }, tFull: 'All five options are filled 5/5', tDup: 'This card is already an option',
-      tLong: ' — over 100 characters, shorten it', tWait: 'Wait until sending or editing finishes',
-      gKey: 'Gemini API key (optional, for evil edit)', gModel: 'Gemini model name', gNote: 'The key is stored in this browser. When used, the question and option text are sent to Google.',
-      vEmpty: 'Write the option text first.', vAi: 'Edited by Gemini. Check it before publishing.', vLocal: 'Edited by the local algorithm. Check it before publishing.',
-      vFail: function (e) { return 'Gemini failed (' + e + '), so the local algorithm was used. '; },
-      vNone: 'No word or number to flip locally. Edit the option by hand or add a Gemini key.', vUnmark: ' It is no longer marked as correct.',
-      eOptLen: 'An option is over 100 characters.', eCor: 'Mark the correct answer with the round button.', eExpLen: 'The explanation is over 200 characters.',
-      eNet: 'Could not reach Telegram: ', eApi: 'Telegram rejected the request: '
+      tab: 'Gemini ✨', title: 'Gemini ✨', hint: 'Gemini API keys and the model name are saved in your Supabase cloud, so they survive every site update and work on any device. Upload a PDF here to have Gemini analyse it inside the site.',
+      settings: 'Settings', gModel: 'Gemini model name', gNote: 'When used, the content to analyse is sent to Google.',
+      pdfTitle: 'Upload a PDF and analyse it with Gemini 📄', pdfHint: 'Pick the subject and lecture, then upload a PDF: it is split into batches and analysed by Gemini, and the cards are added to the chosen lecture without touching what it already has.',
+      sub: 'Subject', lec: 'Lecture', pick: 'Choose a PDF and analyse it ✨', noLec: 'This subject has no lectures yet. Add one from the subject tab first.',
+      open: 'Open lecture ↗', keys: function (n) { return 'Saved keys: ' + n; }, noKeys: 'No key saved yet. Add one in the vault below.'
     }
   };
-  function G() { return TGT[S.lang]; }
+  function GT() { return GMT[S.lang]; }
   var GKT = {
     ar: { title: 'خزنة مفاتيح Gemini API 🔑', note: 'تُحفظ المفاتيح في سحابتك. عند انتهاء رصيد المفتاح الحالي أثناء التحليل أو التوليد ينتقل التطبيق تلقائياً للمفتاح الصالح التالي.',
       name: 'اسم المفتاح (مثل: حسابي 1)', key: 'مفتاح Gemini API (AIza...)', add: 'إضافة المفتاح', use: 'تفعيل', del: 'حذف', check: 'فحص أفضل مفتاح صالح الآن ⚡', checking: 'جارٍ فحص المفاتيح…',
       empty: 'أضف مفتاحاً واحداً على الأقل أولاً.', dup: 'هذا المفتاح محفوظ مسبقاً.', noKey: 'الصق المفتاح أولاً.', added: 'تمت إضافة المفتاح وحفظه في السحابة.',
       best: '⭐ الأفضل حالياً', active: '● المفتاح النشط', none: '⚪ لم يُفحص بعد', ok: '🟢 صالح ونشط (جاهز للعمل)', quota: '🟡 ممتلئ الرصيد مؤقتاً (Quota Exceeded)', bad: '🔴 مفتاح غير صالح', net: '⚪ تعذّر الفحص (تحقق من الاتصال)',
-      okMsg: function (n) { return 'تم تفعيل أفضل مفتاح: ' + n; }, noneOk: 'لا يوجد أي مفتاح صالح الآن. راجع حالة كل مفتاح أدناه.', remTok: 'إزالة التوكن 🗑️', tokGone: 'أُزيل التوكن من الواجهة ومن السحابة.', tokNone: 'لا يوجد توكن محفوظ.' },
+      okMsg: function (n) { return 'تم تفعيل أفضل مفتاح: ' + n; }, noneOk: 'لا يوجد أي مفتاح صالح الآن. راجع حالة كل مفتاح أدناه.' },
     en: { title: 'Gemini API key vault 🔑', note: 'Keys are saved in your cloud. If the current key runs out while analysing or generating, the app switches to the next valid key automatically.',
       name: 'Key name (e.g. Account 1)', key: 'Gemini API key (AIza...)', add: 'Add key', use: 'Use', del: 'Delete', check: 'Check best valid key now ⚡', checking: 'Checking keys…',
       empty: 'Add at least one key first.', dup: 'This key is already saved.', noKey: 'Paste the key first.', added: 'Key added and saved to the cloud.',
       best: '⭐ Best right now', active: '● Active key', none: '⚪ Not checked yet', ok: '🟢 Valid and active (ready)', quota: '🟡 Quota exceeded for now', bad: '🔴 Invalid key', net: '⚪ Could not check (connection?)',
-      okMsg: function (n) { return 'Best key activated: ' + n; }, noneOk: 'No valid key right now. See each key status below.', remTok: 'Remove token 🗑️', tokGone: 'Token removed from the app and the cloud.', tokNone: 'No token is saved.' }
+      okMsg: function (n) { return 'Best key activated: ' + n; }, noneOk: 'No valid key right now. See each key status below.' }
   };
   function gkName(k) { return k.name || ('…' + k.key.slice(-4)); }
   function gkProbe(k) {
-    var model = (TGS.gmodel || GEMINI_DEF).replace(/^models\//, ''), t0 = Date.now();
+    var model = (GS.gmodel || GEMINI_DEF).replace(/^models\//, ''), t0 = Date.now();
     var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function () { ctl.abort(); }, 20000);
     return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key },
@@ -3442,361 +3619,109 @@ textarea.tg-in{resize:vertical; min-height:90px}
   function gkCheckAll() {
     var gv = GKT[S.lang === 'en' ? 'en' : 'ar'];
     if (gkBusy) return;
-    if (!TGS.gkeys.length) { gkMsg = { ok: false, text: gv.empty }; return renderTelegram(); }
-    gkBusy = true; gkMsg = null; renderTelegram();
-    Promise.all(TGS.gkeys.map(function (k) { return gkProbe(k).then(function (res) { gkStat[k.id] = res; }); })).then(function () {
+    if (!GS.gkeys.length) { gkMsg = { ok: false, text: gv.empty }; return renderGemini(); }
+    gkBusy = true; gkMsg = null; renderGemini();
+    Promise.all(GS.gkeys.map(function (k) { return gkProbe(k).then(function (res) { gkStat[k.id] = res; }); })).then(function () {
       var best = null;
-      TGS.gkeys.forEach(function (k) { var st = gkStat[k.id]; if (st && st.s === 'ok' && (!best || st.ms < gkStat[best.id].ms)) best = k; });
-      if (best) { TGS.gact = best.id; TGS.gkey = best.key; tgSave(); gkMsg = { ok: true, text: gv.okMsg(gkName(best)) }; }
+      GS.gkeys.forEach(function (k) { var st = gkStat[k.id]; if (st && st.s === 'ok' && (!best || st.ms < gkStat[best.id].ms)) best = k; });
+      if (best) { GS.gact = best.id; GS.gkey = best.key; gsSave(); gkMsg = { ok: true, text: gv.okMsg(gkName(best)) }; }
       else gkMsg = { ok: false, text: gv.noneOk };
-    }).then(function () { gkBusy = false; if (tab === 'telegram') renderTelegram(); });
+    }).then(function () { gkBusy = false; if (tab === 'gemini') renderGemini(); });
   }
   function gkVault(gv) {
-    var rows = TGS.gkeys.map(function (k) {
-      var st = gkStat[k.id], isAct = TGS.gact === k.id, best = isAct && st && st.s === 'ok';
+    var rows = GS.gkeys.map(function (k) {
+      var st = gkStat[k.id], isAct = GS.gact === k.id, best = isAct && st && st.s === 'ok';
       var badge = h('div', { class: 'gk-badge', text: (best ? gv.best + ' · ' : isAct ? gv.active + ' · ' : '') + (st ? gv[st.s] + (st.ms && st.s === 'ok' ? ' · ' + st.ms + 'ms' : '') : gv.none) });
-      var nm = h('input', { type: 'text', class: 'tg-in', maxlength: '40', placeholder: gv.name, 'aria-label': gv.name }); nm.value = k.name;
-      nm.addEventListener('change', function () { k.name = nm.value.trim().slice(0, 40); tgSave(); });
+      var nm = h('input', { type: 'text', class: 'gm-in', maxlength: '40', placeholder: gv.name, 'aria-label': gv.name }); nm.value = k.name;
+      nm.addEventListener('change', function () { k.name = nm.value.trim().slice(0, 40); gsSave(); });
       var mask = h('span', { class: 'gk-mask', text: '…' + k.key.slice(-4) });
       var use = h('button', { class: 'btn', type: 'button', text: gv.use }); if (isAct) use.disabled = true;
-      use.addEventListener('click', function () { TGS.gact = k.id; TGS.gkey = k.key; tgSave(); renderTelegram(); });
+      use.addEventListener('click', function () { GS.gact = k.id; GS.gkey = k.key; gsSave(); renderGemini(); });
       var del = h('button', { class: 'btn', type: 'button', text: '🗑️ ' + gv.del });
       arm(del, function () {
-        TGS.gkeys = TGS.gkeys.filter(function (x) { return x.id !== k.id; }); TGS.del.push(k.id); delete gkStat[k.id];
-        if (TGS.gact === k.id) { var f = TGS.gkeys[0]; TGS.gact = f ? f.id : ''; TGS.gkey = f ? f.key : ''; }
-        tgSave(); cloudPush(); renderTelegram();
+        GS.gkeys = GS.gkeys.filter(function (x) { return x.id !== k.id; }); GS.del.push(k.id); delete gkStat[k.id];
+        if (GS.gact === k.id) { var f = GS.gkeys[0]; GS.gact = f ? f.id : ''; GS.gkey = f ? f.key : ''; }
+        gsSave(); cloudPush(); renderGemini();
       });
       return h('div', { class: 'gk-row' + (best ? ' best' : '') }, [badge, nm, mask, use, del]);
     });
-    var an = h('input', { type: 'text', class: 'tg-in', maxlength: '40', placeholder: gv.name, 'aria-label': gv.name });
-    var ak = h('input', { type: 'password', class: 'tg-in', autocomplete: 'off', spellcheck: 'false', dir: 'ltr', placeholder: gv.key, 'aria-label': gv.key });
-    var am = h('div', { class: 'tg-msg', role: 'status' });
+    var an = h('input', { type: 'text', class: 'gm-in', maxlength: '40', placeholder: gv.name, 'aria-label': gv.name });
+    var ak = h('input', { type: 'password', class: 'gm-in', autocomplete: 'off', spellcheck: 'false', dir: 'ltr', placeholder: gv.key, 'aria-label': gv.key });
+    var am = h('div', { class: 'gm-msg', role: 'status' });
     var ab = h('button', { class: 'btn', type: 'button', text: gv.add });
     ab.addEventListener('click', function () {
-      var key = ak.value.trim(); if (!key) { am.className = 'tg-msg err'; am.textContent = gv.noKey; return; }
-      if (TGS.gkeys.some(function (x) { return x.key === key; })) { am.className = 'tg-msg err'; am.textContent = gv.dup; return; }
-      if (TGS.gkeys.length >= 30) return;
-      var k = { id: uid(), name: an.value.trim().slice(0, 40) || ('#' + (TGS.gkeys.length + 1)), key: key.slice(0, 200) };
-      TGS.gkeys.push(k); if (!TGS.gact) { TGS.gact = k.id; TGS.gkey = k.key; }
-      tgSave(); gkMsg = { ok: true, text: gv.added }; renderTelegram();
+      var key = ak.value.trim(); if (!key) { am.className = 'gm-msg err'; am.textContent = gv.noKey; return; }
+      if (GS.gkeys.some(function (x) { return x.key === key; })) { am.className = 'gm-msg err'; am.textContent = gv.dup; return; }
+      if (GS.gkeys.length >= 30) return;
+      var k = { id: uid(), name: an.value.trim().slice(0, 40) || ('#' + (GS.gkeys.length + 1)), key: key.slice(0, 200) };
+      GS.gkeys.push(k); if (!GS.gact) { GS.gact = k.id; GS.gkey = k.key; }
+      gsSave(); gkMsg = { ok: true, text: gv.added }; renderGemini();
     });
     var chk = h('button', { class: 'pbtn', type: 'button', text: gkBusy ? gv.checking : gv.check }); chk.disabled = gkBusy;
     chk.addEventListener('click', gkCheckAll);
-    var msg = h('div', { class: 'tg-msg' + (gkMsg ? (gkMsg.ok ? ' ok' : ' err') : ''), role: 'status', text: gkMsg ? gkMsg.text : '' });
-    return h('div', { class: 'tg-card' }, [h('h3', { text: gv.title }), h('div', { class: 'tg-lbl' }, [h('span', { text: gv.note })])].concat(rows, [h('div', { class: 'tg-row' }, [an, ak]), h('div', { class: 'tg-row' }, [ab]), am, chk, msg]));
+    var msg = h('div', { class: 'gm-msg' + (gkMsg ? (gkMsg.ok ? ' ok' : ' err') : ''), role: 'status', text: gkMsg ? gkMsg.text : '' });
+    return h('div', { class: 'gm-card' }, [h('h3', { text: gv.title }), h('div', { class: 'gm-lbl' }, [h('span', { text: gv.note })])].concat(rows, [h('div', { class: 'gm-row' }, [an, ak]), h('div', { class: 'gm-row' }, [ab]), am, chk, msg]));
   }
-  function tgDest() { for (var i = 0; i < TGS.dests.length; i++) if (TGS.dests[i].id === TGS.sel) return TGS.dests[i]; return null; }
-  function tgFromPoint(text) {
-    tgDraft.q = String(text).replace(/\*\*/g, '').trim(); tgMsg = null; tgFocusQ = true;
-    setTab('telegram');
-  }
-  /* ----- cards -> quiz maker ----- */
-  function tgToast(text, ms) {
-    var el = $('tgToast');
-    if (!el) { el = h('div', { id: 'tgToast', class: 'tg-toast', role: 'status' }); document.body.appendChild(el); }
+  var gmToastTimer = null;
+  function toast(text, ms) {
+    var el = $('appToast');
+    if (!el) { el = h('div', { id: 'appToast', class: 'gm-toast', role: 'status' }); document.body.appendChild(el); }
     el.textContent = text; el.hidden = false;
-    clearTimeout(tgToastTimer); tgToastTimer = setTimeout(function () { el.hidden = true; }, ms || 2200);
-  }
-  function tgClean(text) { return String(text).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(); }
-  function tgCardQuestion(text) {
-    if (tgBusy || tgMut !== null) return tgToast(G().tWait);
-    tgDraft.q = tgClean(text); tgMsg = null;
-    tgToast(G().tQ + (tgDraft.q.length > 300 ? ' (> 300)' : ''));
-  }
-  function tgCardOption(text) {
-    var g = G(), v = tgClean(text), o = tgDraft.opts, i;
-    if (tgBusy || tgMut !== null) return tgToast(g.tWait);
-    if (o.some(function (x) { return x.trim() === v; })) return tgToast(g.tDup);
-    for (i = 0; i < o.length; i++) if (!o[i].trim()) break;
-    if (i >= TG_MAX) return tgToast(g.tFull);
-    o[i] = v; delete tgDraft.evil[i]; tgMsg = null;
-    tgToast(g.tO(i + 1) + (v.length > 100 ? g.tLong : ''));
+    clearTimeout(gmToastTimer); gmToastTimer = setTimeout(function () { el.hidden = true; }, ms || 2200);
   }
 
-  /* ----- evil edit: local algorithm ----- */
-  var AR = 'ء-ٰٟ';
-  function arPat(w) {
-    return w.split('').map(function (ch) {
-      if (ch === ' ') return '\\s+';
-      return (/[اأإ]/.test(ch) ? '[اأإ]' : ch) + '[ً-ْٰ]*';
-    }).join('');
-  }
-  /* each pair works both ways; order = priority */
-  var EV_AR = ('يزداد:ينقص,تزداد:تنقص,يزيد:ينقص,تزيد:تنقص,يرتفع:ينخفض,ترتفع:تنخفض,يحفز:يثبط,تحفز:تثبط,ينشط:يثبط,تنشط:تثبط,يفعل:يثبط,يسرع:يبطئ,تسرع:تبطئ,يقبض:يوسع,تقبض:توسع,يمنع:يسهل,تمنع:تسهل,' +
-    'زيادة:نقص,ارتفاع:انخفاض,فرط:نقص,تحفيز:تثبيط,تنشيط:تثبيط,محفز:مثبط,ناهض:مناهض,توسع:تضيق,توسيع:تضييق,تقلص:استرخاء,انقباض:انبساط,' +
-    'نظير الودي:الودي,نظير ودي:ودي,ألفا:بيتا,الصوديوم:البوتاسيوم,الأنسولين:الغلوكاغون,شرياني:وريدي,الشرايين:الأوردة,شريان:وريد,وارد:صادر,حركي:حسي,حاد:مزمن,حميد:خبيث,أولي:ثانوي,' +
-    'أيمن:أيسر,اليمنى:اليسرى,علوي:سفلي,أمامي:خلفي,أنسي:وحشي,قريب:بعيد,داخل:خارج,قبل:بعد,أعلى:أدنى,أكثر:أقل,كبير:صغير,سريع:بطيء,مباشر:غير مباشر,موجب:سالب,إيجابي:سلبي,دائما:نادرا,شائع:نادر').split(',');
-  var EV_EN = ('increases:decreases,increased:decreased,increase:decrease,stimulates:inhibits,stimulation:inhibition,activates:inhibits,agonist:antagonist,raises:lowers,elevated:reduced,high:low,higher:lower,hyper:hypo,vasodilation:vasoconstriction,dilation:constriction,contraction:relaxation,systole:diastole,systolic:diastolic,' +
-    'sympathetic:parasympathetic,alpha:beta,sodium:potassium,insulin:glucagon,artery:vein,arterial:venous,afferent:efferent,motor:sensory,acute:chronic,benign:malignant,primary:secondary,right:left,superior:inferior,anterior:posterior,medial:lateral,proximal:distal,intracellular:extracellular,before:after,more:less,positive:negative,always:never,common:rare').split(',');
-  var EV_CODE = [['α1', 'α2'], ['β1', 'β2'], ['M2', 'M3'], ['H1', 'H2'], ['D1', 'D2'], ['V1', 'V2'], ['T3', 'T4'], ['Na+', 'K+'], ['Gs', 'Gi'], ['α', 'β'], ['↑', '↓']];
-  var AR_VERBS = 'يؤدي,تؤدي,يسبب,تسبب,يعمل,تعمل,يفرز,تفرز,يحدث,تحدث,يعد,تعد,يعتبر,تعتبر,يمكن,يرتبط,ترتبط,يحتوي,تحتوي,يستخدم,تستخدم,يعبر,تعبر,ينتج,تنتج';
-
-  function evilVariants(text) {
-    var out = [];
-    function add(i, len, rep) {
-      var v = text.slice(0, i) + rep + text.slice(i + len);
-      if (v !== text && v.length <= 100 && out.indexOf(v) < 0) out.push(v);
+  /* ----- Gemini tab ----- */
+  function pdfCard(g) {
+    var subs = S.study.subjects;
+    if (!subById(gmSub)) gmSub = subs.length ? subs[0].id : '';
+    var sub = subById(gmSub), lecs = sub ? sub.lectures : [];
+    if (!lecs.some(function (l) { return l.id === gmLec; })) gmLec = lecs.length ? lecs[0].id : '';
+    var ss = h('select', { class: 'gm-in', 'aria-label': g.sub });
+    subs.forEach(function (s) { ss.appendChild(h('option', { value: s.id, text: s.name[S.lang] })); });
+    ss.value = gmSub;
+    ss.addEventListener('change', function () { gmSub = ss.value; gmLec = ''; renderGemini(); });
+    var ls = h('select', { class: 'gm-in', 'aria-label': g.lec });
+    lecs.forEach(function (l) { ls.appendChild(h('option', { value: l.id, text: l.name + (l.doc ? ' · ' + l.doc : '') })); });
+    ls.value = gmLec;
+    ls.addEventListener('change', function () { gmLec = ls.value; renderGemini(); });
+    var file = h('input', { type: 'file', accept: '.pdf,application/pdf', hidden: '' });
+    var btn = h('button', { class: 'pbtn', type: 'button', text: g.pick });
+    btn.disabled = !!pdfJob || !gmLec;
+    btn.addEventListener('click', function () {
+      if (!GS.gkey) { pdfMsg[gmLec] = { ok: false, text: A().noKey }; return renderGemini(); }
+      file.click();
+    });
+    file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; var l = findLec(gmLec); if (f && l) startPdf(l, f); });
+    var kids = [h('h3', { text: g.pdfTitle }), h('div', { class: 'gm-lbl' }, [h('span', { text: g.pdfHint })]),
+      h('div', { class: 'gm-row' }, [ss, ls])];
+    if (!lecs.length) kids.push(h('div', { class: 'gm-msg err', text: g.noLec }));
+    kids.push(h('div', { class: 'gm-row' }, [btn, file]));
+    var m = pdfMsg[gmLec];
+    if (m) {
+      kids.push(h('div', { class: 'gm-msg ' + (m.ok ? 'ok' : 'err'), role: 'status', text: m.text }));
+      if (m.ok && gmLec) {
+        var go = h('button', { class: 'btn', type: 'button', text: g.open });
+        go.addEventListener('click', function () { var sid = gmSub, lid = gmLec; setTab(sid); curLec = { sid: sid, id: lid }; mzReset(); ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
+        kids.push(h('div', { class: 'gm-row' }, [go]));
+      }
     }
-    function scan(re, make) { var m; while ((m = re.exec(text))) { make(m); } }
-
-    /* 1) opposite words */
-    EV_AR.forEach(function (p) {
-      var ab = p.split(':'), both = [[ab[0], ab[1]], [ab[1], ab[0]]];
-      both.sort(function (x, y) { return y[0].length - x[0].length; });
-      var done = [];
-      both.forEach(function (d) {
-        var re = new RegExp('(^|[^' + AR + '])([وفبل]?(?:ال|لل)?)(' + arPat(d[0]) + ')((?:ة|ات|ان|ين|ون|اً|ا)?)(?![' + AR + '])', 'g');
-        scan(re, function (m) {
-          var at = m.index + m[1].length + m[2].length;
-          if (done.some(function (r) { return at < r[1] && at + m[3].length > r[0]; })) return;
-          done.push([at, at + m[3].length]);
-          var to = d[1], head = m[2];
-          if (head && /ال$|لل$/.test(head)) to = to.replace(/^ال/, '').replace(/^غير /, 'غير ال');
-          add(m.index + m[1].length + (/^غير ال/.test(to) ? 0 : head.length), m[3].length + (/^غير ال/.test(to) ? head.length : 0), to);
-        });
-      });
-    });
-    EV_EN.forEach(function (p) {
-      var ab = p.split(':');
-      scan(new RegExp('\\b(' + ab[0] + '|' + ab[1] + ')' + (ab[0] === 'hyper' ? '' : '\\b'), 'gi'), function (m) {
-        var to = m[1].toLowerCase() === ab[0] ? ab[1] : ab[0];
-        if (m[1][0] !== m[1][0].toLowerCase()) to = to[0].toUpperCase() + to.slice(1);
-        add(m.index, m[1].length, to);
-      });
-    });
-    /* 2) receptors, ions, symbols */
-    EV_CODE.forEach(function (p) {
-      [[p[0], p[1]], [p[1], p[0]]].forEach(function (d) {
-        var from = 0, i;
-        while ((i = text.indexOf(d[0], from)) > -1) {
-          from = i + d[0].length;
-          if (/^[A-Z]/.test(d[0]) && /[A-Za-z]/.test(text.charAt(i - 1) + text.charAt(from))) continue;
-          if (/^[αβ]$/.test(d[0]) && /\d/.test(text.charAt(from))) continue;
-          add(i, d[0].length, d[1]);
-        }
-      });
-    });
-    /* 3) numbers (digits glued to a letter, like B12, are left alone) */
-    scan(/\d+(?:\.\d+)?|[٠-٩]+(?:[٫.][٠-٩]+)?/g, function (m) {
-      var before = text.charAt(m.index - 1);
-      if (/[A-Za-zα-ω\d.٠-٩]/.test(before)) return;
-      var east = /[٠-٩]/.test(m[0]);
-      var raw = m[0].replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace('٫', '.');
-      var n = parseFloat(raw), pct = /^\s*[%٪]/.test(text.slice(m.index + m[0].length)), v;
-      if (raw.indexOf('.') > -1) v = (n * 1.5).toFixed(raw.split('.')[1].length);
-      else if (pct) v = String(n <= 45 ? n * 2 : Math.round(n / 2));
-      else if (n < 10) v = String(n + 1);
-      else v = String(Math.round(n * 1.5));
-      if (east) v = v.replace(/\d/g, function (c) { return String.fromCharCode(1632 + +c); }).replace('.', '٫');
-      add(m.index, m[0].length, v);
-    });
-    /* 4) negation: remove it, or add it */
-    scan(new RegExp('(^|\\s)(لا\\s+|لن\\s+|غير\\s+)(?=[' + AR + '])', 'g'), function (m) { add(m.index + m[1].length, m[2].length, ''); });
-    scan(/\b(not |non-)/gi, function (m) { add(m.index, m[0].length, ''); });
-    AR_VERBS.split(',').forEach(function (w) {
-      scan(new RegExp('(^|\\s)(' + arPat(w) + ')(?![' + AR + '])', 'g'), function (m) {
-        var i = m.index + m[1].length;
-        if (!/(لا|لن)\s+$/.test(text.slice(0, i))) add(i, 0, 'لا ');
-      });
-    });
-    scan(/\b(is|are|can|does|will)\b(?! not)/gi, function (m) { add(m.index + m[0].length, 0, ' not'); });
-    return out;
+    return h('div', { class: 'gm-card' }, kids);
   }
-
-  /* ----- evil edit: Gemini ----- */
-  function geminiEvil(question, option) {
-    var model = (TGS.gmodel || GEMINI_DEF).replace(/^models\//, '');
-    var prompt = 'You write distractors for medical school multiple-choice exams. Rewrite the TRUE statement below so that it becomes scientifically FALSE but still looks plausible at first glance. ' +
-      'Make exactly one subtle change (reverse a direction, change a number, receptor, structure or name, or add a precise negation). Keep the same language, style and similar length, at most 100 characters. ' +
-      'Reply with the rewritten statement only, without quotes or explanation.\n' +
-      (question ? 'Question: ' + question + '\n' : '') + 'TRUE statement: ' + option;
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = ctl && setTimeout(function () { ctl.abort(); }, 25000);
-    var tried = {};
-    function attempt() {
-      var key = TGS.gkey;
-      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-        method: 'POST', signal: ctl ? ctl.signal : undefined,
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.9 } })
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) {
-            var em = (j.error && j.error.message ? j.error.message : 'HTTP ' + r.status).slice(0, 140);
-            var kind = gkClassify(r.status, em, j);
-            if (kind && gkSwitch(key, kind, tried)) return attempt();
-            throw new Error(em);
-          }
-          var c = j.candidates && j.candidates[0], parts = (c && c.content && c.content.parts) || [];
-          var t = parts.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('');
-          t = tgClean(t).replace(/^["'«“]+|["'»”]+$/g, '').trim();
-          if (!t || t === option || t.length > 100) throw new Error('invalid reply');
-          return t;
-        });
-      });
-    }
-    return attempt().finally(function () { clearTimeout(timer); });
-  }
-  function tgEvil(i) {
-    var g = G(), draft = tgDraft;
-    if (tgMut !== null || tgBusy) return;
-    var cur = draft.opts[i], m = draft.evil[i] || { orig: cur.trim(), k: 0, wasCorrect: draft.c === i };
-    if (!m.orig) { tgMsg = { ok: false, text: g.vEmpty }; return renderTelegram(); }
-    function apply(v, note) {
-      draft.opts[i] = v; draft.evil[i] = m;
-      var marked = draft.c === i;
-      if (marked) draft.c = -1;
-      tgMsg = { ok: true, text: note + (marked ? g.vUnmark : '') };
-    }
-    function local(prefix) {
-      var list = evilVariants(m.orig);
-      if (!list.length) { tgMsg = { ok: false, text: prefix + g.vNone }; return; }
-      var v = list[m.k % list.length];
-      if (v === cur && list.length > 1) v = list[++m.k % list.length];
-      m.k++; apply(v, prefix + g.vLocal);
-    }
-    if (!TGS.gkey) { local(''); return renderTelegram(); }
-    tgMut = i; tgMsg = null; renderTelegram();
-    geminiEvil(draft.q.trim(), m.orig)
-      .then(function (v) { if (draft === tgDraft && draft.opts[i] === cur) apply(v, g.vAi); })
-      .catch(function (e) { if (draft === tgDraft && draft.opts[i] === cur) local(g.vFail((e && e.message) || '?')); })
-      .then(function () { tgMut = null; if (tab === 'telegram') renderTelegram(); });
-  }
-
-  function tgCounter(el, n, max) { el.textContent = n + ' / ' + max; el.className = 'tg-cnt' + (n > max ? ' over' : ''); }
-
-  function renderTelegram() {
-    var g = G(), root = $('vTelegram');
+  function renderGemini() {
+    var g = GT(), root = $('vGemini');
     root.innerHTML = '';
     root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: g.title }), h('p', { text: g.hint })]));
-
-    /* settings */
-    var tok = h('input', { type: 'password', id: 'tg-token', class: 'tg-in', autocomplete: 'off', spellcheck: 'false', dir: 'ltr', placeholder: '123456:ABC-DEF...', 'aria-label': g.token });
-    tok.value = TGS.token;
-    tok.addEventListener('input', function () { TGS.token = tok.value.trim(); tgSave(); });
-    var eye = h('button', { class: 'btn', type: 'button', text: g.show });
-    eye.addEventListener('click', function () { var sh = tok.type === 'password'; tok.type = sh ? 'text' : 'password'; eye.textContent = sh ? g.hide : g.show; });
-    var rmTok = h('button', { class: 'btn', type: 'button', text: GKT[S.lang === 'en' ? 'en' : 'ar'].remTok });
-    rmTok.addEventListener('click', function () {
-      var gv0 = GKT[S.lang === 'en' ? 'en' : 'ar'];
-      if (!TGS.token) { tgToast(gv0.tokNone); return; }
-      TGS.token = ''; tok.value = ''; tgSave(); cloudPush();   /* gone from the screen and from the cloud right away */
-      tgToast('✓ ' + gv0.tokGone, 3500);
-    });
-
-    var sel = h('select', { class: 'tg-in', 'aria-label': g.dest }, [h('option', { value: '', text: g.newDest })]);
-    TGS.dests.forEach(function (d) { sel.appendChild(h('option', { value: d.id, text: d.name + ' (' + d.chat + ')' })); });
-    sel.value = tgDest() ? TGS.sel : '';
-    var cur = tgDest();
-    var dn = h('input', { type: 'text', class: 'tg-in', maxlength: '60', placeholder: g.destName, 'aria-label': g.destName }); dn.value = cur ? cur.name : '';
-    var dc = h('input', { type: 'text', class: 'tg-in', maxlength: '80', dir: 'ltr', placeholder: g.chat, 'aria-label': g.chat }); dc.value = cur ? cur.chat : '';
-    var sm = h('div', { class: 'tg-msg', role: 'status', text: tgSetMsg }); tgSetMsg = '';
-    sel.addEventListener('change', function () { TGS.sel = sel.value; tgSave(); renderTelegram(); });
-    var sv = h('button', { class: 'btn', type: 'button', text: g.saveDest });
-    sv.addEventListener('click', function () {
-      var chat = dc.value.trim(); if (!chat) { sm.className = 'tg-msg err'; sm.textContent = g.eChat; return; }
-      var name = dn.value.trim() || chat, d = tgDest();
-      if (d) { d.name = name; d.chat = chat; } else { d = { id: uid(), name: name, chat: chat }; TGS.dests.push(d); TGS.sel = d.id; }
-      tgSave(); tgSetMsg = g.savedDest; renderTelegram();
-    });
-    var dl = h('button', { class: 'btn', type: 'button', text: g.delDest });
-    if (!cur) dl.disabled = true;
-    arm(dl, function () { TGS.del.push(TGS.sel); TGS.dests = TGS.dests.filter(function (d) { return d.id !== TGS.sel; }); TGS.sel = ''; tgSave(); tgSetMsg = g.delDone; renderTelegram(); });
     var gv = GKT[S.lang === 'en' ? 'en' : 'ar'];
-    var gm = h('input', { type: 'text', id: 'tg-gmodel', class: 'tg-in', autocomplete: 'off', spellcheck: 'false', dir: 'ltr', placeholder: GEMINI_DEF, 'aria-label': g.gModel }); gm.value = TGS.gmodel;
-    gm.addEventListener('input', function () { TGS.gmodel = gm.value.trim(); tgSave(); });
-
-    root.appendChild(h('div', { class: 'tg-card' }, [
+    var gm = h('input', { type: 'text', id: 'gm-model', class: 'gm-in', autocomplete: 'off', spellcheck: 'false', dir: 'ltr', placeholder: GEMINI_DEF, 'aria-label': g.gModel }); gm.value = GS.gmodel;
+    gm.addEventListener('input', function () { GS.gmodel = gm.value.trim(); gsSave(); });
+    root.appendChild(h('div', { class: 'gm-card' }, [
       h('h3', { text: g.settings }),
-      h('label', { class: 'tg-lbl' }, [h('span', { text: g.token }), h('div', { class: 'tg-row' }, [tok, eye, rmTok])]),
-      h('label', { class: 'tg-lbl' }, [h('span', { text: g.dest }), sel]),
-      h('div', { class: 'tg-row' }, [dn, dc]),
-      h('div', { class: 'tg-row' }, [sv, dl]),
-      sm,
-      h('label', { class: 'tg-lbl' }, [h('span', { text: g.gModel }), gm])
+      h('label', { class: 'gm-lbl' }, [h('span', { text: g.gModel }), gm]),
+      h('div', { class: 'gm-lbl' }, [h('span', { text: GS.gkeys.length ? g.keys(GS.gkeys.length) : g.noKeys }), h('span', { text: g.gNote })])
     ]));
     root.appendChild(gkVault(gv));
-
-    /* quiz maker */
-    var q = h('textarea', { id: 'tg-q', class: 'tg-in', dir: 'auto', rows: '4', 'aria-label': g.q, placeholder: g.q }); q.value = tgDraft.q;
-    var qc = h('div', { class: 'tg-cnt' }); tgCounter(qc, tgDraft.q.length, 300);
-    q.addEventListener('input', function () { tgDraft.q = q.value; tgCounter(qc, q.value.length, 300); });
-
-    var opts = h('div', { class: 'tg-card', style: 'padding:0;border:0;margin:0;background:none' });
-    tgDraft.opts.forEach(function (v, i) {
-      var r = h('input', { type: 'radio', class: 'tg-radio', name: 'tgc', 'aria-label': g.correct + ' ' + (i + 1), title: g.correct });
-      r.checked = tgDraft.c === i;
-      r.addEventListener('change', function () { tgDraft.c = i; });
-      var o = h('input', { type: 'text', class: 'tg-in', dir: 'auto', maxlength: '100', placeholder: g.opt + ' ' + (i + 1), 'aria-label': g.opt + ' ' + (i + 1) }); o.value = v;
-      o.addEventListener('input', function () { tgDraft.opts[i] = o.value; delete tgDraft.evil[i]; ev.textContent = g.evil; un.hidden = true; });
-      var busy = tgMut === i;
-      var ev = h('button', { class: 'btn tg-evil', type: 'button', text: busy ? g.thinking : g.evil });
-      ev.disabled = tgMut !== null || tgBusy;
-      ev.addEventListener('click', function () { tgEvil(i); });
-      var un = h('button', { class: 'btn tg-evil', type: 'button', text: g.undo });
-      un.hidden = !tgDraft.evil[i]; un.disabled = tgMut !== null || tgBusy;
-      un.addEventListener('click', function () {
-        var m = tgDraft.evil[i]; if (!m) return;
-        tgDraft.opts[i] = m.orig; if (m.wasCorrect) tgDraft.c = i; delete tgDraft.evil[i]; tgMsg = null; renderTelegram();
-      });
-      var kids = [r, o, ev, un];
-      if (tgDraft.opts.length > 2) {
-        var rm = h('button', { class: 'ib', type: 'button', 'aria-label': g.rmOpt, title: g.rmOpt }); rm.innerHTML = TRASH;
-        rm.addEventListener('click', function () {
-          if (tgMut !== null || tgBusy) return tgToast(g.tWait);
-          tgDraft.opts.splice(i, 1);
-          var moved = {}; Object.keys(tgDraft.evil).forEach(function (k) { k = +k; if (k !== i) moved[k > i ? k - 1 : k] = tgDraft.evil[k]; }); tgDraft.evil = moved;
-          if (tgDraft.c === i) tgDraft.c = -1; else if (tgDraft.c > i) tgDraft.c--;
-          renderTelegram();
-        });
-        kids.push(rm);
-      }
-      opts.appendChild(h('div', { class: 'tg-opt' }, kids));
-    });
-    var add = h('button', { class: 'btn', type: 'button', text: '+ ' + g.addOpt });
-    if (tgDraft.opts.length >= TG_MAX) add.disabled = true;
-    add.addEventListener('click', function () { if (tgDraft.opts.length < TG_MAX) { tgDraft.opts.push(''); renderTelegram(); } });
-
-    var ex = h('textarea', { class: 'tg-in', dir: 'auto', rows: '2', 'aria-label': g.exp, placeholder: g.exp }); ex.value = tgDraft.exp;
-    var ec = h('div', { class: 'tg-cnt' }); tgCounter(ec, tgDraft.exp.length, 200);
-    ex.addEventListener('input', function () { tgDraft.exp = ex.value; tgCounter(ec, ex.value.length, 200); });
-
-    var msg = h('div', { class: 'tg-msg' + (tgMsg ? (tgMsg.ok ? ' ok' : ' err') : ''), role: 'status', text: tgMsg ? tgMsg.text : '' });
-    function say(ok, text) { tgMsg = { ok: ok, text: text }; msg.className = 'tg-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; }
-    var send = h('button', { class: 'pbtn', type: 'button', text: g.send });
-    send.addEventListener('click', function () {
-      if (tgBusy) return;
-      if (tgMut !== null) return say(false, g.tWait);
-      var token = TGS.token.trim(), d = tgDest(), qq = tgDraft.q.trim(), os = tgDraft.opts.map(function (x) { return x.trim(); }), exp = tgDraft.exp.trim();
-      if (!/^\d+:[\w-]{10,}$/.test(token)) return say(false, g.eToken);
-      if (!d) return say(false, g.eDest);
-      if (!qq) return say(false, g.eQ);
-      if (qq.length > 300) return say(false, g.eQLen);
-      if (os.length < 2 || os.some(function (x) { return !x; })) return say(false, g.eOpt);
-      if (os.some(function (x) { return x.length > 100; })) return say(false, g.eOptLen);
-      if (tgDraft.c < 0 || tgDraft.c >= os.length) return say(false, g.eCor);
-      if (exp.length > 200) return say(false, g.eExpLen);
-      var body = { chat_id: d.chat, question: qq, options: os, type: 'quiz', correct_option_id: tgDraft.c, is_anonymous: true };
-      if (exp) body.explanation = exp;
-      tgBusy = true; send.disabled = true; send.textContent = g.sending;
-      fetch('https://api.telegram.org/bot' + token + '/sendPoll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json().catch(function () { return { ok: false, description: 'HTTP ' + r.status }; }); })
-        .then(function (j) { if (j && j.ok) { tgDraft = tgBlank(); say(true, g.okSend(d.name)); } else say(false, g.eApi + ((j && j.description) || '?')); })
-        .catch(function (e) { say(false, g.eNet + (e && e.message ? e.message : String(e))); })
-        .then(function () { tgBusy = false; send.disabled = false; send.textContent = g.send; if (tab === 'telegram') renderTelegram(); });
-    });
-    var clr = h('button', { class: 'btn', type: 'button', text: g.clear });
-    clr.addEventListener('click', function () { tgDraft = tgBlank(); tgMsg = null; renderTelegram(); });
-
-    root.appendChild(h('div', { class: 'tg-card' }, [
-      h('h3', { text: g.maker }),
-      h('label', { class: 'tg-lbl' }, [h('span', { text: g.q }), q, qc]),
-      h('div', { class: 'tg-lbl' }, [h('span', { text: g.opt + ' / ' + g.correct }), opts, h('div', { class: 'tg-row' }, [add])]),
-      h('label', { class: 'tg-lbl' }, [h('span', { text: g.exp }), ex, ec]),
-      h('div', { class: 'tg-row' }, [send, clr]),
-      msg
-    ]));
-    if (tgFocusQ) { tgFocusQ = false; q.focus(); }
+    root.appendChild(pdfCard(g));
+    if (pdfJob) root.appendChild(jobBar(pdfJob, function () { jobToggle(pdfJob); renderGemini(); }, function () { jobCancel(pdfJob); }));
   }
 
   /* ----- German tab (Menschen) + quick backup ----- */
@@ -3847,7 +3772,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   }
   function dePoll(x) { return x && typeof x.q === 'string' && Array.isArray(x.opts) && x.opts.length >= 2 && typeof x.a === 'number' && x.a >= 0 && x.a < x.opts.length; }
 
-  /* speech, translation, telegram */
+  /* speech and translation */
   var deAudio = null, deQ = 0;
   function dePaintVoice() { var el = $('deVoice'); if (el) el.textContent = dt('صوت جوجل المباشر (HD) · يحتاج إنترنت', 'Direct Google audio (HD) · needs internet'); }
   function deStop() { deQ++; if (deAudio) { try { deAudio.pause(); } catch (e) {} deAudio = null; } }
@@ -3862,7 +3787,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       if (id !== deQ || i >= parts.length) return;
       var a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=' + encodeURIComponent(parts[i++]));
       a.defaultPlaybackRate = a.playbackRate = DE.slow ? 0.75 : 1; a.preservesPitch = true; deAudio = a; a.onended = next;
-      function fail() { if (id !== deQ) return; deQ++; tgToast(dt('تعذّر تشغيل صوت جوجل، تحقق من الإنترنت', 'Google audio failed, check your internet')); }
+      function fail() { if (id !== deQ) return; deQ++; toast(dt('تعذّر تشغيل صوت جوجل، تحقق من الإنترنت', 'Google audio failed, check your internet')); }
       a.onerror = fail;
       var p = a.play(); if (p && p.catch) p.catch(fail);
     }
@@ -3877,20 +3802,6 @@ textarea.tg-in{resize:vertical; min-height:90px}
     });
     return h('div', { class: 'de-row' }, [h('span', { class: 'mz-mini', text: '🔊 Google HD' }), w, h('span', { id: 'deVoice', class: 'mz-mini' })]);
   }
-  function deTg(x, text) {
-    var d = tgDest();
-    if (!TGS.token || !d) { tgToast(dt('أضف توكن البوت والوجهة من تبويب تيليجرام أولاً', 'Add the bot token and destination in the Telegram tab first')); return; }
-    var method = 'sendMessage', body;
-    if (dePoll(x)) {
-      method = 'sendPoll';
-      body = { chat_id: d.chat, question: String(x.q).slice(0, 300), options: x.opts.map(function (o) { return String(o).slice(0, 100); }), type: 'quiz', correct_option_id: x.a, is_anonymous: true };
-      if (x.exp) body.explanation = String(x.exp).slice(0, 200);
-    } else body = { chat_id: d.chat, text: String(text).slice(0, 4000) };
-    fetch('https://api.telegram.org/bot' + TGS.token + '/' + method, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
-      .then(function (j) { tgToast(j && j.ok ? '✈️ ✓ ' + d.name : '✈️ ✗ ' + ((j && j.description) || '?')); })
-      .catch(function (e) { tgToast('✈️ ✗ ' + (e && e.message ? e.message : '?')); });
-  }
   function deExplain(body, ins, title) {
     var a = A(), ctl = new AbortController(), ans = h('div', { class: 'ai-ans', dir: 'auto' });
     var close = h('button', { class: 'btn', type: 'button', text: a.close });
@@ -3899,7 +3810,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     function shut() { ctl.abort(); box.remove(); }
     close.addEventListener('click', shut); box.addEventListener('click', function (e) { if (e.target === box) shut(); });
     document.body.appendChild(box);
-    if (!TGS.gkey) { ans.textContent = a.noKey; return; }
+    if (!GS.gkey) { ans.textContent = a.noKey; return; }
     ans.textContent = '…';
     geminiCall([{ role: 'user', parts: [{ text: (ins || 'أنت مدرّس ألماني. اشرح القاعدة التالية بالعربية شرحاً مبسطاً جداً، ثم أعطِ 5 أمثلة إضافية بالألمانية مع الترجمة العربية، وحيلة سهلة للحفظ، وخطأً شائعاً يقع فيه العرب. اختصر.') + '\n\n' + body.slice(0, 3000) }] }], ctl, 0, true)
       .then(function (r) { ans.innerHTML = esc(r.text.replace(/^#{1,6}\s*/gm, '').replace(/^(\s*)\* /gm, '$1• ')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); })
@@ -4066,7 +3977,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var pause = h('button', { class: 'btn', type: 'button', text: j.paused ? dt('استئناف ▶️', 'Resume ▶️') : dt('إيقاف مؤقت ⏸', 'Pause ⏸') });
     var cancel = h('button', { class: 'btn', type: 'button', text: dt('إلغاء ✕', 'Cancel ✕') });
     pause.addEventListener('click', onToggle); cancel.addEventListener('click', onCancel);
-    return h('div', { class: 'tg-card', role: 'status' }, [h('div', { id: 'jobMsg', class: 'mz-mini', dir: 'auto', text: jobText(j) }),
+    return h('div', { class: 'gm-card', role: 'status' }, [h('div', { id: 'jobMsg', class: 'mz-mini', dir: 'auto', text: jobText(j) }),
       h('div', { class: 'track' }, [h('div', { class: 'fill', id: 'jobFill', style: 'width:' + jobPct(j) + '%' })]), h('div', { class: 'de-row' }, [pause, cancel])]);
   }
   var deStartIn = {};
@@ -4074,7 +3985,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var f = deFiles[lv], L = DE.levels[lv];
     if (deJob) return;
     if (!f || (!f.k && !f.a)) { deMsg = dt('ارفع ملفاً واحداً على الأقل (يُحفظ اسمه ورقم آخر صفحة فقط، فأعد رفعه بعد تحديث الصفحة أو نقل البيانات).', 'Upload at least one file (only its name and last page are saved; re-upload after a reload or data transfer).'); return renderGerman(); }
-    if (!TGS.gkey) { deMsg = A().noKey; return renderGerman(); }
+    if (!GS.gkey) { deMsg = A().noKey; return renderGerman(); }
     var ctl = new AbortController(), job = deJob = { lv: lv, ctl: ctl, paused: false, idx: 0, count: 0, from: 0, to: 0, fromA: 0, toA: 0, book: lv + ' · Kursbuch + Arbeitsbuch', err: '', added: 0 };
     var inp = deStartIn[lv] || {};
     function st(q) { var v = parseInt(inp[q], 10); return v >= 1 ? v : ((L.ck[q].p || 0) + 1); }
@@ -4119,7 +4030,9 @@ textarea.tg-in{resize:vertical; min-height:90px}
       var b = h('button', { class: 'btn mini', type: 'button', text: v[1] });
       b.setAttribute('aria-pressed', x.r === v[0] ? 'true' : 'false');
       b.addEventListener('click', function () {
+        var was = x.r;
         x.r = x.r === v[0] ? '' : v[0]; deSave();
+        if (x.r && !was) dailyAdd('g', PT_DE, 'r:' + String(x.id || x.title || x.de || x.q || '').slice(0, 60));
         Array.prototype.forEach.call(wrap.children, function (c, i) { c.setAttribute('aria-pressed', x.r === ['e', 'm', 'h'][i] ? 'true' : 'false'); });
         dePaint();
       });
@@ -4133,6 +4046,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       var b = h('button', { class: 'btn mini', type: 'button', text: String(o), dir: 'auto' });
       b.addEventListener('click', function () {
         var ok = i === x.a; b.classList.add(ok ? 'de-ok' : 'de-no');
+        if (ok) dailyAdd('g', PT_DEQ, 'q:' + String(x.id || x.q || '').slice(0, 60));
         fb.textContent = (ok ? '✓ ' : '✗ → ' + x.opts[x.a] + ' ') + (x.exp || '');
       });
       box.appendChild(b);
@@ -4156,7 +4070,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var b = ib('👁️', dt('ترجمة (20 ثانية)', 'Translate (20s)'), function () {
       function show() { tr.textContent = (extra ? extra() : '') + (x.tr || ''); tr.hidden = false; clearTimeout(tm); tm = setTimeout(function () { tr.hidden = true; }, 20000); }
       if (x.tr || !srcFn) return show();
-      if (!TGS.gkey) { tgToast(A().noKey); return; }
+      if (!GS.gkey) { toast(A().noKey); return; }
       tr.textContent = '…'; tr.hidden = false;
       deTranslate(srcFn(), function (t) { x.tr = t; deSave(); dePaintMissing(); show(); }, function (e) { tr.textContent = '✗ ' + e; });
     });
@@ -4206,7 +4120,6 @@ textarea.tg-in{resize:vertical; min-height:90px}
       tools.push(ib('💡', dt('اشرح الإجابة وسبب خطأ الباقي', 'Explain the answer'), function () { deExplain(deSrc(x, 'ex'), EX_INS, '💡 Erklärung'); }));
     }
     var txt = sec === 'sent' ? deStrip(x.de) + '\n' + x.ar + (x.m ? ' [' + x.m + ']' : '') : sec === 'gram' ? x.title + '\n' + x.de + '\n' + x.ar : (x.de || x.q || '') + (x.ar ? '\n' + x.ar : '') + (x.ex ? '\n' + x.ex : '');
-    tools.push(ib('✈️', 'Telegram', function () { deTg(x, txt); }));
     var del = ib('🗑️', dt('حذف', 'Delete'), function () { });
     arm(del, function () { var L = DE.levels[DE.lv]; L[sec] = L[sec].filter(function (y) { return y !== x; }); deSave(); renderGerman(); }, X().sure);
     tools.push(del);
@@ -4232,9 +4145,9 @@ textarea.tg-in{resize:vertical; min-height:90px}
   function dePaintMissing() { var el = $('deMiss'); if (el) el.textContent = dt('ينقصه ترجمة: ', 'Missing translation: ') + deMissing(DE.levels[DE.lv]).length; }
   function deEnrich(lv) {
     if (deEnr) return;
-    if (!TGS.gkey) { tgToast(A().noKey); return; }
+    if (!GS.gkey) { toast(A().noKey); return; }
     var units = deMissing(DE.levels[lv]);
-    if (!units.length) { tgToast(dt('كل العناصر مترجمة ✓', 'Everything is already translated ✓')); return; }
+    if (!units.length) { toast(dt('كل العناصر مترجمة ✓', 'Everything is already translated ✓')); return; }
     var ctl = new AbortController(), job = deEnr = { ctl: ctl, done: 0, total: units.length, err: '' }, pos = 0;
     renderGerman();
     function step() {
@@ -4259,7 +4172,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     go.disabled = !!deEnr; go.addEventListener('click', function () { deEnrich(lv); });
     var kids = [go, h('span', { id: 'deMiss', class: 'mz-mini' })];
     if (deEnr) { var cx = h('button', { class: 'btn', type: 'button', text: dt('إيقاف ✕', 'Stop ✕') }); cx.addEventListener('click', function () { deEnr.ctl.cancelled = true; deEnr.ctl.abort(); }); kids.push(cx); }
-    return h('div', { class: 'tg-card' }, [h('div', { class: 'de-row' }, kids)]);
+    return h('div', { class: 'gm-card' }, [h('div', { class: 'de-row' }, kids)]);
   }
   function renderGerman() {
     var root = $('vGerman'), lv = DE.lv, L = DE.levels[lv], keepY = window.scrollY;
@@ -4282,7 +4195,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       b.addEventListener('click', function () { DE.lv = k; deSave(); renderGerman(); });
       chips.appendChild(b);
     });
-    root.appendChild(h('div', { class: 'tg-card' }, [h('h3', { text: dt('اللغة الألمانية 🇩🇪 · Menschen', 'German 🇩🇪 · Menschen') }), audioBar(), chips,
+    root.appendChild(h('div', { class: 'gm-card' }, [h('h3', { text: dt('اللغة الألمانية 🇩🇪 · Menschen', 'German 🇩🇪 · Menschen') }), audioBar(), chips,
       h('div', { class: 'de-row' }, [h('b', { id: 'dePct' }), h('span', { id: 'deCnt', class: 'mz-mini' }), h('span', { class: 'mz-mini', text: dt('(سهل 100% · متوسط 60% · صعب 30%)', '(easy 100% · medium 60% · hard 30%)') })]),
       h('div', { class: 'track' }, [h('div', { class: 'fill', id: 'dePf' })])]));
     function fileIn(key, label) {
@@ -4295,15 +4208,15 @@ textarea.tg-in{resize:vertical; min-height:90px}
       var sp = h('input', { type: 'number', min: '1', step: '1', inputmode: 'numeric', style: 'width:90px', 'aria-label': dt('ابدأ المعالجة من صفحة رقم', 'Start from page') });
       sp.value = (deStartIn[lv] && deStartIn[lv][key]) || ((L.ck[key].p || 0) + 1);
       sp.addEventListener('input', function () { (deStartIn[lv] = deStartIn[lv] || {})[key] = sp.value; });
-      return h('div', null, [h('label', { class: 'tg-lbl' }, [h('span', { text: label + (L.files[key] ? ' ✓ ' + L.files[key] : '') + (deFiles[lv] && deFiles[lv][key] ? ' 💾' : '') }), inp]),
-        h('label', { class: 'tg-lbl' }, [h('span', { text: dt('ابدأ المعالجة من صفحة رقم: ', 'Start processing from page: ') }), sp])]);
+      return h('div', null, [h('label', { class: 'gm-lbl' }, [h('span', { text: label + (L.files[key] ? ' ✓ ' + L.files[key] : '') + (deFiles[lv] && deFiles[lv][key] ? ' 💾' : '') }), inp]),
+        h('label', { class: 'gm-lbl' }, [h('span', { text: dt('ابدأ المعالجة من صفحة رقم: ', 'Start processing from page: ') }), sp])]);
     }
     var gen = h('button', { class: 'btn', type: 'button', text: deJob ? dt('جارٍ التحليل…', 'Analyzing…') : dt('حلّل الكتابين معاً بالتوازي ✨', 'Analyze both books in parallel ✨') });
     gen.disabled = !!deJob; gen.addEventListener('click', function () { deStart(lv); });
     var row = [gen];
     var card = [h('h3', { text: dt('رفع الكتب', 'Upload books') }), h('div', { class: 'mz-mini', dir: 'auto', text: dt('آخر تقدم محفوظ: Kursbuch ص ', 'Saved progress: Kursbuch p. ') + (L.ck.k.p || 0) + ' · Arbeitsbuch ' + dt('ص ', 'p. ') + (L.ck.a.p || 0) }), fileIn('k', 'Kursbuch (PDF / MD)'), fileIn('a', 'Arbeitsbuch (PDF / MD)'), h('div', { class: 'de-row' }, row)];
-    if (deMsg) card.push(h('div', { class: 'tg-msg ' + (/✓/.test(deMsg) ? 'ok' : 'err'), role: 'status', text: deMsg }));
-    root.appendChild(h('div', { class: 'tg-card' }, card));
+    if (deMsg) card.push(h('div', { class: 'gm-msg ' + (/✓/.test(deMsg) ? 'ok' : 'err'), role: 'status', text: deMsg }));
+    root.appendChild(h('div', { class: 'gm-card' }, card));
     if (deJob) root.appendChild(jobBar(deJob, function () { jobToggle(deJob); renderGerman(); }, function () { jobCancel(deJob); }));
     var secs = h('div', { class: 'de-row' });
     DE_SEC.forEach(function (s) {
@@ -4315,7 +4228,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var list = h('div', { class: 'de-list' });
     L[deSec].forEach(function (x) { list.appendChild(deItem(deSec, x)); });
     if (!L[deSec].length) list.appendChild(h('div', { class: 'mz-mini', text: dt('لا توجد عناصر بعد. ارفع الكتابين ثم اضغط «حلّل».', 'Nothing yet. Upload both books and press Analyze.') }));
-    root.appendChild(h('div', { class: 'tg-card' }, [secs].concat(deSec === 'sent' ? [(function () { var b = h('button', { class: 'btn', type: 'button', text: dt('استيراد جمل جاهزة 📥', 'Import ready sentences 📥') }); b.addEventListener('click', deImportBox); return b; })()] : [], [list])));
+    root.appendChild(h('div', { class: 'gm-card' }, [secs].concat(deSec === 'sent' ? [(function () { var b = h('button', { class: 'btn', type: 'button', text: dt('استيراد جمل جاهزة 📥', 'Import ready sentences 📥') }); b.addEventListener('click', deImportBox); return b; })()] : [], [list])));
     dePaint(); dePaintVoice(); dePaintMissing(); window.scrollTo(0, keepY);
   }
 
@@ -4340,7 +4253,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       h('h3', { text: dt('📥 استيراد جمل جاهزة (' + DE.lv + ')', '📥 Import ready sentences (' + DE.lv + ')') }),
       h('div', { class: 'mz-mini', dir: 'auto', text: dt('كل سطر جملة. الترجمة بعد «— والترجمة:» أو | أو Tab، ويمكن إضافة [المعنى (الأداة، الجمع)]. الدمج يستبعد المكرر ويُبقي بياناتك.', 'One sentence per line. Translation after "— والترجمة:", | or Tab, optional [meaning (article, plural)]. Merge skips duplicates and keeps your data.') }),
       ta, h('div', { class: 'ai-acts' }, [go, rp, close])])]);
-    function finish(n) { box.remove(); deSec = 'sent'; renderGerman(); tgToast(n ? '✓ ' + dt('أُضيفت ' + n + ' جملة', n + ' sentences added') : dt('لا جمل جديدة', 'No new sentences')); }
+    function finish(n) { box.remove(); deSec = 'sent'; renderGerman(); toast(n ? '✓ ' + dt('أُضيفت ' + n + ' جملة', n + ' sentences added') : dt('لا جمل جديدة', 'No new sentences')); }
     close.addEventListener('click', function () { box.remove(); });
     box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
     go.addEventListener('click', function () { finish(deImportSent(ta.value, false)); });
@@ -4387,21 +4300,22 @@ textarea.tg-in{resize:vertical; min-height:90px}
     if (mode === 'merge') mergeApp(next, j);
     else { next.lang = S.lang; if (!j.study) next.study = S.study; S = next; ensureNew(); if (j.german) DE = deClean(j.german); }
     todayIdx = calcToday(S.start); editing = null; if (!keep) curLec = null;
-    if (j.settings) tgSettingsIn(j.settings, mode);
+    if (j.settings) gsIn(j.settings, mode);
+    if (j.daily) { DAILY = dailyMerge(DAILY, j.daily); dailyStore(); }   /* daily points are only ever merged (never replaced or lowered) */
     reindexData(); deSave(); save(); build(); if (!keep) centerOn(todayIdx, false); renderTab();
     return true;
   }
 
   $('qScan').addEventListener('click', function () {
     var o = reindexData(); deSave(); save(); build(); renderTab();
-    tgToast('✓ ' + dt('تم الفرز: ' + o.lec + ' محاضرة · ' + o.cards + ' بطاقة · 🔢 ' + o.nums + ' · ⭐ ' + o.stars + ' · 🔥 ' + o.vh, 'Re-indexed: ' + o.lec + ' lectures · ' + o.cards + ' cards · 🔢 ' + o.nums + ' · ⭐ ' + o.stars + ' · 🔥 ' + o.vh));
+    toast('✓ ' + dt('تم الفرز: ' + o.lec + ' محاضرة · ' + o.cards + ' بطاقة · 🔢 ' + o.nums + ' · ⭐ ' + o.stars + ' · 🔥 ' + o.vh, 'Re-indexed: ' + o.lec + ' lectures · ' + o.cards + ' cards · 🔢 ' + o.nums + ' · ⭐ ' + o.stars + ' · 🔥 ' + o.vh));
   });
   /* quick backup icons */
   $('qCopy').addEventListener('click', function () {
-    var text = exportJSON(), ok = function () { tgToast('✓ تم نسخ البيانات · Copied'); };
+    var text = exportJSON(), ok = function () { toast('✓ تم نسخ البيانات · Copied'); };
     function fallback() {
       var ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); ok(); } catch (e) { tgToast('✗ Copy failed, use the backup panel'); }
+      try { document.execCommand('copy'); ok(); } catch (e) { toast('✗ Copy failed, use the backup panel'); }
       ta.remove();
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
@@ -4416,7 +4330,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
     function run(mode) {
       var j; try { j = JSON.parse(ta.value); } catch (e) { j = null; }
       if (!j || !applyRestore(j, mode)) { msg.textContent = '✗ كود غير صالح · Invalid code'; return; }
-      box.remove(); tgToast(mode === 'merge' ? '✓ تم الدمج · Merged' : '✓ تمت الاستعادة · Restored');
+      box.remove(); toast(mode === 'merge' ? '✓ تم الدمج · Merged' : '✓ تمت الاستعادة · Restored');
     }
     close.addEventListener('click', function () { box.remove(); });
     go.addEventListener('click', function () { run('merge'); });
@@ -4453,7 +4367,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
       goals.split(/[\n+،؛;]+/).map(function (g) { return g.trim(); }).filter(Boolean).forEach(function (g) { out.push({ w: i++ % 5, ar: 'هدف: ' + g, en: 'Goal: ' + g, pts: 15 }); });
       return out;
     }
-    if (!TGS.gkey) { finish(local(), dt(' (توزيع محلي بدون Gemini)', ' (local)')); return renderDesigner(); }
+    if (!GS.gkey) { finish(local(), dt(' (توزيع محلي بدون Gemini)', ' (local)')); return renderDesigner(); }
     dsBusy = true; dsMsg = null; renderDesigner();
     var items = sel.map(function (x) { return x.l ? { type: 'lecture', subject: x.sub.name.ar, name: x.l.name, remainingPages: x.rem } : { type: 'german', level: x.lv, unratedItems: x.un, totalItems: x.tot }; });
     var prompt = 'أنت مصمّم مهام يومية للدراسة. وزّع العناصر المختارة وأهداف اليوم على 5 أوراد (w من 0 إلى 4: أول ورد 4-8 ص، ثاني 8-11 ص، ثالث 11 ص-3 م، رابع 3-6 م، خامس 6-9 م) كمهام ملموسة قابلة للتنفيذ ومتوازنة الحمل، تغطي كل عنصر مختار وكل هدف مذكور (قسّم الصفحات والأسئلة على الأوراد إن لزم). لكل مهمة: ar نص عربي قصير (حتى 100 حرف)، en ترجمة إنجليزية قصيرة، pts نقاط من 5 إلى 30، w رقم الورد. أعد JSON فقط دون شرح: {"tasks":[{"w":0,"ar":"..","en":"..","pts":10}]}\n' + JSON.stringify({ day: di + 1, items: items, goals: goals });
@@ -4490,8 +4404,8 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var clr = h('button', { class: 'btn', type: 'button', text: dt('مسح الاختيار', 'Clear selection') });
     clr.addEventListener('click', function () { dsSel = {}; dsQuery = ''; renderDesigner(); });
     [h('h3', { text: dt('المصمم الذكي للمهام اليومية 🎯', 'Smart daily task designer 🎯') }), q, lst, cnt, goal,
-      h('div', { class: 'de-row' }, [h('label', { class: 'tg-lbl' }, [h('span', { text: dt('اليوم المستهدف', 'Target day') }), day]), go, clr])].forEach(function (x) { box.appendChild(x); });
-    if (dsMsg) box.appendChild(h('div', { class: 'tg-msg ' + (dsMsg.ok ? 'ok' : 'err'), role: 'status', text: dsMsg.text }));
+      h('div', { class: 'de-row' }, [h('label', { class: 'gm-lbl' }, [h('span', { text: dt('اليوم المستهدف', 'Target day') }), day]), go, clr])].forEach(function (x) { box.appendChild(x); });
+    if (dsMsg) box.appendChild(h('div', { class: 'gm-msg ' + (dsMsg.ok ? 'ok' : 'err'), role: 'status', text: dsMsg.text }));
     fill(); tally2();
   }
 
@@ -4513,7 +4427,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   }
   function planGo() {
     if (planBusy) return;
-    if (!TGS.gkey) { planMsg = { ok: false, text: A().noKey }; return renderPlan(); }
+    if (!GS.gkey) { planMsg = { ok: false, text: A().noKey }; return renderPlan(); }
     var r = planRem();
     if (!r.pg && !r.qn && !r.ger.length) { planMsg = { ok: false, text: dt('لا يوجد متبقٍ لتوزيعه.', 'Nothing left to schedule.') }; return renderPlan(); }
     var start = Math.max(0, Math.min(N - 1, todayIdx)), D = Math.min(planDays, N - start), ctl = planBusy = new AbortController();
@@ -4553,9 +4467,9 @@ textarea.tg-in{resize:vertical; min-height:90px}
     box.innerHTML = '';
     [h('h3', { text: dt('مولّد الجدول الذكي بالذكاء الاصطناعي 🤖📅', 'AI smart schedule generator 🤖📅') }),
       h('div', { class: 'mz-mini', dir: 'auto', text: dt('المتبقي: ', 'Remaining: ') + r.pg + dt(' صفحة · ', ' pages · ') + r.qn + dt(' سؤال دورات · ', ' course questions · ') + r.ger.length + dt(' مستوى ألماني', ' German levels') }),
-      h('div', { class: 'de-row' }, [h('label', { class: 'tg-lbl' }, [h('span', { text: dt('عدد الأيام', 'Number of days') }), inp]), go, del])
+      h('div', { class: 'de-row' }, [h('label', { class: 'gm-lbl' }, [h('span', { text: dt('عدد الأيام', 'Number of days') }), inp]), go, del])
     ].forEach(function (x) { box.appendChild(x); });
-    if (planMsg) box.appendChild(h('div', { class: 'tg-msg ' + (planMsg.ok ? 'ok' : 'err'), role: 'status', text: planMsg.text }));
+    if (planMsg) box.appendChild(h('div', { class: 'gm-msg ' + (planMsg.ok ? 'ok' : 'err'), role: 'status', text: planMsg.text }));
   }
 
   /* cloud controls */
@@ -4567,7 +4481,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   });
   $('advSave').addEventListener('click', function () {
     var u = $('advUrl').value.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, ''), k = $('advKey').value.trim();
-    if (!/^https:\/\/[^\/]+\.supabase\.co$/.test(u) || !k) { tgToast('✗ URL (https://<project-ref>.supabase.co) / Key'); return; }
+    if (!/^https:\/\/[^\/]+\.supabase\.co$/.test(u) || !k) { toast('✗ URL (https://<project-ref>.supabase.co) / Key'); return; }
     try { localStorage.setItem(LS_CLOUD, JSON.stringify({ url: u, key: k })); localStorage.removeItem(LS_CMETA); } catch (e) {}
     location.reload();
   });
@@ -4582,7 +4496,7 @@ textarea.tg-in{resize:vertical; min-height:90px}
   $('qSave').addEventListener('click', function () {
     var b = this, en = S.lang === 'en', bad = [];
     b.disabled = true;
-    try { localStorage.setItem(LS, JSON.stringify(S)); localStorage.setItem(LS_DE, JSON.stringify(DE)); localStorage.setItem(LS_TG, JSON.stringify(TGS)); }
+    try { localStorage.setItem(LS, JSON.stringify(S)); localStorage.setItem(LS_DE, JSON.stringify(DE)); localStorage.setItem(LS_GM, JSON.stringify(gsOut())); localStorage.setItem(LS_DAILY, JSON.stringify(DAILY)); }
     catch (e) { bad.push(en ? 'LocalStorage is full or blocked' : 'LocalStorage ممتلئ أو محظور'); }
     var pend = [], need = [];
     Object.keys(pdfMem).forEach(function (k) { var key = 'lec:' + k; need.push(key); if (!idbFiles[key]) pend.push(idbSaveFile(key, pdfMem[k])); });
@@ -4595,31 +4509,31 @@ textarea.tg-in{resize:vertical; min-height:90px}
         b.disabled = false;
         if (!bad.length) {
           stampSave('manual', true);
-          tgToast(en ? 'All your data and files were saved successfully ✅ You can safely close the device' : 'تم حفظ جميع بياناتك وملفاتك بنجاح ✅ يمكنك إغلاق الجهاز بأمان', 5000);
+          toast(en ? 'All your data and files were saved successfully ✅ You can safely close the device' : 'تم حفظ جميع بياناتك وملفاتك بنجاح ✅ يمكنك إغلاق الجهاز بأمان', 5000);
         } else {
           stampSave('manual', false, bad[0]);
-          tgToast((en ? '⚠️ Save did not fully complete: ' : '⚠️ لم يكتمل الحفظ: ') + bad.join(' · ') + (en ? ' — download a backup file (⬇️) now.' : ' — نزّل نسخة احتياطية كملف (⬇️) الآن.'), 8000);
+          toast((en ? '⚠️ Save did not fully complete: ' : '⚠️ لم يكتمل الحفظ: ') + bad.join(' · ') + (en ? ' — download a backup file (⬇️) now.' : ' — نزّل نسخة احتياطية كملف (⬇️) الآن.'), 8000);
         }
       });
   });
   $('qExport').addEventListener('click', function () {
     var text = exportJSON(), name = 'backup-' + iso(new Date()) + '.json';
-    if (downloads) { downloads.save({ filename: name, data: text }).then(function () { tgToast('✓ ' + name); }, function () { tgToast('✗ Export failed'); }); return; }
+    if (downloads) { downloads.save({ filename: name, data: text }).then(function () { toast('✓ ' + name); }, function () { toast('✗ Export failed'); }); return; }
     try {
       var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       var a = h('a', { href: url, download: name }); document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      tgToast(S.lang === 'en' ? '✓ Backup file downloaded: ' + name : '✓ تم تحميل ملف النسخة الاحتياطية: ' + name);
-    } catch (e) { tgToast('✗ ' + ((e && e.message) || 'Export failed')); }
+      toast(S.lang === 'en' ? '✓ Backup file downloaded: ' + name : '✓ تم تحميل ملف النسخة الاحتياطية: ' + name);
+    } catch (e) { toast('✗ ' + ((e && e.message) || 'Export failed')); }
   });
   $('qImportF').addEventListener('click', function () { $('qImportIn').click(); });
   $('qImportIn').addEventListener('change', function () {
     var f = this.files && this.files[0], inp = this;
     if (!f) return;
-    if (f.size > 200 * 1024 * 1024) { tgToast(L().mBig); inp.value = ''; return; }
+    if (f.size > 200 * 1024 * 1024) { toast(L().mBig); inp.value = ''; return; }
     var fr = new FileReader();
     fr.onload = function () { inp.value = ''; openPaste(String(fr.result || '')); };
-    fr.onerror = function () { inp.value = ''; tgToast(L().mBad); };
+    fr.onerror = function () { inp.value = ''; toast(L().mBad); };
     fr.readAsText(f);
   });
   cloudPaint(); authInit();
@@ -4628,9 +4542,10 @@ textarea.tg-in{resize:vertical; min-height:90px}
     var ns = sanitize(st.S); if (!ns) return;
     S = ns; if (!S.study) S.study = defaultStudy(); ensureNew();
     if (st.DE) DE = deClean(st.DE);
-    if (st.TGS && typeof st.TGS === 'object') tgLoad(st.TGS);
-    todayIdx = calcToday(S.start); save(); deSave(); tgPersist(); build(); centerOn(todayIdx, false); renderTab();
-    tgToast('♻️ ' + (S.lang === 'en' ? 'Your data was restored from the browser database (IndexedDB)' : 'استُعيدت بياناتك من قاعدة بيانات المتصفح (IndexedDB)'), 5000);
+    if (st.GS && typeof st.GS === 'object') gsLoad(st.GS); else if (st.TGS && typeof st.TGS === 'object') gsLoad(st.TGS);   /* TGS = key settings in snapshots made by earlier versions */
+    if (st.D) DAILY = dailyMerge(DAILY, st.D);
+    todayIdx = calcToday(S.start); save(); deSave(); gsPersist(); dailyStore(); build(); centerOn(todayIdx, false); renderTab();
+    toast('♻️ ' + (S.lang === 'en' ? 'Your data was restored from the browser database (IndexedDB)' : 'استُعيدت بياناتك من قاعدة بيانات المتصفح (IndexedDB)'), 5000);
   }).catch(function () {}).then(function () { mirrorOK = true; if (mirrorDirty) mirrorLater(); });
 
 })();
