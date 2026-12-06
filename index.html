@@ -527,14 +527,29 @@ textarea.gm-in{resize:vertical; min-height:90px}
 
 /* ===== v20: compact course card, compact header, lecture buttons row, compact Gemini vault ===== */
 #vSubject .mz-pt.cq{border-color:rgba(245,179,1,.55)!important}
-.cq-q{white-space:pre-wrap;overflow-wrap:anywhere}
+.cq-main{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.cq-q{display:inline;white-space:pre-wrap;overflow-wrap:anywhere}
 .cq-star{filter:drop-shadow(0 0 3px #f5b301)}
-.cq-ok{margin-top:4px;color:#6ee7b7;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
-.cq-bads{margin-top:3px;font-size:.84rem;line-height:1.6;color:#a1a1aa}
-.cq-bad{display:inline-block;margin-inline-end:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.cq-exw{flex:1 1 100%;width:100%;border-top:1px dashed rgba(245,179,1,.3);padding-top:6px}
-.cq-exb{width:100%;text-align:start;border:1px solid rgba(245,179,1,.5)!important;background:rgba(245,179,1,.08)!important;color:#fbd34d!important;border-radius:8px;padding:5px 10px;min-height:34px;font-weight:700;font-size:.88rem}
-.cq-ex{margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid #2e2e2e;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
+.cq-ok{display:inline;margin-inline-start:8px;color:#6ee7b7;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+.cq-bads{margin-top:2px;font-size:.76rem;line-height:1.4;color:#a1a1aa;display:flex;flex-wrap:wrap;gap:0 10px}
+.cq-bad{display:inline;white-space:pre-wrap;overflow-wrap:anywhere}
+.cq-exw{flex:1 1 100%;width:100%;border-top:1px dashed rgba(245,179,1,.3);padding-top:4px}
+.ib.cq-exb{width:auto!important;min-width:30px;padding:0 6px;font-size:.82rem;font-weight:800;border:1px solid rgba(245,179,1,.5);border-radius:8px;color:#fbd34d!important;background:rgba(245,179,1,.08)}
+.ib.cq-exb[aria-expanded=true]{background:rgba(245,179,1,.22)}
+.cq-ex{margin-top:2px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid #2e2e2e;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+#vSubject .mz-pt.cq{padding:6px 10px;gap:3px 8px}
+#vSubject .mz-pt.cq .mz-t{font-size:.9rem;line-height:1.5}
+#vSubject .mz-pt.cq .mz-r{padding:2px 10px;min-height:32px}
+@media (max-width:640px){#vSubject .mz-pt.cq{padding:8px 10px;gap:4px 8px}#vSubject .mz-pt.cq .mz-r{min-height:38px;font-size:.88rem}#vSubject .mz-pt.cq .ib,#vSubject .mz-pt.cq a.ai-s,#vSubject .mz-pt.cq button.ai-s{width:36px;height:36px;font-size:17px}#vSubject .mz-pt.cq .ib.cq-exb{width:auto!important}#vSubject .mz-pt.cq .mz-row{gap:4px}}
+html{scroll-behavior:auto!important}
+.mt-card{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.mt-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);display:grid;gap:6px;min-width:0}
+.mt-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mt-h b{font-size:.95rem}
+.mt-val{font-family:var(--num);font-weight:800;font-size:1.25rem;direction:ltr;unicode-bidi:isolate}
+.mt-bar{height:10px;border-radius:99px;background:#0d0d0d;border:1px solid var(--line);overflow:hidden}
+.mt-fill{height:100%;width:0;border-radius:99px;background:#34d399;transition:width .5s ease,background-color .5s ease}
+.mt-sub{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
 .topr{direction:ltr;flex-wrap:nowrap!important;gap:6px!important;justify-content:flex-start}
 .topr .seg button{padding:2px 9px;font-size:.78rem;min-height:30px}
 .topr .btn{padding:2px 9px;min-height:30px;font-size:.8rem;line-height:1.3}
@@ -1118,7 +1133,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
     if (!persistAsked) { persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
     return idbPut(key, file).then(function () { idbFiles[key] = 1; }, function (e) {
       toast('⚠️ ' + (S && S.lang === 'en' ? 'Could not store the PDF in the browser database: ' : 'تعذّر حفظ ملف PDF في قاعدة بيانات المتصفح: ') + ((e && e.message) || '?'), 6000);
-    }).then(function () { return cloudUploadFile(key, file); });
+    }).then(function () { return /^de:/.test(key) ? null : cloudUploadFile(key, file); });   /* German books stay in this browser only: never uploaded to Supabase Storage */
   }
 
   /* ---------- Personal cloud account: Supabase Auth + app_data rows keyed by user.id + private Storage bucket 'pdfs' ---------- */
@@ -2025,6 +2040,11 @@ textarea.gm-in{resize:vertical; min-height:90px}
   }
   function setTop(p) { var e = $('topLine'); if (!e) return; if (p === null) { e.style.opacity = '0'; return; } e.style.opacity = '1'; e.style.width = Math.max(0, Math.min(100, p)) + '%'; }
   function renderStudyView() {
+    var y = window.scrollY;
+    renderStudyViewRaw();
+    if (y > 0) { window.scrollTo(0, y); requestAnimationFrame(function () { window.scrollTo(0, y); }); }   /* a re-render never moves the reader */
+  }
+  function renderStudyViewRaw() {
     setTop(null);
     if (tab === 'overview') renderOverview();
     else if (tab === 'pins') renderPins();
@@ -2700,7 +2720,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
           lec.cards.forEach(function (x) { byId[x.id] = x; seen[normTxt(x.t)] = 1; });
           ps.ups.forEach(function (u) {
             var oc = snap[u.i], cur = oc && byId[oc.id];
-            if (!cur || touched[cur.id] || normTxt(cur.t) === normTxt(u.t)) return;
+            if (!cur || cur.cq || touched[cur.id] || normTxt(cur.t) === normTxt(u.t)) return;   /* course-question cards are never rewritten; ratings/flags (r, s, x) are never touched */
             touched[cur.id] = 1;
             if (!cur.up) cur.old = String(cur.t).slice(0, 2000);
             cur.t = u.t; cur.up = 1; seen[normTxt(u.t)] = 1; job.upd++;
@@ -2865,12 +2885,12 @@ textarea.gm-in{resize:vertical; min-height:90px}
     var body = h('div', { class: 'mz-list' });
     var smart = smartButton('btn ai-ic', '\uD83D\uDCA1 ' + a.smart, name + '\n' + cards.map(function (c) { return c.t; }).join('\n'), { l: l, title: name });
     var fb = h('button', { class: 'btn ai-ic', type: 'button', text: fastBusy[key] ? dt('جارٍ التلخيص…', 'Summarizing…') : dt('تسهيل الحفظ ⚡', 'Quick memorize ⚡') }); fb.disabled = !!fastBusy[key];
-    fb.addEventListener('click', function () { makeFast(l, title, cards); });
+    fb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); makeFast(l, title, cards); });
     var real = h('a', { class: 'btn ai-ic', target: '_blank', rel: 'noopener noreferrer', text: 'صور تشريحية حقيقية 🖼️', title: 'Real anatomical images',
       href: 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(enTerm(l, title, name)) });
     var on = !!(mapSel[l.id] && mapSel[l.id][title]);
     var pick = h('button', { class: 'btn ai-ic', type: 'button', text: '🌿 ' + dt('تحديد للمخطط', 'Select for map'), 'aria-pressed': on ? 'true' : 'false', title: dt('تحديد للمخطط 🌿', 'Select for mind map 🌿') });
-    pick.addEventListener('click', function () { var m = mapSel[l.id] = mapSel[l.id] || {}; if (m[title]) delete m[title]; else m[title] = 1; var y = window.scrollY; renderStudyView(); window.scrollTo(0, y); });
+    pick.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); var m = mapSel[l.id] = mapSel[l.id] || {}; if (m[title]) delete m[title]; else m[title] = 1; renderStudyView(); });
     var acts = [cam, real, exp, smart, fb, pick];
     var nameKey = title || a.other;
     (l.maps || []).filter(function (m) {
@@ -2881,6 +2901,11 @@ textarea.gm-in{resize:vertical; min-height:90px}
       vb.addEventListener('click', function () { openMapModal(m); });
       acts.push(vb);
     });
+    if (fastBusy[key]) {
+      var fstop = h('button', { class: 'btn ai-ic', type: 'button', text: a.cancel });
+      fstop.addEventListener('click', function (ev) { ev.preventDefault(); var c0 = fastBusy[key]; if (c0) { c0.cancelled = true; c0.abort(); } delete fastBusy[key]; renderStudyView(); });
+      acts.push(fstop);
+    }
     if (figBusy[key]) {
       var stop = h('button', { class: 'btn ai-ic', type: 'button', text: a.cancel });
       stop.addEventListener('click', function () { figBusy[key].abort(); delete figBusy[key]; renderStudyView(); });
@@ -3027,11 +3052,11 @@ textarea.gm-in{resize:vertical; min-height:90px}
     if (!GS.gkey) { figErr[key] = A().noKey; return renderStudyView(); }
     var ctl = fastBusy[key] = new AbortController(); delete figErr[key]; renderStudyView();
     var prompt = 'أنت مدرّس طب خبير بالحفظ السريع. لخّص الفقرة التالية بصرياً بأقل عدد ممكن من الكلمات على شكل نقاط قصيرة جداً. اكتب كل شيء باللغة العربية الفصحى المبسطة والواضحة 100%، ولا تكتب أي جملة أو كلمة بالإنجليزية إطلاقاً، ويُسمح فقط بالمصطلح الطبي الأساسي (اللاتيني/الإنجليزي) بين قوسين بعد ترجمته العربية عند الضرورة. استخدم الرموز والأسهم التوضيحية (⬅️ ، = ، ❌ ، ✅) لتوضيح الآلية والعلاقات بسرعة. استخدم المعلومات التالية فقط ولا تضف شيئاً. اختم بسطر واحد عربي بعنوان «🔑 قاعدة ذهبية للحفظ:» يجمع الفكرة كلها في سطر واحد. دون جداول ودون مقدمات.\nالعنوان: ' + title + '\n' + cards.map(function (c) { return '- ' + c.t; }).join('\n').slice(0, 8000);
-    geminiCall([{ role: 'user', parts: [{ text: prompt }] }], ctl, 0, true).then(function (r) {
+    geminiCall([{ role: 'user', parts: [{ text: prompt }] }], ctl, 150000, true).then(function (r) {
       var lec = findLec(l.id); if (!lec) return;
       (lec.fast = lec.fast || {})[title] = r.text.slice(0, 6000); fastOpen[key] = true;
       if (!trySave()) figErr[key] = A().noSave;
-    }).catch(function (e) { if (!ctl.signal.aborted) figErr[key] = dt('تعذّر التلخيص: ', 'Summary failed: ') + ((e && e.message) || '?'); })
+    }).catch(function (e) { if (!ctl.cancelled) figErr[key] = dt('تعذّر التلخيص: ', 'Summary failed: ') + ((e && e.message) || '?'); })
       .then(function () { if (fastBusy[key] === ctl) { delete fastBusy[key]; refreshLec(l.id); } });
   }
   function zoomImg(d, title) {
@@ -3120,19 +3145,22 @@ textarea.gm-in{resize:vertical; min-height:90px}
   function cqLines(t) { return String(t || '').split('\n').filter(function (x) { return !/^\s*🏷/.test(x); }).join('\n').trim(); }
   function cqBody(c) {
     var q = c.cq, wrap = h('div', { class: 'mz-t cq-body', dir: 'auto' });
-    var qq = h('div', { class: 'cq-q', dir: 'auto' }, [h('span', { class: 'cq-star', title: dt('سؤال دورة', 'Course question'), text: '⭐ ' }), document.createTextNode(cqLines(q.q))]);
-    wrap.appendChild(qq);
-    q.ok.forEach(function (o) { wrap.appendChild(h('div', { class: 'cq-ok', dir: 'auto', text: '✅ ' + o })); });
-    if (q.bad.length) wrap.appendChild(h('div', { class: 'cq-bads', dir: 'auto' }, q.bad.map(function (o) { return h('span', { class: 'cq-bad', text: '❌ ' + o }); })));
+    var main = h('div', { class: 'cq-main', dir: 'auto' }, [h('span', { class: 'cq-star', title: dt('سؤال دورة', 'Course question'), text: '⭐ ' }), h('span', { class: 'cq-q', text: cqLines(q.q).replace(/\s*\n+\s*/g, ' ') })]);
+    q.ok.forEach(function (o) { main.appendChild(h('span', { class: 'cq-ok', dir: 'auto', text: '✅ ' + String(o).replace(/\s*\n+\s*/g, ' ') })); });
+    wrap.appendChild(main);
+    if (q.bad.length) wrap.appendChild(h('div', { class: 'cq-bads', dir: 'auto' }, q.bad.map(function (o) { return h('span', { class: 'cq-bad', text: '❌ ' + String(o).replace(/\s*\n+\s*/g, ' ') }); })));
     return wrap;
   }
+  /* returns the (hidden) explanation panel; its small toggle icon is panel._btn and goes beside the rating buttons */
   function cqEx(c) {
     if (!c.cq || !c.cq.ex) return null;
-    var ex = h('div', { class: 'cq-ex', dir: 'auto', text: cqLines(c.cq.ex) }); ex.hidden = true;
+    var ex = h('div', { class: 'cq-ex', dir: 'auto', text: cqLines(c.cq.ex) });
+    var wrap = h('div', { class: 'cq-exw' }, [ex]); wrap.hidden = true;
     var lbl = dt('💡 شرح بيتا', '💡 Beta explanation');
-    var tb = h('button', { class: 'cq-exb', type: 'button', 'aria-expanded': 'false', text: lbl + ' ▾' });
-    tb.addEventListener('click', function () { ex.hidden = !ex.hidden; tb.setAttribute('aria-expanded', ex.hidden ? 'false' : 'true'); tb.textContent = lbl + (ex.hidden ? ' ▾' : ' ▴'); });
-    return h('div', { class: 'cq-exw' }, [tb, ex]);
+    var tb = h('button', { class: 'ib cq-exb', type: 'button', 'aria-expanded': 'false', title: lbl, 'aria-label': lbl, text: '💡β' });
+    tb.addEventListener('click', function (ev) { ev.preventDefault(); wrap.hidden = !wrap.hidden; tb.setAttribute('aria-expanded', wrap.hidden ? 'false' : 'true'); });
+    wrap._btn = tb;
+    return wrap;
   }
   function cqPlain(c) { var q = c.cq; return cqLines(q.q) + '\n' + q.ok.map(function (o) { return '✅ ' + o; }).concat(q.bad.map(function (o) { return '❌ ' + o; })).join('\n'); }
 
@@ -3371,8 +3399,9 @@ textarea.gm-in{resize:vertical; min-height:90px}
         c.x = 1; if (c.r !== 'h') rate(card, c, 'h'); else { save(); paintX(); updateHud(); glow(neon); }
       });
       card.appendChild(txt);
-      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), c.cq ? null : star, fire, aiLink('ib ai-s', '\uD83D\uDD0D', A().qCard + c.t, A().search), smartButton('ib ai-s', '\uD83D\uDCA1', c.cq ? cqPlain(c) : c.t), del]));
-      var exw = cqEx(c); if (exw) card.appendChild(exw);
+      var exw = cqEx(c);
+      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), exw ? exw._btn : null, c.cq ? null : star, fire, aiLink('ib ai-s', '\uD83D\uDD0D', A().qCard + c.t, A().search), smartButton('ib ai-s', '\uD83D\uDCA1', c.cq ? cqPlain(c) : c.t), del]));
+      if (exw) card.appendChild(exw);
       paint(card, c); paintStar(); paintX();
       return card;
     }
@@ -3507,7 +3536,8 @@ textarea.gm-in{resize:vertical; min-height:90px}
             tools.push(un);
           }
           tools.push(h('span', { class: 'mz-mini', text: c.r === 'e' ? t.mzE : c.r === 'h' ? t.mzH : '' }));
-          var card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : '') }, [txt, h('div', { class: 'mz-row' }, tools), cqEx(c)]);
+          var exw2 = cqEx(c); if (exw2) tools.push(exw2._btn);
+          var card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : '') }, [txt, h('div', { class: 'mz-row' }, tools), exw2]);
           if (c.r) card.setAttribute('data-r', c.r); if (c.s) card.setAttribute('data-s', '1'); if (c.x) card.setAttribute('data-x', '1');
           panel.appendChild(card);
         });
@@ -3974,9 +4004,101 @@ textarea.gm-in{resize:vertical; min-height:90px}
     return h('div', { class: 'gm-card' }, kids);
   }
   function renderGemini() {
+    var y = window.scrollY;
+    renderGeminiRaw();
+    if (y > 0) { window.scrollTo(0, y); requestAnimationFrame(function () { window.scrollTo(0, y); }); }
+  }
+
+  /* ----- Gemini tab meters: real download-speed test + Supabase usage monitor ----- */
+  var MT = { spd: { busy: false, mbps: null, kbs: null, at: 0, err: '' }, stg: { busy: false, st: null, db: null, rows: null, at: 0, err: '' } };
+  var MT_ST = 1073741824, MT_DB = 536870912;
+  function mtBytes(n) { n = +n || 0; return n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? (n / 1024).toFixed(0) + ' KB' : n + ' B'; }
+  function mtCol(p) { return p >= 90 ? '#f0786f' : p >= 70 ? '#fbbf24' : '#34d399'; }
+  function mtSpeed() {
+    var sp = MT.spd; if (sp.busy) return;
+    sp.busy = true; sp.err = ''; mtPaint();
+    var ctl = new AbortController(), t0 = performance.now(), got = 0, limitMs = 6000, timer = setTimeout(function () { ctl.abort(); }, limitMs + 4000);
+    var urls = ['https://speed.cloudflare.com/__down?bytes=12000000&r=' + Date.now(), 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js?r=' + Date.now()];
+    function run(i) {
+      return fetch(urls[i], { cache: 'no-store', signal: ctl.signal }).then(function (r) {
+        if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+        var rd = r.body.getReader(), tStart = performance.now(); got = 0;
+        function pump() {
+          return rd.read().then(function (x) {
+            if (x.done) return;
+            got += x.value.length; var el = performance.now() - tStart;
+            if (el > 300) { sp.kbs = got / 1024 / (el / 1000); sp.mbps = got * 8 / 1e6 / (el / 1000); mtPaint(); }
+            if (el >= limitMs) { try { rd.cancel(); } catch (e) {} return; }
+            return pump();
+          });
+        }
+        return pump().then(function () { var el = (performance.now() - tStart) / 1000; if (!(got > 0 && el > 0)) throw new Error('no data'); sp.kbs = got / 1024 / el; sp.mbps = got * 8 / 1e6 / el; });
+      }).catch(function (e) { if (i + 1 < urls.length && !ctl.signal.aborted) return run(i + 1); throw e; });
+    }
+    run(0).catch(function (e) { sp.err = (e && e.message) || '?'; }).then(function () { clearTimeout(timer); sp.busy = false; sp.at = Date.now(); mtPaint(); });
+  }
+  function mtList(path, acc, depth) {
+    return sb.storage.from('pdfs').list(path, { limit: 1000, offset: 0 }).then(function (r) {
+      if (r.error) throw r.error;
+      var subs = [];
+      (r.data || []).forEach(function (o) { if (o.id === null || o.id === undefined) subs.push(o.name); else acc.n++, acc.b += +((o.metadata && o.metadata.size) || 0); });
+      if (depth >= 4) return;
+      return subs.reduce(function (p, nm) { return p.then(function () { return mtList((path ? path + '/' : '') + nm, acc, depth + 1); }); }, Promise.resolve());
+    });
+  }
+  function mtStorage() {
+    var g = MT.stg; if (g.busy) return;
+    if (!sb || !cloudUid) { g.err = dt('غير متصل بـ Supabase', 'Not connected to Supabase'); mtPaint(); return; }
+    g.busy = true; g.err = ''; mtPaint();
+    var acc = { n: 0, b: 0 }, ids = [CLOUD_ROW, CLOUD_ROW + '_media', CLOUD_ROW + '_bak'];
+    var pS = mtList('', acc, 0).then(function () { g.st = acc.b; g.files = acc.n; }, function (e) { g.st = null; g.stErr = cloudWhy(e); });
+    var pD = sb.from('app_data').select('id,data').in('id', ids).then(function (r) {
+      if (r.error) throw r.error;
+      var rows = {}, tot = 0;
+      (r.data || []).forEach(function (row) { var n = new Blob([JSON.stringify(row.data)]).size; rows[row.id] = n; tot += n; });
+      g.db = tot; g.rows = rows; g.dbErr = '';
+    }, function (e) { g.db = null; g.dbErr = cloudWhy(e); });
+    Promise.all([pS, pD]).then(function () { g.at = Date.now(); g.busy = false; mtPaint(); });
+  }
+  function mtPaint() {
+    var sp = MT.spd, g = MT.stg, e = function (id) { return document.getElementById(id); };
+    if (!e('mtSpV')) return;
+    var has = sp.mbps != null;
+    e('mtSpV').textContent = has ? (sp.mbps >= 1 ? sp.mbps.toFixed(1) + ' Mbps' : (sp.kbs).toFixed(0) + ' KB/s') : '— Mbps';
+    e('mtSpS').textContent = sp.busy ? dt('⏳ جارٍ القياس… (حتى 6 ثوانٍ)', '⏳ Measuring… (up to 6s)') : sp.err ? '⚠️ ' + sp.err : has ? (sp.kbs).toFixed(0) + ' KB/s · ' + (sp.mbps / 8).toFixed(2) + ' MB/s' : dt('اضغط «قياس السرعة» لقياس تحميل حقيقي.', 'Press “Measure speed” for a real download test.');
+    var pc = has ? Math.min(100, Math.sqrt(Math.min(sp.mbps, 200) / 200) * 100) : 0;
+    e('mtSpF').style.width = pc + '%'; e('mtSpF').style.backgroundColor = pc < 25 ? '#f0786f' : pc < 50 ? '#fbbf24' : '#34d399';
+    e('mtSpB').disabled = sp.busy; e('mtSpB').textContent = sp.busy ? '⏳' : dt('⚡ قياس السرعة', '⚡ Measure speed');
+    var sp1 = g.st != null ? Math.min(100, g.st / MT_ST * 100) : 0, dp = g.db != null ? Math.min(100, g.db / MT_DB * 100) : 0;
+    e('mtStV').textContent = g.st != null ? mtBytes(g.st) + ' / 1 GB' : '— / 1 GB';
+    e('mtStF').style.width = sp1 + '%'; e('mtStF').style.backgroundColor = mtCol(sp1);
+    e('mtStS').textContent = g.busy ? dt('⏳ جارٍ الحساب…', '⏳ Calculating…') : g.stErr ? '⚠️ ' + g.stErr : g.st != null ? sp1.toFixed(1) + '% · ' + (g.files || 0) + dt(' ملف في Storage (pdfs)', ' files in Storage (pdfs)') : dt('لم يُحسب بعد.', 'Not calculated yet.');
+    e('mtDbV').textContent = g.db != null ? mtBytes(g.db) + ' / 500 MB' : '— / 500 MB';
+    e('mtDbF').style.width = dp + '%'; e('mtDbF').style.backgroundColor = mtCol(dp);
+    var rw = g.rows || {};
+    e('mtDbS').textContent = g.busy ? '' : g.dbErr ? '⚠️ ' + g.dbErr : g.db != null ? dp.toFixed(2) + '% · admin_main: ' + mtBytes(rw[CLOUD_ROW] || 0) + (rw[CLOUD_ROW + '_media'] ? ' · media: ' + mtBytes(rw[CLOUD_ROW + '_media']) : '') + (rw[CLOUD_ROW + '_bak'] ? ' · bak: ' + mtBytes(rw[CLOUD_ROW + '_bak']) : '') : '';
+    e('mtStB').disabled = g.busy; e('mtStB').textContent = g.busy ? '⏳' : dt('🔄 تحديث المساحة', '🔄 Refresh usage');
+  }
+  function meterCard() {
+    var spB = h('button', { class: 'btn qb', id: 'mtSpB', type: 'button' }), stB = h('button', { class: 'btn qb', id: 'mtStB', type: 'button' });
+    spB.addEventListener('click', function (ev) { ev.preventDefault(); mtSpeed(); }); stB.addEventListener('click', function (ev) { ev.preventDefault(); mtStorage(); });
+    function box(title, vId, fId, sId, btn) {
+      return h('div', { class: 'mt-box' }, [h('div', { class: 'mt-h' }, [h('b', { text: title }), btn]), h('div', { class: 'mt-val', id: vId }), h('div', { class: 'mt-bar' }, [h('div', { class: 'mt-fill', id: fId })]), h('div', { class: 'mt-sub', id: sId, dir: 'auto' })]);
+    }
+    var wrap = h('div', { class: 'gm-card' }, [h('div', { class: 'mt-card' }, [
+      box(dt('🌐 سرعة الإنترنت', '🌐 Internet speed'), 'mtSpV', 'mtSpF', 'mtSpS', spB),
+      h('div', { class: 'mt-box' }, [h('div', { class: 'mt-h' }, [h('b', { text: dt('☁️ مساحة Supabase', '☁️ Supabase usage') }), stB]),
+        h('div', { class: 'mt-sub', text: 'Storage' }), h('div', { class: 'mt-val', id: 'mtStV' }), h('div', { class: 'mt-bar' }, [h('div', { class: 'mt-fill', id: 'mtStF' })]), h('div', { class: 'mt-sub', id: 'mtStS', dir: 'auto' }),
+        h('div', { class: 'mt-sub', text: 'Database (app_data)' }), h('div', { class: 'mt-val', id: 'mtDbV' }), h('div', { class: 'mt-bar' }, [h('div', { class: 'mt-fill', id: 'mtDbF' })]), h('div', { class: 'mt-sub', id: 'mtDbS', dir: 'auto' })])
+    ])]);
+    setTimeout(function () { mtPaint(); if (!MT.stg.at && !MT.stg.busy && sb && cloudUid) mtStorage(); }, 0);
+    return wrap;
+  }
+  function renderGeminiRaw() {
     var g = GT(), root = $('vGemini');
     root.innerHTML = '';
     root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: g.title }), h('p', { text: g.hint })]));
+    root.appendChild(meterCard());
     var gv = GKT[S.lang === 'en' ? 'en' : 'ar'];
     var gm = h('input', { type: 'text', id: 'gm-model', class: 'gm-in', autocomplete: 'off', spellcheck: 'false', dir: 'ltr', placeholder: GEMINI_DEF, 'aria-label': g.gModel }); gm.value = GS.gmodel;
     gm.addEventListener('input', function () { GS.gmodel = gm.value.trim(); gsSave(); });
@@ -3992,7 +4114,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
 
   /* ----- German tab (Menschen) + quick backup ----- */
   var LS_DE = 'dwp-german-v1', DE_LV = ['A1.1', 'A1.2', 'A2.1', 'A2.2', 'B1.1', 'B1.2'], DE_SEC = ['sent', 'gram', 'verb', 'ex'];
-  var deFiles = {}, deMsg = '', deSec = 'sent';
+  var deFiles = {}, deMsg = '', deSec = 'sent', deBooksOpen = false;
   function dt(a, e) { return S.lang === 'ar' ? a : e; }
   function deBlank() {
     var o = { lv: 'A1.1', slow: false, tts: 'google', levels: {} };
@@ -4436,7 +4558,9 @@ textarea.gm-in{resize:vertical; min-height:90px}
   function deEnrichBar(lv) {
     var go = h('button', { class: 'btn qb', type: 'button', text: deEnr ? dt('جارٍ الترجمة… ', 'Translating… ') + deEnr.done + ' / ' + deEnr.total : dt('تحديث وترجمة البيانات الحالية ✨', 'Update and translate current data ✨') });
     go.disabled = !!deEnr; go.addEventListener('click', function () { deEnrich(lv); });
-    var kids = [go, h('span', { id: 'deMiss', class: 'mz-mini' })];
+    var bk = h('button', { class: 'btn', type: 'button', 'aria-expanded': deBooksOpen ? 'true' : 'false', text: dt('📚 رفع الكتب ', '📚 Upload books ') + (deBooksOpen ? '▴' : '▾') });
+    bk.addEventListener('click', function (ev) { ev.preventDefault(); deBooksOpen = !deBooksOpen; renderGerman(); });
+    var kids = [go, bk, h('span', { id: 'deMiss', class: 'mz-mini' })];
     if (deEnr) { var cx = h('button', { class: 'btn', type: 'button', text: dt('إيقاف ✕', 'Stop ✕') }); cx.addEventListener('click', function () { deEnr.ctl.cancelled = true; deEnr.ctl.abort(); }); kids.push(cx); }
     return h('div', { class: 'gm-card' }, [h('div', { class: 'de-row' }, kids)]);
   }
@@ -4480,9 +4604,10 @@ textarea.gm-in{resize:vertical; min-height:90px}
     var gen = h('button', { class: 'btn', type: 'button', text: deJob ? dt('جارٍ التحليل…', 'Analyzing…') : dt('حلّل الكتابين معاً بالتوازي ✨', 'Analyze both books in parallel ✨') });
     gen.disabled = !!deJob; gen.addEventListener('click', function () { deStart(lv); });
     var row = [gen];
-    var card = [h('h3', { text: dt('رفع الكتب', 'Upload books') }), h('div', { class: 'mz-mini', dir: 'auto', text: dt('آخر تقدم محفوظ: Kursbuch ص ', 'Saved progress: Kursbuch p. ') + (L.ck.k.p || 0) + ' · Arbeitsbuch ' + dt('ص ', 'p. ') + (L.ck.a.p || 0) }), fileIn('k', 'Kursbuch (PDF / MD)'), fileIn('a', 'Arbeitsbuch (PDF / MD)'), h('div', { class: 'de-row' }, row)];
+    var card = [h('h3', { text: dt('رفع الكتب', 'Upload books') }), h('div', { class: 'mz-mini', dir: 'auto', text: dt('🔒 تُقرأ الملفات محلياً في متصفحك فقط ولا تُرفع إلى Supabase؛ يُحفظ في قاعدة البيانات النص المستخرج فقط. ', '🔒 Files are read locally in your browser only and never uploaded to Supabase; only the extracted text is stored. ') }), h('div', { class: 'mz-mini', dir: 'auto', text: dt('آخر تقدم محفوظ: Kursbuch ص ', 'Saved progress: Kursbuch p. ') + (L.ck.k.p || 0) + ' · Arbeitsbuch ' + dt('ص ', 'p. ') + (L.ck.a.p || 0) }), fileIn('k', 'Kursbuch (PDF / MD)'), fileIn('a', 'Arbeitsbuch (PDF / MD)'), h('div', { class: 'de-row' }, row)];
     if (deMsg) card.push(h('div', { class: 'gm-msg ' + (/✓/.test(deMsg) ? 'ok' : 'err'), role: 'status', text: deMsg }));
-    root.appendChild(h('div', { class: 'gm-card' }, card));
+    if (deBooksOpen || deJob) root.appendChild(h('div', { class: 'gm-card' }, card));
+    else if (deMsg) root.appendChild(h('div', { class: 'gm-card' }, [h('div', { class: 'gm-msg ' + (/✓/.test(deMsg) ? 'ok' : 'err'), role: 'status', text: deMsg })]));
     if (deJob) root.appendChild(jobBar(deJob, function () { jobToggle(deJob); renderGerman(); }, function () { jobCancel(deJob); }));
     var secs = h('div', { class: 'de-row' });
     DE_SEC.forEach(function (s) {
