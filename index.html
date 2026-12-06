@@ -487,6 +487,64 @@ textarea.gm-in{resize:vertical; min-height:90px}
 .dy-tl span{flex:1}
 .dy-tl b{font-variant-numeric:tabular-nums}
 .dy-empty{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); padding:0 24px; pointer-events:none; font-weight:600}
+
+/* ===== v19: course cards (⭐ بيتا بلس), reset tools, mobile, refresh button ===== */
+#vSubject .mz-pt.cq{display:block;position:relative;background:linear-gradient(135deg,#2b2310 0%,#1c1a14 70%)!important;border:1.5px solid #f5b301!important;border-right-width:6px!important;border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px rgba(245,179,1,.22),0 8px 22px -10px rgba(245,179,1,.45)}
+#vSubject .mz-pt.cq[data-r]{opacity:.8}
+.cq-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.cq-badge{display:inline-block;max-width:100%;background:rgba(245,179,1,.16);color:#fbd34d;border:1px solid rgba(245,179,1,.6);border-radius:99px;padding:3px 12px;font-weight:800;font-size:.85rem;line-height:1.6;overflow-wrap:anywhere}
+.cq-star{font-size:1.1rem;filter:drop-shadow(0 0 4px #f5b301)}
+.cq-q{font-weight:700;font-size:1.04rem;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 10px;color:#f4f4f5}
+.cq-ok,.cq-bad{display:flex;align-items:flex-start;gap:8px;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+.cq-ok{background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.55);padding:9px 12px;margin:6px 0;font-weight:800;font-size:1.04rem;line-height:1.75;color:#b7f7d8}
+.cq-bad{padding:4px 12px;margin:3px 0;font-weight:500;font-size:.86rem;line-height:1.65;color:#a1a1aa}
+.cq-mk{flex:none}
+.cq-tx{min-width:0;flex:1 1 auto}
+.cq-none{font-size:.85rem;color:#a1a1aa;margin:6px 0}
+.cq-exw{margin-top:10px;border-top:1px dashed rgba(245,179,1,.35);padding-top:8px}
+.cq-exb{width:100%;text-align:start;border:1px solid rgba(245,179,1,.55)!important;background:rgba(245,179,1,.1)!important;color:#fbd34d!important;border-radius:10px;padding:9px 12px;font-weight:800;min-height:42px}
+.cq-ex{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid #2e2e2e;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem}
+#vSubject .mz-pt.cq .mz-row{margin-top:10px}
+.rz-box{border:1px solid #2e2e2e;border-radius:12px;background:#1e1e1e;padding:8px 12px;margin:8px 0}
+.rz-box summary{cursor:pointer;font-weight:800;padding:6px 0;min-height:36px;display:flex;align-items:center}
+.rz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:6px 0 8px}
+.rz-grid .btn{min-height:42px;text-align:start}
+.rz-grid .btn.danger{border-color:#f0786f!important;color:#f0786f!important}
+.rz-grid .btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.hr{border-color:var(--accent)!important;font-weight:800;white-space:nowrap}
+.btn.hr[disabled]{opacity:.65}
+.mz-an[aria-pressed=true]{border-color:var(--accent)!important}
+#vSubject .mz-pt,#vSubject .ai-box{content-visibility:auto;contain-intrinsic-size:auto 120px}
+@media (max-width:640px){
+  body{padding-left:max(10px,env(safe-area-inset-left,0px))!important;padding-right:max(10px,env(safe-area-inset-right,0px))!important}
+  .top{gap:8px}
+  .topr{width:100%;order:-1;justify-content:space-between;gap:6px}
+  .topr .btn.hr{flex:1 1 auto}
+  .tabs{flex:1 1 100%;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:8px}
+  .tab{min-height:42px;padding:8px 15px;scroll-snap-align:start}
+  .btn{min-height:42px}
+  .mz-top{gap:8px}.mz-top .btn{flex:1 1 140px}
+  .mz-bar{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding:2px 2px 8px;margin-inline:-2px}
+  .mz-bar>*{flex:none;white-space:nowrap}
+  .mz-f{min-height:40px;padding:6px 14px}
+  #vSubject .mz-pt{padding:12px 12px;gap:10px}
+  .mz-pt .mz-row{width:100%;gap:8px}
+  .mz-pt .mz-b{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mz-r{min-height:48px;font-size:1rem;border-radius:10px}
+  .mz-pt .ib,#vSubject .mz-pt .ib{width:44px;height:44px;font-size:20px}
+  a.ai-s,button.ai-s{width:44px;height:44px}
+  .mz-t{font-size:1rem;line-height:1.75}
+  .cq-q{font-size:1rem}.cq-ok{font-size:1rem}
+  .cq-badge{font-size:.8rem}
+  .ai-head{flex-direction:column;align-items:stretch}
+  .ai-acts{gap:6px}.ai-acts .btn{flex:1 1 auto;min-height:40px}
+  .ai-modal,.ai-zoom{padding:8px}
+  .ai-dlg{max-height:92vh;border-radius:14px;padding:12px}
+  .mz-ctr{gap:6px}
+  .rz-grid{grid-template-columns:1fr}
+  input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important}
+  .gm-toast{max-width:92vw;width:max-content;text-align:center}
+}
 </style>
 
 <header class="top">
@@ -496,6 +554,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
       <button id="lAr" type="button" aria-pressed="true">العربية</button>
       <button id="lEn" type="button" aria-pressed="false">English</button>
     </div>
+    <button class="btn hr" id="hardRefresh" type="button" title="جلب أحدث البيانات من Supabase ثم مسح الذاكرة المؤقتة وإعادة تحميل الموقع (مثل Ctrl+Shift+R)">🔄 تحديث الموقع والبيانات</button>
     <span class="mz-mini" id="cloudStat" role="status" aria-live="polite" style="max-width:360px;white-space:normal" title="انقر مرتين للإعدادات المتقدمة · Double-click for advanced settings"></span>
     <button class="btn mini" id="cloudSync" type="button" hidden aria-label="Pull latest">🔄</button>
     <span class="mz-mini" id="acctMail" hidden dir="ltr" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
@@ -893,6 +952,11 @@ textarea.gm-in{resize:vertical; min-height:90px}
       if (c.s) o.s = 1;
       if (c.x) o.x = 1;
       if (c.nw) o.nw = 1;
+      if (c.cq && typeof c.cq === 'object' && typeof c.cq.q === 'string' && c.cq.q.trim()) {   /* course (Beta Plus) question: stored verbatim */
+        var lst = function (a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 12).map(function (x) { return x.slice(0, 600); }) : []; };
+        o.cq = { h: typeof c.cq.h === 'string' ? c.cq.h.slice(0, 300) : '', q: c.cq.q.slice(0, 2000), ok: lst(c.cq.ok), bad: lst(c.cq.bad), ex: typeof c.cq.ex === 'string' ? c.cq.ex.slice(0, 4000) : '' };
+        o.s = 1;
+      }
       if (c.up) { o.up = 1; if (typeof c.old === 'string' && c.old) o.old = c.old.slice(0, 2000); }
       out.push(o);
     });
@@ -1089,6 +1153,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
     if (!cloudReady) return;
     clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 1000);
   }
+  var pushFail = 0;
   function cloudPush() {
     clearTimeout(cloudTimer); clearTimeout(cloudRetry);
     if (!sb || !cloudReady || !cloudUid) return Promise.resolve();
@@ -1108,17 +1173,19 @@ textarea.gm-in{resize:vertical; min-height:90px}
       return sb.from('app_data').upsert({ id: uid + '_media', data: { images: im, _at: at } }).then(function (r2) { if (r2.error) throw r2.error; mediaSig = sig; });
     }).then(function () {
       if (uid !== cloudUid || conflict) return;
-      remoteSnap = Object.assign({}, main); cloudMeta.rev = at; if (seq === cloudSeq) cloudMeta.dirty = false; cloudMetaSave();
+      pushFail = 0; remoteSnap = Object.assign({}, main); cloudMeta.rev = at; if (seq === cloudSeq) cloudMeta.dirty = false; cloudMetaSave();
       cloudState = cloudMeta.dirty ? 'saving' : 'ok'; cloudErr = '';
     }).catch(function (e) {
       cloudState = 'err'; cloudErr = cloudWhy(e);
-      if (cloudUid) cloudRetry = setTimeout(cloudPush, 10000);
+      pushFail++;   /* background retry with growing delay: 2s, 4s, 8s... up to 30s; also fires at once when the connection returns */
+      if (cloudUid) cloudRetry = setTimeout(cloudPush, Math.min(30000, 1000 * Math.pow(2, Math.min(pushFail, 5))));
     }).then(function () {
       cloudPushing = false; cloudPaint();
       if (conflict && cloudUid) { cloudAgain = false; setTimeout(function () { cloudSync(true); }, 50); return; }   /* someone else (another device) wrote first: pull + merge, then push again */
       if (cloudUid && cloudState !== 'err' && (cloudAgain || cloudMeta.dirty)) { cloudAgain = false; cloudTimer = setTimeout(cloudPush, 300); }
     });
   }
+  window.addEventListener('online', function () { if (cloudUid && cloudMeta && cloudMeta.dirty) { pushFail = 0; clearTimeout(cloudRetry); cloudPush(); } });
   /* compare-and-set on the row's _at stamp: the write only lands if nobody changed the row since we last read it */
   function cloudWriteMain(uid, main) {
     var rev = cloudMeta.rev;
@@ -1288,7 +1355,12 @@ textarea.gm-in{resize:vertical; min-height:90px}
   function ensureNew() { var have = {}; S.study.subjects.forEach(function (s) { have[s.id] = 1; }); defaultStudy().subjects.forEach(function (s) { if (['gynecology', 'ophthalmology', 'neurology', 'preventive'].indexOf(s.id) > -1 && !have[s.id] && S.study.subjects.length < 12) S.study.subjects.push(s); }); }
   ensureNew();
   var todayIdx = calcToday(S.start);
-  function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} mirrorLater(); }
+  /* speed: the (large) JSON write to localStorage is coalesced (350ms) and always flushed when the page is hidden/closed */
+  var saveT = null;
+  function flushSave() { if (!saveT) return; clearTimeout(saveT); saveT = null; try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+  function save() { if (!saveT) saveT = setTimeout(flushSave, 350); mirrorLater(); }
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flushSave(); });
   save();
 
   function L() { return T[S.lang]; }
@@ -3016,6 +3088,72 @@ textarea.gm-in{resize:vertical; min-height:90px}
     list.forEach(function (p) { box.appendChild(pinCard(p, KN, renderStudyView)); });
     return box;
   }
+  /* ---------- course (Beta Plus) question card: verbatim question, ✅ answers, ❌ answers, collapsible explanation ---------- */
+  function cqBody(c) {
+    var q = c.cq, wrap = h('div', { class: 'cq-body' });
+    wrap.appendChild(h('div', { class: 'cq-head' }, [h('span', { class: 'cq-badge', dir: 'auto', text: '📝 ' + (q.h || dt('سؤال دورة', 'Course question')) }), h('span', { class: 'cq-star', title: dt('سؤال دورة', 'Course question'), text: '⭐' })]));
+    wrap.appendChild(h('div', { class: 'cq-q', dir: 'auto', text: q.q }));
+    if (!q.ok.length) wrap.appendChild(h('div', { class: 'cq-none', text: dt('⚠️ لا توجد إجابة صحيحة موسومة في الرسالة الأصلية', '⚠️ No correct answer was marked in the source message') }));
+    q.ok.forEach(function (o) { wrap.appendChild(h('div', { class: 'cq-ok' }, [h('span', { class: 'cq-mk', text: '✅' }), h('span', { class: 'cq-tx', dir: 'auto', text: o })])); });
+    q.bad.forEach(function (o) { wrap.appendChild(h('div', { class: 'cq-bad' }, [h('span', { class: 'cq-mk', text: '❌' }), h('span', { class: 'cq-tx', dir: 'auto', text: o })])); });
+    return wrap;
+  }
+  function cqEx(c) {
+    if (!c.cq || !c.cq.ex) return null;
+    var ex = h('div', { class: 'cq-ex', dir: 'auto', text: c.cq.ex }); ex.hidden = true;
+    var lbl = dt('💡 شرح بيتا', '💡 Beta explanation');
+    var tb = h('button', { class: 'cq-exb', type: 'button', 'aria-expanded': 'false', text: lbl + ' ▾' });
+    tb.addEventListener('click', function () { ex.hidden = !ex.hidden; tb.setAttribute('aria-expanded', ex.hidden ? 'false' : 'true'); tb.textContent = lbl + (ex.hidden ? ' ▾' : ' ▴'); });
+    return h('div', { class: 'cq-exw' }, [tb, ex]);
+  }
+  function cqPlain(c) { var q = c.cq; return q.q + '\n' + q.ok.map(function (o) { return '✅ ' + o; }).concat(q.bad.map(function (o) { return '❌ ' + o; })).join('\n'); }
+
+  /* ---------- reset / delete tools for one lecture (every action asks for confirmation) ---------- */
+  var rzOpen = false;
+  function resetPanel(l) {
+    var cs = l.cards || [];
+    var n = {
+      cq: cs.filter(function (c) { return c.cq; }).length,
+      e: cs.filter(function (c) { return c.r === 'e'; }).length,
+      h: cs.filter(function (c) { return c.r === 'h' && !c.x; }).length,
+      x: cs.filter(function (c) { return c.x; }).length,
+      none: cs.filter(function (c) { return !c.r; }).length,
+      all: cs.length
+    };
+    var box = h('details', { class: 'rz-box' });
+    if (rzOpen) box.open = true;
+    box.addEventListener('toggle', function () { rzOpen = box.open; });
+    box.appendChild(h('summary', { text: dt('🗑️ أدوات التصفير والحذف (كلها بتأكيد)', '🗑️ Reset & delete tools (all ask first)') }));
+    var grid = h('div', { class: 'rz-grid' });
+    function act(label, count, msg, fn, danger) {
+      var b = h('button', { class: 'btn' + (danger ? ' danger' : ''), type: 'button', text: label + ' (' + count + ')' });
+      b.disabled = !count;
+      b.addEventListener('click', function () {
+        if (!confirm(msg)) return;
+        fn(); mzReset(); save(); renderStudyView();
+        toast('✓ ' + dt('تم', 'Done'));
+      });
+      grid.appendChild(b);
+    }
+    act(dt('🗑️ تصفير أسئلة الدورات (النجوم) ⭐', '🗑️ Clear course questions ⭐'), n.cq,
+      dt('سيتم حذف ' + n.cq + ' سؤال دورة من هذه المحاضرة ومن تبويب «أسئلة الدورات» (وتُزال علامة ⭐ من أي بطاقة عادية). لن تُمسّ البطاقات العادية الأخرى. هل أنت متأكد؟',
+        'Delete ' + n.cq + ' course questions from this lecture and the course tab (⭐ is also removed from normal cards). Other cards stay. Sure?'),
+      function () { l.cards = l.cards.filter(function (c) { return !c.cq; }); l.cards.forEach(function (c) { delete c.s; }); }, true);
+    act(dt('♻️ تصفير السهل', '♻️ Reset Easy'), n.e, dt('سيُعاد تقييم ' + n.e + ' بطاقة سهلة إلى «غير مقيّمة» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.e + ' easy cards to unrated (nothing is deleted). Sure?'),
+      function () { l.cards.forEach(function (c) { if (c.r === 'e') c.r = ''; }); });
+    act(dt('♻️ تصفير الصعب', '♻️ Reset Hard'), n.h, dt('سيُعاد تقييم ' + n.h + ' بطاقة صعبة إلى «غير مقيّمة» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.h + ' hard cards to unrated (nothing is deleted). Sure?'),
+      function () { l.cards.forEach(function (c) { if (c.r === 'h' && !c.x) c.r = ''; }); });
+    act(dt('♻️ تصفير الصعب جداً 🔥', '♻️ Reset Very hard 🔥'), n.x, dt('سيُلغى «صعب جداً» وتقييم ' + n.x + ' بطاقة (لا يُحذف شيء). متأكد؟', 'Clear the very-hard flag and rating of ' + n.x + ' cards (nothing is deleted). Sure?'),
+      function () { l.cards.forEach(function (c) { if (c.x) { delete c.x; c.r = ''; } }); });
+    act(dt('🗑️ حذف البطاقات غير المقيّمة', '🗑️ Delete unrated cards'), n.none, dt('سيتم حذف ' + n.none + ' بطاقة غير مقيّمة نهائياً من هذه المحاضرة. متأكد؟', 'Permanently delete ' + n.none + ' unrated cards from this lecture. Sure?'),
+      function () { l.cards = l.cards.filter(function (c) { return c.r; }); }, true);
+    act(dt('🗑️ تصفير كافة بطاقات المحاضرة', '🗑️ Delete ALL lecture cards'), n.all, dt('تحذير: سيتم حذف كل بطاقات هذه المحاضرة (' + n.all + ') بما فيها أسئلة الدورات، نهائياً. متأكد؟', 'Warning: permanently delete ALL ' + n.all + ' cards of this lecture, course questions included. Sure?'),
+      function () { l.cards = []; l.figs = {}; l.lv = {}; }, true);
+    box.appendChild(grid);
+    return box;
+  }
+  var autoNext = true; try { autoNext = localStorage.getItem('dwp-autonext') !== '0'; } catch (e) {}
+
   function renderLecture(sub, l) {
     var t = X(), root = $('vSubject');
     root.innerHTML = '';
@@ -3028,7 +3166,9 @@ textarea.gm-in{resize:vertical; min-height:90px}
     var rs = h('button', { class: 'btn', type: 'button', text: dt('تصفير إنجاز المحاضرة 🔄', 'Reset lecture progress 🔄') });
     if (!l.cards.some(function (c) { return c.r; })) rs.disabled = true;
     arm(rs, function () { l.cards.forEach(function (c) { c.r = ''; delete c.x; }); mzReset(); save(); renderStudyView(); }, t.sure);
-    root.appendChild(h('div', { class: 'mz-top' }, [back, rs]));
+    var anB = h('button', { class: 'btn mz-an', type: 'button', 'aria-pressed': autoNext ? 'true' : 'false', text: dt('⏭️ تقدّم تلقائي', '⏭️ Auto-advance'), title: dt('بعد التقييم ينتقل فوراً للبطاقة التالية', 'After rating, jump to the next card at once') });
+    anB.addEventListener('click', function () { autoNext = !autoNext; try { localStorage.setItem('dwp-autonext', autoNext ? '1' : '0'); } catch (e) {} anB.setAttribute('aria-pressed', autoNext ? 'true' : 'false'); });
+    root.appendChild(h('div', { class: 'mz-top' }, [back, rs, anB]));
     root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: l.name, dir: 'auto' }), h('p', { text: (l.doc ? l.doc + ' · ' : '') + t.mz })]));
 
     /* live HUD */
@@ -3069,6 +3209,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
     arm(da, function () { l.cards = []; l.figs = {}; l.lv = {}; save(); renderStudyView(); }, t.sure);
     bar.appendChild(ib); bar.appendChild(da);
     root.appendChild(bar);
+    root.appendChild(resetPanel(l));
 
     if (impOpen) {
       var ta = h('textarea', { id: 'mz-ta', dir: 'auto', 'aria-label': t.imp, placeholder: t.impHint });
@@ -3172,11 +3313,17 @@ textarea.gm-in{resize:vertical; min-height:90px}
         mzS.last = now;
       }
       if (c.r !== 'h') delete c.x; if (card._x) card._x(); save(); paint(card, c); updateHud(); updateLive(); glow(neon); glow(doneCard); card.classList.remove('fx-e', 'fx-h'); if (c.r) { void card.offsetWidth; card.classList.add('fx-' + c.r); }
-      if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); }
+      var leaving = !matches(c);
+      if (autoNext && c.r) {   /* instant: go to the next unrated card while the save + cloud sync run in the background */
+        var all = Array.prototype.slice.call(list.querySelectorAll('.mz-pt')), at = all.indexOf(card), nx = null;
+        for (var j = at + 1; j < all.length; j++) if (!all[j].hasAttribute('data-r')) { nx = all[j]; break; }
+        if (nx) setTimeout(function () { var r = nx.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight * 0.88) nx.scrollIntoView({ block: 'center' }); }, leaving ? 280 : 0);
+      }
+      if (leaving) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); }
     }
     function buildCard(c) {
-      var txt = h('div', { class: 'mz-t', dir: /[؀-ۿ]/.test(c.t) ? 'rtl' : 'ltr' }); txt.innerHTML = fmtPt(c.t); hiNums(txt);
-      var card = h('div', { class: 'mz-pt' });
+      var txt = c.cq ? cqBody(c) : h('div', { class: 'mz-t', dir: /[؀-ۿ]/.test(c.t) ? 'rtl' : 'ltr' }); if (!c.cq) { txt.innerHTML = fmtPt(c.t); hiNums(txt); }
+      var card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : '') });
       if (c.nw || c.up) {
         var bd = h('button', { class: 'mz-nb ' + (c.nw ? 'nw' : 'up'), type: 'button', title: dt('اضغط لإخفاء الشارة', 'Tap to hide the badge'), text: c.nw ? '🆕 ' + dt('جديد', 'New') : '✏️ ' + dt('محدّث', 'Updated') });
         var was = (c.up && c.old) ? h('div', { class: 'mz-old', dir: 'auto', text: dt('كان: ', 'Was: ') + c.old }) : null;
@@ -3205,7 +3352,8 @@ textarea.gm-in{resize:vertical; min-height:90px}
         c.x = 1; if (c.r !== 'h') rate(card, c, 'h'); else { save(); paintX(); updateHud(); glow(neon); }
       });
       card.appendChild(txt);
-      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), star, fire, aiLink('ib ai-s', '\uD83D\uDD0D', A().qCard + c.t, A().search), smartButton('ib ai-s', '\uD83D\uDCA1', c.t), del]));
+      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), c.cq ? null : star, fire, aiLink('ib ai-s', '\uD83D\uDD0D', A().qCard + c.t, A().search), smartButton('ib ai-s', '\uD83D\uDCA1', c.cq ? cqPlain(c) : c.t), del]));
+      var exw = cqEx(c); if (exw) card.appendChild(exw);
       paint(card, c); paintStar(); paintX();
       return card;
     }
@@ -3332,15 +3480,15 @@ textarea.gm-in{resize:vertical; min-height:90px}
         var st = (l.cards || []).filter(k[2]); if (!st.length) return;
         panel.appendChild(h('h4', { text: l.name, dir: 'auto', style: 'margin:10px 0 4px' }));
         st.forEach(function (c) {
-          var txt = h('div', { class: 'mz-t', dir: /[؀-ۿ]/.test(c.t) ? 'rtl' : 'ltr' }); txt.innerHTML = fmtPt(c.t); hiNums(txt);
+          var txt = c.cq ? cqBody(c) : h('div', { class: 'mz-t', dir: /[؀-ۿ]/.test(c.t) ? 'rtl' : 'ltr' }); if (!c.cq) { txt.innerHTML = fmtPt(c.t); hiNums(txt); }
           var tools = [];
-          if (k[0] !== 'num') {
+          if (k[0] !== 'num' && !c.cq) {
             var un = h('button', { class: 'ib mz-star', type: 'button', text: k[0] === 'star' ? '⭐' : '🔥', 'aria-pressed': 'true', title: dt('إزالة', 'Remove'), 'aria-label': dt('إزالة', 'Remove') });
             un.addEventListener('click', function () { if (k[0] === 'star') delete c.s; else delete c.x; save(); renderStudyView(); });
             tools.push(un);
           }
           tools.push(h('span', { class: 'mz-mini', text: c.r === 'e' ? t.mzE : c.r === 'h' ? t.mzH : '' }));
-          var card = h('div', { class: 'mz-pt' }, [txt, h('div', { class: 'mz-row' }, tools)]);
+          var card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : '') }, [txt, h('div', { class: 'mz-row' }, tools), cqEx(c)]);
           if (c.r) card.setAttribute('data-r', c.r); if (c.s) card.setAttribute('data-s', '1'); if (c.x) card.setAttribute('data-x', '1');
           panel.appendChild(card);
         });
@@ -4374,7 +4522,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
         if (!cl) { cs.lectures.push(nl); return; }
         mergeLog(cl.log, nl.log);
         var seen = {}, byId = {}; cl.cards.forEach(function (c) { seen[(c.g || '') + '|' + c.t] = c; byId[c.id] = c; });
-        nl.cards.forEach(function (c) { var k = (c.g || '') + '|' + c.t, o = byId[c.id] || seen[k]; if (o) { if (!o.r && c.r) o.r = c.r; if (c.s) o.s = 1; if (c.x) o.x = 1; if (c.up && !o.up && o.t !== c.t) { o.old = c.old || o.t; o.t = c.t; o.up = 1; } } else if (cl.cards.length < 3000) { seen[k] = c; byId[c.id] = c; cl.cards.push(c); } });
+        nl.cards.forEach(function (c) { var k = (c.g || '') + '|' + c.t, o = byId[c.id] || seen[k]; if (o) { if (!o.r && c.r) o.r = c.r; if (c.s) o.s = 1; if (c.cq && !o.cq) o.cq = c.cq; if (c.x) o.x = 1; if (c.up && !o.up && o.t !== c.t) { o.old = c.old || o.t; o.t = c.t; o.up = 1; } } else if (cl.cards.length < 3000) { seen[k] = c; byId[c.id] = c; cl.cards.push(c); } });
         (nl.maps || []).forEach(function (m) { if (!cl.maps) cl.maps = []; if (!cl.maps.some(function (z) { return z.id === m.id; }) && cl.maps.length < 30) cl.maps.push(m); });
         Object.keys(nl.figs || {}).forEach(function (k) { if (!cl.figs) cl.figs = {}; if (!cl.figs[k]) cl.figs[k] = nl.figs[k]; });
         if (!cl.url && nl.url) cl.url = nl.url;
@@ -4570,6 +4718,41 @@ textarea.gm-in{resize:vertical; min-height:90px}
 
   /* cloud controls */
   $('cloudSync').addEventListener('click', function () { cloudWarned = false; cloudSync(); });
+  /* 🔄 full refresh: push pending edits, pull the newest data from Supabase, wipe browser caches, then hard-reload (like Ctrl+Shift+R) */
+  var hrBusy = false;
+  function hrWait(cond, ms) { return new Promise(function (res) { var t0 = Date.now(); (function w() { if (cond() || Date.now() - t0 > ms) return res(); setTimeout(w, 200); })(); }); }
+  function hrClear() {
+    var ps = [];
+    try { if (window.caches && caches.keys) ps.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+    try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) ps.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+    try { ps.push(fetch(location.href.split('#')[0], { cache: 'reload' })); } catch (e) {}
+    return Promise.all(ps.map(function (p) { return Promise.resolve(p).catch(function () {}); }));
+  }
+  function hardRefresh() {
+    if (hrBusy) return; hrBusy = true;
+    var b = $('hardRefresh'), orig = b ? b.textContent : '';
+    function lab(t) { if (b) { b.textContent = t; b.disabled = !!t && t !== orig; } }
+    lab('⏳ جاري جلب البيانات...');
+    var chain = Promise.resolve();
+    if (sb && cloudUid) {
+      chain = Promise.resolve()
+        .then(function () { return cloudMeta.dirty ? Promise.race([cloudPush(), hrWait(function () { return false; }, 9000)]) : null; })
+        .then(function () { return hrWait(function () { return !cloudPushing; }, 6000); })
+        .then(function () { cloudWarned = false; cloudSync(); return hrWait(function () { return !cloudSyncing; }, 15000); });
+    }
+    chain.then(function () {
+      if (cloudUid && cloudMeta && cloudMeta.dirty && !confirm(dt('بعض تغييراتك لم تُرفع إلى السحابة بعد (ربما لا يوجد اتصال) لكنها محفوظة على هذا الجهاز. هل تتابع التحديث؟', 'Some changes are not uploaded yet (maybe offline) but are saved on this device. Continue?'))) throw 'cancel';
+      lab('🧹 جاري مسح الذاكرة المؤقتة...');
+      flushSave();
+      return hrClear();
+    }).then(function () {
+      var u; try { u = new URL(location.href); u.searchParams.set('_r', String(Date.now())); location.replace(u.toString()); } catch (e) { location.reload(); }
+    }).catch(function (e) {
+      hrBusy = false; lab(orig); if (b) b.disabled = false;
+      if (e !== 'cancel') toast('✗ ' + dt('تعذّر التحديث', 'Refresh failed'));
+    });
+  }
+  $('hardRefresh').addEventListener('click', hardRefresh);
   $('acctOut').addEventListener('click', cloudLock);
   $('cloudStat').addEventListener('dblclick', function () {
     var b = $('advBox'), open = b.hidden; b.hidden = !open;
