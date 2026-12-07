@@ -437,7 +437,7 @@ a.ai-s{display:inline-flex; align-items:center; justify-content:center; width:32
 .mz-pt .mz-b{min-width:0}
 button.ai-s{width:32px; height:32px}
 .gk{opacity:.55;filter:grayscale(.6)}
-.gk.gen{opacity:1;filter:none;border-color:#f5c542!important;color:#f5c542!important;background:rgba(245,197,66,.14)!important;box-shadow:0 0 0 1px #f5c542,0 0 12px rgba(245,197,66,.55)}
+.gk.gen,.gk.has-content{opacity:1;filter:none;border-color:#f5c542!important;color:#f5c542!important;background:rgba(245,197,66,.14)!important;box-shadow:0 0 0 1px #f5c542,0 0 12px rgba(245,197,66,.55)}
 .gk.busy{opacity:1;filter:none}
 .gk .ai-spin{display:inline-block;margin-inline-end:4px;vertical-align:middle}
 .ai-bd{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px}
@@ -510,6 +510,7 @@ textarea.gm-in{resize:vertical; min-height:90px}
 .btn.hr{border-color:var(--accent)!important;font-weight:800;white-space:nowrap}
 .btn.hr[disabled]{opacity:.65}
 #vSubject .mz-pt,#vSubject .ai-box{content-visibility:auto;contain-intrinsic-size:auto 120px}
+#vSubject.no-cv .mz-pt,#vSubject.no-cv .ai-box{content-visibility:visible}
 @media (max-width:640px){
   body{padding-left:max(10px,env(safe-area-inset-left,0px))!important;padding-right:max(10px,env(safe-area-inset-right,0px))!important}
   .top{gap:8px}
@@ -791,6 +792,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
 @media (max-width:640px){.lt-b{min-height:42px}}
 </style>
 
+<div id="modal-root"></div>
 <script>
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
 window.__lockedScrollY = window.pageYOffset || 0;
@@ -878,46 +880,60 @@ window.__lockedScrollY = window.pageYOffset || 0;
   var LEGACY_IDS = { qSave: 1, qExport: 1, qImportF: 1, qImportIn: 1, qCopy: 1, qPaste: 1, qScan: 1 };
   function $(id) { return document.getElementById(id) || (LEGACY_IDS[id] ? document.createElement('div') : null); }
 
-  /* ===== Scroll guard: no page jump on any click, re-render or modal open/close ===== */
-  var SG = (function () {
-    var y = 0, until = 0, on = false, mine = false;
-    var rawTo = window.scrollTo.bind(window), rawInto = Element.prototype.scrollIntoView, rawFocus = HTMLElement.prototype.focus;
-    function cur() { return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0; }
-    function put(v) { mine = true; try { rawTo(window.pageXOffset || 0, v); } catch (e) {} mine = false; }
-    function tick() {
-      if (!on) return;
-      if (Date.now() > until) { on = false; return; }
-      if (Math.abs(cur() - y) > 1) put(y);
-      requestAnimationFrame(tick);
+  /* ===== Modal manager =====
+     #modal-root is a sibling of every view (never inside #vSubject & co), so opening / closing a window never touches the page behind it.
+     While any window is open the page is frozen with body{position:fixed;top:-scrollY}; closing restores the exact scrollY instantly. */
+  var MM = (function () {
+    var root = document.getElementById('modal-root');
+    if (!root) { root = document.createElement('div'); root.id = 'modal-root'; document.body.appendChild(root); }
+    var locked = false, y = 0, keep = {};
+    function pageY() { return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0; }
+    function lock() {
+      if (locked) return;
+      y = pageY(); window.__lockedScrollY = y;
+      var b = document.body.style, sb = window.innerWidth - document.documentElement.clientWidth;
+      keep = { position: b.position, top: b.top, left: b.left, width: b.width, paddingRight: b.paddingRight };
+      b.position = 'fixed'; b.top = (-y) + 'px'; b.left = '0'; b.width = '100%';
+      if (sb > 0) b.paddingRight = sb + 'px';   /* no sideways shift when the scrollbar disappears */
+      locked = true;
     }
-    function hold(ms) { if (!on) { y = cur(); on = true; requestAnimationFrame(tick); } until = Math.max(until, Date.now() + (ms || 800)); return y; }
-    function fix() { if (on && Math.abs(cur() - y) > 1) put(y); }
-    function release() { on = false; }
-    /* a real scroll by the reader always wins over the guard */
-    var tY = 0;
-    window.addEventListener('touchstart', function (e) { var t = e.touches && e.touches[0]; tY = t ? t.clientY : 0; }, { passive: true, capture: true });
-    ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) {
-      window.addEventListener(ev, function (e) {
-        if (ev === 'keydown' && !/^(Arrow|Page|Home|End| |Space)/.test(e.key || '')) return;
-        if (ev === 'mousedown' && e.clientX < document.documentElement.clientWidth - 2 && e.clientX > 2) return;
-        if (ev === 'touchmove') { var t = e.touches && e.touches[0]; if (t && Math.abs(t.clientY - tY) < 12) return; }   /* a finger jitter during a tap is not a scroll */
-        on = false;
-      }, { passive: true, capture: true });
-    });
-    /* intentional navigation (tabs, back, open lecture, jump to card) releases the guard */
-    window.scrollTo = function (a, b) {
-      if (!mine && on) { var ty = (a && typeof a === 'object') ? a.top : b; if (ty !== undefined && Math.abs(ty - y) > 2) on = false; }
-      return rawTo.apply(window, arguments);
-    };
-    Element.prototype.scrollIntoView = function () { on = false; return rawInto.apply(this, arguments); };
+    function unlock() {
+      if (!locked) return;
+      var b = document.body.style;
+      b.position = keep.position; b.top = keep.top; b.left = keep.left; b.width = keep.width; b.paddingRight = keep.paddingRight;
+      locked = false;
+      try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); }
+      if (typeof api.after === 'function') api.after();
+    }
+    function open(box) { root.appendChild(box); lock(); return box; }
+    function close(box) { if (box && box.parentNode === root) root.removeChild(box); if (!root.firstElementChild) unlock(); }
+    /* safety net: any window removed with plain box.remove() still unfreezes the page */
+    try { new MutationObserver(function () { if (root.firstElementChild) lock(); else unlock(); }).observe(root, { childList: true }); } catch (e) {}
+    var api = { open: open, close: close, root: root, after: null,
+      isOpen: function () { return !!root.firstElementChild; }, locked: function () { return locked; }, y: function () { return locked ? y : pageY(); } };
+    return api;
+  })();
+
+  /* ===== Scroll helper: no timers, no patched scroll APIs. Only keeps a page that is rebuilt on purpose where it was ===== */
+  var SG = (function () {
+    var rawFocus = HTMLElement.prototype.focus;
+    function cur() { return MM.y(); }
+    function keepY(fn) {
+      if (MM.locked()) { fn(); return; }
+      var y0 = cur(), b = document.body.style, was = b.minHeight;
+      b.minHeight = document.documentElement.scrollHeight + 'px';   /* the page cannot collapse (and clamp the scroll) while it is rebuilt */
+      try { fn(); } finally {
+        if (Math.abs(cur() - y0) > 1) { try { window.scrollTo({ top: y0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y0); } }
+        requestAnimationFrame(function () { b.minHeight = was; });   /* released next frame: a genuinely shorter page settles at once, not after a delay */
+      }
+    }
     /* programmatic focus never scrolls the page */
     HTMLElement.prototype.focus = function (o) { var q = {}; if (o && typeof o === 'object') for (var k in o) q[k] = o[k]; if (q.preventScroll === undefined) q.preventScroll = true; return rawFocus.call(this, q); };
-    /* every click on a button/link/summary keeps the reading position, and "#" links never touch the URL hash */
+    /* "#" links never touch the URL hash */
     document.addEventListener('click', function (e) {
-      var t = e.target && e.target.closest ? e.target.closest('a,button,summary,[role="button"],input[type="submit"],input[type="button"]') : null;
+      var t = e.target && e.target.closest ? e.target.closest('a') : null;
       if (!t) return;
-      if (t.tagName === 'A') { var hf = t.getAttribute('href'); if (hf === '#' || (hf && hf.charAt(0) === '#' && !t.hasAttribute('data-nav'))) e.preventDefault(); }
-      hold(900);
+      var hf = t.getAttribute('href'); if (hf === '#' || (hf && hf.charAt(0) === '#' && !t.hasAttribute('data-nav'))) e.preventDefault();
     }, true);
     /* every <button> is type="button" unless it says otherwise (never a surprise form submit / page reload) */
     function fixBtns(root) {
@@ -926,37 +942,6 @@ window.__lockedScrollY = window.pageYOffset || 0;
       var l = root.querySelectorAll ? root.querySelectorAll('button:not([type])') : [];
       for (var i = 0; i < l.length; i++) l[i].setAttribute('type', 'button');
     }
-    try {
-      new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) fixBtns(m.addedNodes[i]); }); }).observe(document.documentElement, { childList: true, subtree: true });
-      fixBtns(document.documentElement);
-    } catch (e) {}
-    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
-    /* ===== Hard scroll lock: remember the position at pointerdown, put it back right after the handler ===== */
-    var BTN_SEL = 'a,button,summary,[role="button"],input[type="submit"],input[type="button"],.btn,.pbtn,.mz-open';
-    var DLG_SEL = '.ai-modal,.tr-modal,[role="dialog"]';
-    function lockTo(v, ms) { y = v; if (!on) { on = true; requestAnimationFrame(tick); } until = Math.max(until, Date.now() + (ms || 1200)); }
-    function restore() { if (on) put(window.__lockedScrollY); }
-    function lockDown(e) {
-      var t = e.target; if (!t || !t.closest || !t.closest(BTN_SEL)) return;
-      if (t.closest(DLG_SEL) && document.querySelector(DLG_SEL)) { lockTo(window.__lockedScrollY, 900); return; }   /* inside a window: keep the position of the button that opened it */
-      window.__lockedScrollY = cur();
-      lockTo(window.__lockedScrollY, 1200);
-    }
-    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, lockDown, { capture: true, passive: true }); });
-    /* synchronous re-pin right after every click handler on a button/link finishes (intentional navigation releases the guard first, so it is never undone) */
-    var rawAdd = EventTarget.prototype.addEventListener, rawRem = EventTarget.prototype.removeEventListener, wmap = new WeakMap();
-    EventTarget.prototype.addEventListener = function (type, fn, opt) {
-      if (type === 'click' && typeof fn === 'function' && this && this.nodeType === 1 && /^(BUTTON|A|SUMMARY)$/.test(this.tagName)) {
-        var w = wmap.get(fn);
-        if (!w) { w = function (ev) { var r = fn.apply(this, arguments); restore(); return r; }; wmap.set(fn, w); }
-        return rawAdd.call(this, type, w, opt);
-      }
-      return rawAdd.call(this, type, fn, opt);
-    };
-    EventTarget.prototype.removeEventListener = function (type, fn, opt) {
-      if (type === 'click' && typeof fn === 'function' && wmap.has(fn)) return rawRem.call(this, type, wmap.get(fn), opt);
-      return rawRem.call(this, type, fn, opt);
-    };
     /* no autofocus anywhere (it forces the browser to jump) */
     function noAuto(root) {
       if (!root || root.nodeType !== 1) return;
@@ -965,10 +950,13 @@ window.__lockedScrollY = window.pageYOffset || 0;
       for (var i = 0; i < l.length; i++) { l[i].removeAttribute('autofocus'); try { l[i].autofocus = false; } catch (e) {} }
     }
     try {
-      new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) noAuto(m.addedNodes[i]); }); }).observe(document.documentElement, { childList: true, subtree: true });
-      noAuto(document.documentElement);
+      new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) { fixBtns(m.addedNodes[i]); noAuto(m.addedNodes[i]); } }); }).observe(document.documentElement, { childList: true, subtree: true });
+      fixBtns(document.documentElement); noAuto(document.documentElement);
     } catch (e) {}
-    return { hold: hold, fix: fix, release: release, cur: cur, lockTo: lockTo, restore: restore };
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+    function nop() {}
+    /* hold/fix/release/lockTo/restore are kept as harmless no-ops so no caller can break */
+    return { keep: keepY, cur: cur, hold: cur, fix: nop, release: nop, lockTo: nop, restore: nop };
   })();
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -2228,7 +2216,10 @@ window.__lockedScrollY = window.pageYOffset || 0;
       nav.appendChild(b);
     });
     nav.scrollLeft = keep;
-    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (cur) {   /* reveal the active tab horizontally inside the tab strip only (scrollIntoView could also move the page) */
+      var nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+      if (cr.left < nr.left) nav.scrollLeft += cr.left - nr.left; else if (cr.right > nr.right) nav.scrollLeft += cr.right - nr.right;
+    }
   }
   function renderTab() {
     if (tabIds().indexOf(tab) < 0) tab = 'challenge';
@@ -2251,13 +2242,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
     prevTab = tab;
   }
   function setTop(p) { var e = $('topLine'); if (!e) return; if (p === null) { e.style.opacity = '0'; return; } e.style.opacity = '1'; e.style.width = Math.max(0, Math.min(100, p)) + '%'; }
-  function renderStudyView() {
-    var y = SG.hold(900), hh = document.documentElement.scrollHeight;
-    document.body.style.minHeight = hh + 'px';
-    renderStudyViewRaw();
-    SG.fix(); SG.restore();
-    setTimeout(function () { SG.fix(); document.body.style.minHeight = ''; SG.fix(); }, 450);   /* a re-render never moves the reader */
-  }
+  function renderStudyView() { SG.keep(renderStudyViewRaw); }   /* one synchronous restore; no rAF/timeouts fighting the scroll */
   function renderStudyViewRaw() {
     setTop(null);
     if (tab === 'overview') renderOverview();
@@ -2616,7 +2601,13 @@ window.__lockedScrollY = window.pageYOffset || 0;
     S.study.subjects.forEach(function (s) { s.lectures.forEach(function (l) { if (l.id === id) found = l; }); });
     return found;
   }
-  function refreshLec(id) { if (tab === 'gemini') { renderGemini(); return; } if (curLec && curLec.id === id) renderStudyView(); }
+  var pendingRefresh = null;
+  function refreshLec(id) {
+    if (MM.isOpen()) { pendingRefresh = id; return; }   /* a window is open: nothing is repainted behind it */
+    if (tab === 'gemini') { renderGemini(); return; }
+    if (curLec && curLec.id === id) renderStudyView();
+  }
+  MM.after = function () { var id = pendingRefresh; pendingRefresh = null; if (id) refreshLec(id); };   /* only for real data changes that happened while a window was open */
   function trySave() { try { localStorage.setItem(LS, JSON.stringify(S)); mirrorLater(); return true; } catch (e) { return false; } }
 
   /* ----- numbers & percentages detection (Arabic + Latin digits, %, measures, ages) ----- */
@@ -2792,23 +2783,83 @@ window.__lockedScrollY = window.pageYOffset || 0;
       var tg = box.querySelector('button.tgen');
       if (tg && tg.lastChild && tg.lastChild.nodeType === 3) tg.lastChild.nodeValue = (tg.classList.contains('busy') ? ' ' : '') + tgenLabel(l, t);
     });
-    SG.restore();
   }
   function toggleSel(l, title, kind) {
     var store = kind === 'map' ? mapSel : tblSel, m = store[l.id] = store[l.id] || {};
     if (m[title]) delete m[title]; else m[title] = 1;
     syncSelUI(l);
   }
-  /* show a spinner on a generate button without rebuilding the page */
-  function paintBusy(bk) {
-    var root = $('vSubject'); if (!root) return;
-    [].forEach.call(root.querySelectorAll('button.gk'), function (b) {
-      if (b.getAttribute('data-bk') !== bk || b.classList.contains('busy')) return;
-      var tn = b.lastChild; if (!tn || tn.nodeType !== 3) return;
-      b.classList.add('busy'); b.disabled = true; b.insertBefore(h('span', { class: 'ai-spin' }), tn);
-      if (tn.nodeValue.charAt(0) !== ' ') tn.nodeValue = ' ' + tn.nodeValue;
+  /* ===== in-place state of the generate buttons: classes only, the lecture page is NEVER rebuilt ===== */
+  function gxFind(at) {
+    var out = [], bs = document.querySelectorAll('button.gk');
+    for (var i = 0; i < bs.length; i++) if (bs[i].getAttribute('data-bk') === at) out.push(bs[i]);
+    return out;
+  }
+  function gxBusy(at, on, cancelFn) {
+    gxFind(at).forEach(function (b) {
+      var acts = b.parentNode, cb = null, sp = b.querySelector('.ai-spin'), tn = b.lastChild;
+      if (acts) for (var i = 0; i < acts.children.length; i++) if (acts.children[i].getAttribute('data-cancel') === at) cb = acts.children[i];
+      if (on) {
+        b.classList.add('busy'); b.disabled = true;
+        if (!sp) b.insertBefore(h('span', { class: 'ai-spin' }), tn && tn.nodeType === 3 ? tn : null);
+        if (tn && tn.nodeType === 3 && tn.nodeValue.charAt(0) !== ' ') tn.nodeValue = ' ' + tn.nodeValue;
+        if (cancelFn && acts && !cb) {
+          var c = h('button', { class: 'btn ai-ic', type: 'button', 'data-cancel': at, text: A().cancel });
+          c.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); cancelFn(); });
+          acts.appendChild(c);
+        }
+      } else {
+        b.classList.remove('busy'); b.disabled = false;
+        if (sp) sp.remove();
+        if (tn && tn.nodeType === 3) tn.nodeValue = tn.nodeValue.replace(/^ /, '');
+        if (cb) cb.remove();
+      }
     });
-    SG.restore();
+  }
+  function gxDone(at) { gxFind(at).forEach(function (b) { b.classList.add('gen', 'has-content'); }); }   /* the paragraph button lights up, nothing else moves */
+  function gxErr(at, key) {
+    gxFind(at).forEach(function (b) {
+      var box = b.closest('.ai-box'); if (!box) return;
+      [].slice.call(box.querySelectorAll('[data-errk]')).forEach(function (e) { e.remove(); });
+      if (!figErr[key]) return;
+      var head = box.querySelector('.ai-head'), m = h('div', { class: 'gm-msg err', role: 'status', text: figErr[key], 'data-errk': '1' });
+      if (head && head.nextSibling) box.insertBefore(m, head.nextSibling); else box.appendChild(m);
+    });
+  }
+  function paintBusy(bk) { gxBusy(bk, true); }
+  /* update one card's text in place (card repair) */
+  function patchCardText(c) {
+    var els = document.querySelectorAll('.mz-pt[data-cid]');
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].getAttribute('data-cid') !== c.id || c.cq) continue;
+      var t = els[i].querySelector('.mz-t'); if (!t) return;
+      var nb = t.querySelector('.mz-nb'), old = t.querySelector('.mz-old');
+      t.innerHTML = fmtPt(c.t); hiNums(t);
+      if (nb) t.insertBefore(nb, t.firstChild); if (old) t.appendChild(old);
+      return;
+    }
+  }
+  function mapViewBtns(l, title) {
+    var a = A(), nameKey = title || a.other, out = [];
+    (l.maps || []).filter(function (m) {
+      if (m.src) return m.src.indexOf(title) > -1;
+      return m.title.replace(/\s…$/, '').split(' + ').map(function (x) { return x.trim(); }).indexOf(nameKey) > -1;
+    }).slice(0, 3).forEach(function (m, i, arr) {
+      var vb = h('button', { class: 'btn ai-ic', type: 'button', 'data-vm': '1', text: '🧠 ' + dt('عرض المخطط', 'View map') + (arr.length > 1 ? ' ' + (i + 1) : ''), title: m.title });
+      vb.addEventListener('click', function () { openMapModal(m); });
+      out.push(vb);
+    });
+    return out;
+  }
+  /* after a map is created / deleted: only the "view map" buttons and the maps section are touched */
+  function refreshMapUI(l) {
+    var root = $('vSubject'); if (!root || !curLec || curLec.id !== l.id) return;
+    [].slice.call(root.querySelectorAll('.ai-box[data-title]')).forEach(function (box) {
+      var t = box.getAttribute('data-title'), acts = box.querySelector('.ai-head .ai-acts'); if (t === null || !acts) return;
+      [].slice.call(acts.querySelectorAll('[data-vm]')).forEach(function (x) { x.remove(); });
+      mapViewBtns(l, t).forEach(function (b) { acts.appendChild(b); });
+    });
+    var old = root.querySelector('[data-mapsec]'); if (old) old.replaceWith(mapSection(l));
   }
   function mapBar(l) {
     var ts = selTitles(l), busy = mapBusy[l.id]; if (!ts.length && !busy) return null;
@@ -2835,7 +2886,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
     return el;
   }
   function openMapModal(m) {
-    var zoom = 1, prev = document.activeElement, oldOv = document.body.style.overflow;
+    var zoom = 1, prev = document.activeElement;
     var root = h('div', { class: 'tr-root' }, [m.tree ? treeNode(m.tree, 0, 0) : h('img', { src: svgUrl(m.svg), alt: m.title })]);
     var body = h('div', { class: 'tr-body' }, [root]);
     var zl = h('span', { class: 'mz-mini', style: 'min-width:3.5em;text-align:center' });
@@ -2850,19 +2901,18 @@ window.__lockedScrollY = window.pageYOffset || 0;
     ]);
     var box = h('div', { class: 'tr-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': m.title }, [bar, body]);
     function fit() { setZ(1); var w = root.offsetWidth, c = body.clientWidth; setZ(w > c ? c / w : 1); body.scrollTop = 0; }
-    function shut() { box.remove(); document.body.style.overflow = oldOv; document.removeEventListener('keydown', onKey, true); if (prev && prev.focus) prev.focus({ preventScroll: true }); SG.lockTo(window.__lockedScrollY, 700); SG.restore(); window.scrollTo(0, window.__lockedScrollY); }
+    function shut() { document.removeEventListener('keydown', onKey, true); MM.close(box); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
     close.addEventListener('click', shut);
     document.addEventListener('keydown', onKey, true);
-    document.body.style.overflow = 'hidden';
-    document.body.appendChild(box);
+    MM.open(box);
     if (m.tree) { fit(); if (zoom < 0.6) setZ(0.6); } else setZ(1);
     close.focus({ preventScroll: true });
   }
   function makeMap(l) {
     var id = l.id, ts = selTitles(l); if (!ts.length || mapBusy[id]) return;
     if (!GS.gkey) { toast(A().noKey); return; }
-    var ctl = mapBusy[id] = new AbortController(); syncSelUI(l);
+    var ctl = mapBusy[id] = new AbortController(), newMap = null; syncSelUI(l);
     var body = ts.map(function (t) { return '## ' + (t || A().other) + '\n' + (l.cards || []).filter(function (c) { return (c.g || '') === t; }).map(function (c) { return '- ' + c.t; }).join('\n'); }).join('\n\n').slice(0, 24000);
     var prompt = 'أنت خبير تنظيم معرفي طبي. حوّل الفقرات التالية إلى مخطط شجري منظم (Structured Tree) على 4 مستويات كحد أقصى: الفكرة الرئيسية (الجذر) ثم فروع أساسية ثم فروع ثانوية ثم نقاط تفصيلية. اجعل فرعاً أساسياً لكل فقرة مختارة (أو اجمع الفقرات المتقاربة)، وأبرز المقارنات والأرقام والنسب المهمة داخل نصوص العقد. كل عقدة عبارة قصيرة (حتى 90 حرفاً) مفهومة بذاتها، وأبقِ المصطلحات والأدوية بالإنجليزية. استخدم المعلومات التالية فقط ولا تضف شيئاً من عندك، ولا تتجاوز 60 عقدة. أعد JSON فقط دون شرح ودون Markdown بهذا الشكل بالضبط: {"t":"الفكرة الرئيسية","c":[{"t":"فرع أساسي","c":[{"t":"فرع ثانوي","c":[{"t":"نقطة تفصيلية"}]}]}]}\n\n' + body;
     geminiCall([{ role: 'user', parts: [{ text: prompt }] }], ctl, 0, true).then(function (r) {
@@ -2871,24 +2921,29 @@ window.__lockedScrollY = window.pageYOffset || 0;
       var lec = findLec(id); if (!lec) return;
       if (!lec.maps) lec.maps = [];
       var title = ts.map(function (t) { return t || A().other; }).slice(0, 3).join(' + ') + (ts.length > 3 ? ' …' : '');
-      lec.maps.unshift({ id: uid(), title: title.slice(0, 140), tree: tree, src: ts.slice(0, 60), t: Date.now() }); lec.maps = lec.maps.slice(0, 30);
+      lec.maps.unshift({ id: uid(), title: title.slice(0, 140), tree: tree, src: ts.slice(0, 60), t: Date.now() }); lec.maps = lec.maps.slice(0, 30); newMap = lec.maps[0];
       mapSel[id] = {};
       toast(trySave() ? dt('✓ حُفظ المخطط في قسم المخططات الذهنية 🗂️', '✓ Map saved in the mind-maps section 🗂️') : A().noSave);
     }).catch(function (e) { if (!ctl.signal.aborted) toast('✗ ' + ((e && e.message) || '?')); })
-      .then(function () { if (mapBusy[id] === ctl) delete mapBusy[id]; refreshLec(id); });
+      .then(function () {
+        if (mapBusy[id] === ctl) delete mapBusy[id];
+        var lc = findLec(id); if (!lc) return;
+        syncSelUI(lc); refreshMapUI(lc);   /* DOM only: no lecture re-render */
+        if (newMap && inView(id)) openMapModal(newMap);
+      });
   }
   function mapSection(l) {
     var a = A(), maps = l.maps || [], open = !!mapOpen['s' + l.id];
     var hd = h('button', { class: 'btn', type: 'button', 'aria-expanded': open ? 'true' : 'false', text: '🗂️ ' + dt('قسم المخططات الذهنية', 'Mind maps') + ' (' + maps.length + ') · ' + (open ? dt('إخفاء 👁️‍🗨️', 'Hide 👁️‍🗨️') : dt('إظهار 👁️‍🗨️', 'Show 👁️‍🗨️')) });
-    hd.addEventListener('click', function () { mapOpen['s' + l.id] = !open; renderStudyView(); });
-    var box = h('div', { style: 'margin:8px 0 12px' }, [hd]);
+    hd.addEventListener('click', function () { mapOpen['s' + l.id] = !open; box.replaceWith(mapSection(l)); });
+    var box = h('div', { style: 'margin:8px 0 12px', 'data-mapsec': '1' }, [hd]);
     if (!open) return box;
     if (!maps.length) box.appendChild(h('div', { class: 'mz-mini', dir: 'auto', text: dt('لا توجد مخططات بعد: حدّد فقرة أو أكثر بزر 🌿 ثم اضغط «توليد مخطط متفرع».', 'No maps yet: select sections with 🌿 then generate.') }));
     maps.forEach(function (m) {
       var t = h('button', { class: 'mz-open', type: 'button', dir: 'auto', text: '🧠 ' + m.title });
       t.addEventListener('click', function () { openMapModal(m); });
       var o = h('button', { class: 'btn mini qb', type: 'button', text: dt('فتح 🔍', 'Open 🔍') }); o.addEventListener('click', function () { openMapModal(m); });
-      var x = h('button', { class: 'btn mini', type: 'button', text: dt('حذف المخطط', 'Delete map') }); arm(x, function () { l.maps = l.maps.filter(function (q) { return q !== m; }); save(); renderStudyView(); }, X().sure);
+      var x = h('button', { class: 'btn mini', type: 'button', text: dt('حذف المخطط', 'Delete map') }); arm(x, function () { l.maps = l.maps.filter(function (q) { return q !== m; }); save(); refreshMapUI(l); }, X().sure);
       box.appendChild(h('div', { class: 'card map-item', style: 'margin-top:8px' }, [t, h('div', { class: 'ai-acts' }, m.tree ? [o, pinBtn(l, 'map', m.title, function () { return { tree: m.tree }; }), x] : [o, x])]));
     });
     return box;
@@ -3073,11 +3128,10 @@ window.__lockedScrollY = window.pageYOffset || 0;
     var a = A(), prev = document.activeElement;
     var close = h('button', { class: 'btn', type: 'button', text: a.close });
     var box = h('div', { class: 'ai-zoom', role: 'dialog', 'aria-label': title }, [close, h('div', { class: 'ai-zoom-in' }, [h('img', { src: svgUrl(svg), alt: title })])]);
-    var yz = SG.hold(1200);
-    function shut() { SG.hold(700); box.remove(); document.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus({ preventScroll: true }); window.scrollTo(0, yz); requestAnimationFrame(function () { window.scrollTo(0, yz); }); }
+    function shut() { document.removeEventListener('keydown', key); MM.close(box); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function key(e) { if (e.key === 'Escape') shut(); }
     close.addEventListener('click', shut); document.addEventListener('keydown', key);
-    document.body.appendChild(box); close.focus({ preventScroll: true });
+    MM.open(box); close.focus({ preventScroll: true });
   }
   function saveFigure(svg, title) {
     var name = (title.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || 'figure').slice(0, 60);
@@ -3097,24 +3151,24 @@ window.__lockedScrollY = window.pageYOffset || 0;
   var genBusy = {}, tblSel = {}, fixProg = {};
   function inView(id) { return !!(curLec && curLec.id === id); }
   function genBtn(cls, label, bk, key, has, onOpen, onGen) {
-    var b = h('button', { class: cls + ' gk' + (has() ? ' gen' : ''), type: 'button', 'data-bk': key }), busy = !!bk[key];
+    var at = (bk === figBusy ? 'f:' : bk === fastBusy ? 'q:' : '') + key;   /* image and quick-memo share a title: keep their buttons apart */
+    var b = h('button', { class: cls + ' gk' + (has() ? ' gen has-content' : ''), type: 'button', 'data-bk': at }), busy = !!bk[key];
     if (busy) { b.classList.add('busy'); b.disabled = true; b.appendChild(h('span', { class: 'ai-spin' })); }
     b.appendChild(document.createTextNode((busy ? ' ' : '') + label));
-    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); SG.hold(1200); if (bk[key]) return; if (has()) onOpen(); else onGen(); SG.fix(); });
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (bk[key]) return; if (has()) onOpen(); else onGen(); });
     return b;
   }
   function gModal(title, bodyEl, acts, cls) {
-    var y0 = SG.hold(1200), prev = document.activeElement;
+    var prev = document.activeElement;
     var close = h('button', { class: 'btn', type: 'button', text: A().close });
     var dlg = h('div', { class: 'ai-dlg ' + (cls || ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [h('h3', { text: title, dir: 'auto' }), h('div', { class: 'ai-bd' }, [bodyEl]), h('div', { class: 'ai-acts' }, (acts || []).filter(Boolean).concat([close]))]);
     var box = h('div', { class: 'ai-modal' }, [dlg]);
-    function back() { SG.fix(); window.scrollTo(0, y0); }
-    function shut() { SG.hold(700); box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); if (prev && prev.focus) prev.focus({ preventScroll: true }); back(); requestAnimationFrame(back); setTimeout(back, 120); }
+    function shut() { document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); MM.close(box); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function onKey(e) { if (e.key === 'Escape') shut(); e.stopPropagation(); }
     close.addEventListener('click', function (ev) { ev.preventDefault(); shut(); });
     box.addEventListener('click', function (e) { if (e.target === box) shut(); });
     document.addEventListener('keydown', onKey, true); window.addEventListener('hashchange', shut);
-    document.body.appendChild(box); close.focus({ preventScroll: true }); back();
+    MM.open(box); close.focus({ preventScroll: true });
     return { shut: shut };
   }
   function mdTable(el, text) {
@@ -3134,10 +3188,12 @@ window.__lockedScrollY = window.pageYOffset || 0;
   function finishGen(l, bk, key, store, name, text, openIt) {
     var lc = findLec(l.id);
     if (lc && text) { (lc[store] = lc[store] || {})[key] = text; if (!trySave()) toast(A().noSave); }
-    delete genBusy[bk]; refreshLec(l.id);
-    if (lc && text && inView(l.id)) openIt(lc);
+    delete genBusy[bk]; gxBusy(bk, false);
+    if (lc && text) gxDone(bk);                      /* the paragraph button turns on, directly in the DOM */
+    if (store === 'tbls') syncSelUI(lc || l);        /* table selection counters (DOM only) */
+    if (lc && text && inView(l.id)) openIt(lc);      /* then the window opens with the content ready */
   }
-  function failGen(bk, e) { delete genBusy[bk]; toast('⚠️ ' + dt('تعذّر التوليد: ', 'Generation failed: ') + ((e && e.message) || '?'), 5000); renderStudyView(); }
+  function failGen(bk, e) { delete genBusy[bk]; gxBusy(bk, false); toast('⚠️ ' + dt('تعذّر التوليد: ', 'Generation failed: ') + ((e && e.message) || '?'), 5000); }
   function genExp(l, ekey, c, title, cards) {
     var bk = l.id + '|e|' + ekey; if (genBusy[bk]) return;
     if (!GS.gkey) { toast(A().noKey); return; }
@@ -3165,11 +3221,13 @@ window.__lockedScrollY = window.pageYOffset || 0;
     m = gModal('\uD83D\uDCA1 ' + A().smart, h('div', null, [src, ans]), acts);
   }
   function openImgModal(l, title) {
-    var lc = findLec(l.id) || l, im = lc.imgs && lc.imgs[title], d = imgGet(imgKey(lc, title)); if (!im) return;
-    var body = d ? h('img', { src: d, alt: title }) : h('div', { class: 'mz-mini', text: '…' });
+    var lc = findLec(l.id) || l, im = lc.imgs && lc.imgs[title], ik = imgKey(lc, title), hold = null;
+    if (!im) return;
+    var d = imgGet(ik, function (data) { if (hold && hold.parentNode) hold.replaceWith(h('img', { src: data, alt: title })); });
+    var body = d ? h('img', { src: d, alt: title }) : (hold = h('div', { class: 'mz-mini', text: '…' }));
     var rg = h('button', { class: 'btn', type: 'button', text: '🔄 ' + dt('إعادة التوليد', 'Regenerate') }), m;
-    rg.addEventListener('click', function (ev) { ev.preventDefault(); var k = imgKey(lc, title); delete lc.imgs[title]; delete imgMem[k]; idbPut(k, '').catch(function () {}); save(); m.shut(); makeImage(lc, title, secCards(lc, title)); });
-    m = gModal('📷 ' + (title || A().other), h('div', null, [body, h('div', { class: 'mz-mini', text: dt('الصفحة ', 'Page ') + im.p })]), [pinBtn(lc, 'img', title, function () { return d ? { data: d, p: im.p } : null; }), rg], 'ai-img-dlg');
+    rg.addEventListener('click', function (ev) { ev.preventDefault(); delete lc.imgs[title]; delete imgMem[ik]; idbPut(ik, '').catch(function () {}); save(); m.shut(); makeImage(lc, title, secCards(lc, title)); });
+    m = gModal('📷 ' + (title || A().other), h('div', null, [body, h('div', { class: 'mz-mini', text: dt('الصفحة ', 'Page ') + im.p })]), [pinBtn(lc, 'img', title, function () { var dd = imgMem[ik]; return dd ? { data: dd, p: im.p } : null; }), rg], 'ai-img-dlg');
   }
   function openFastModal(l, title, name) {
     var lc = findLec(l.id) || l, fs = lc.fast && lc.fast[title]; if (!fs) return;
@@ -3215,7 +3273,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
       if (!nt) { toast('✓ ' + dt('لا أخطاء تحتاج تصحيحاً', 'Nothing to fix')); return; }
       c.t = nt; save(); toast('🔧 ' + dt('تم إصلاح البطاقة', 'Card fixed'));
     }).catch(function (e) { toast('⚠️ ' + dt('تعذّر الإصلاح: ', 'Fix failed: ') + ((e && e.message) || '?'), 4500); })
-      .then(function () { delete genBusy[bk]; if (btn) { btn.disabled = false; btn.textContent = old; } refreshLec(l.id); });
+      .then(function () { delete genBusy[bk]; if (btn) { btn.disabled = false; btn.textContent = old; } patchCardText(c); });
   }
   function fixBtn(l, c) {
     var b = h('button', { class: 'btn mini', type: 'button', text: '🔧 ' + dt('إصلاح بطاقة', 'Fix card'), title: dt('إصلاح هذه البطاقة عبر Gemini', 'Fix this card with Gemini') });
@@ -3243,7 +3301,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
         }, function () { failed++; }).then(function () { fixProg[id] = (k + 1) + '/' + chunks.length; btn.textContent = '⏳ ' + fixProg[id]; });
       });
     }, Promise.resolve()).then(function () {
-      delete fixProg[id]; if (changes.length) save(); refreshLec(id);
+      delete fixProg[id]; if (changes.length) save(); changes.forEach(function (x) { patchCardText(x.c); }); btn.disabled = false; btn.textContent = '🪄 ' + dt('تصحيح المحاضرة', 'Fix lecture');
       var box = h('div', { class: 'mz-list' }, changes.length ? changes.map(function (x) {
         return h('div', { class: 'mz-pt' }, [h('div', { class: 'mz-t' }, [h('div', { class: 'mz-mini', dir: 'auto', text: '📂 ' + (x.c.g || A().other) }), h('div', { class: 'fx-old', dir: 'auto', text: x.old }), h('div', { class: 'fx-new', dir: 'auto', text: x.nt })])]);
       }) : [h('div', { class: 'gm-msg ok', text: failed ? dt('تعذّر فحص بعض الأجزاء، أعد المحاولة.', 'Some parts failed.') : dt('✓ لا توجد أخطاء تحتاج تصحيحاً.', '✓ Nothing to fix.') })]);
@@ -3267,8 +3325,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
       h('div', { class: 'mz-mini', text: a.smartNote }), h('div', { class: 'ai-acts' }, (ctx ? [again, pinBtn(ctx.l, 'exp', ctx.title, function () { return lastText ? { text: lastText } : null; }), close] : [again, close]))
     ]);
     var box = h('div', { class: 'ai-modal' }, [dlg]);
-    var ys = SG.hold(1200);
-    function shut() { if (ctl) ctl.abort(); SG.hold(700); box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); if (prev && prev.focus) prev.focus({ preventScroll: true }); window.scrollTo(0, ys); requestAnimationFrame(function () { window.scrollTo(0, ys); }); }
+    function shut() { if (ctl) ctl.abort(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); MM.close(box); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function onKey(e) { if (e.key === 'Escape') shut(); e.stopPropagation(); }
     function show(text) { lastText = text; ans.innerHTML = esc(text.replace(/^#{1,6}\s*/gm, '').replace(/^(\s*)\* /gm, '$1• ')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
     function load(force) {
@@ -3290,7 +3347,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
     again.addEventListener('click', function () { load(true); });
     box.addEventListener('click', function (e) { if (e.target === box) shut(); });
     document.addEventListener('keydown', onKey, true); window.addEventListener('hashchange', shut);
-    document.body.appendChild(box); close.focus({ preventScroll: true }); load(false);
+    MM.open(box); close.focus({ preventScroll: true }); load(false);
   }
 
   /* one box per sub-topic; returns the box and the list its cards go into */
@@ -3321,27 +3378,19 @@ window.__lockedScrollY = window.pageYOffset || 0;
     pick.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggleSel(l, title, 'map'); });
     tgen.classList.add('tgen');
     var acts = [cam, real, exp, smart, fb, tsel, tgen, pick];
-    var nameKey = title || a.other;
-    (l.maps || []).filter(function (m) {
-      if (m.src) return m.src.indexOf(title) > -1;
-      return m.title.replace(/\s…$/, '').split(' + ').map(function (x) { return x.trim(); }).indexOf(nameKey) > -1;
-    }).slice(0, 3).forEach(function (m, i, arr) {
-      var vb = h('button', { class: 'btn ai-ic', type: 'button', text: '🧠 ' + dt('عرض المخطط', 'View map') + (arr.length > 1 ? ' ' + (i + 1) : ''), title: m.title });
-      vb.addEventListener('click', function () { openMapModal(m); });
-      acts.push(vb);
-    });
+    mapViewBtns(l, title).forEach(function (b) { acts.push(b); });
     if (fastBusy[key]) {
-      var fstop = h('button', { class: 'btn ai-ic', type: 'button', text: a.cancel });
-      fstop.addEventListener('click', function (ev) { ev.preventDefault(); var c0 = fastBusy[key]; if (c0) { c0.cancelled = true; c0.abort(); } delete fastBusy[key]; renderStudyView(); });
+      var fstop = h('button', { class: 'btn ai-ic', type: 'button', 'data-cancel': 'q:' + key, text: a.cancel });
+      fstop.addEventListener('click', function (ev) { ev.preventDefault(); var c0 = fastBusy[key]; if (c0) { c0.cancelled = true; c0.abort(); } delete fastBusy[key]; gxBusy('q:' + key, false); });
       acts.push(fstop);
     }
     if (figBusy[key]) {
-      var stop = h('button', { class: 'btn ai-ic', type: 'button', text: a.cancel });
-      stop.addEventListener('click', function () { figBusy[key].abort(); delete figBusy[key]; renderStudyView(); });
+      var stop = h('button', { class: 'btn ai-ic', type: 'button', 'data-cancel': 'f:' + key, text: a.cancel });
+      stop.addEventListener('click', function () { if (figBusy[key]) figBusy[key].abort(); delete figBusy[key]; gxBusy('f:' + key, false); });
       acts.push(stop);
     }
     var kids = [h('div', { class: 'ai-head' }, [h('h3', { text: name, dir: 'auto' }), h('div', { class: 'ai-acts' }, acts)])];
-    if (figErr[key]) kids.push(h('div', { class: 'gm-msg err', role: 'status', text: figErr[key] }));
+    if (figErr[key]) kids.push(h('div', { class: 'gm-msg err', role: 'status', text: figErr[key], 'data-errk': '1' }));
     var svg = l.figs && l.figs[title];
     if (svg) {
       var img = h('img', { class: 'ai-fig', src: svgUrl(svg), alt: name });
@@ -3360,9 +3409,17 @@ window.__lockedScrollY = window.pageYOffset || 0;
   var imgMem = {}, fastBusy = {}, fastOpen = {}, pdfDocs = {}, pinF = { s: 'all', k: 'all' };
   function fmtAns(el, text) { el.innerHTML = esc(String(text).replace(/^#{1,6}\s*/gm, '').replace(/^(\s*)\* /gm, '$1• ')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
   function imgKey(l, t) { return 'img:' + l.id + '|' + t; }
-  function imgGet(key) {
+  var imgWait = {};
+  function imgGet(key, cb) {
     if (imgMem[key]) return imgMem[key];
-    if (imgMem[key] === undefined) { imgMem[key] = null; idbGet(key).then(function (d) { if (d && typeof d === 'string') { imgMem[key] = d; if (tab !== 'challenge') renderStudyView(); } }).catch(function () {}); }
+    if (cb) (imgWait[key] = imgWait[key] || []).push(cb);
+    if (imgMem[key] === undefined) {
+      imgMem[key] = null;
+      idbGet(key).then(function (d) {
+        var w = imgWait[key]; delete imgWait[key];
+        if (d && typeof d === 'string') { imgMem[key] = d; if (w && w.length) w.forEach(function (f) { f(d); }); else if (tab !== 'challenge' && !MM.isOpen()) renderStudyView(); }
+      }).catch(function () { delete imgWait[key]; });
+    }
     return null;
   }
   function restoreImgs(o) { if (!o || typeof o !== 'object') return; Object.keys(o).slice(0, 600).forEach(function (k) { if (/^(img|pin):/.test(k) && /^data:image\/jpeg;base64,/.test(o[k])) { imgMem[k] = o[k]; idbPut(k, o[k]).catch(function () {}); } }); }
@@ -3443,36 +3500,47 @@ window.__lockedScrollY = window.pageYOffset || 0;
     return o.toDataURL('image/jpeg', 0.9);
   }
   function makeImage(l, title, cards) {
-    var key = l.id + '|' + title; if (figBusy[key]) return;
-    if (!GS.gkey) { figErr[key] = A().noKey; return renderStudyView(); }
-    var ctl = figBusy[key] = new AbortController(); delete figErr[key]; renderStudyView();
+    var key = l.id + '|' + title, at = 'f:' + key; if (figBusy[key]) return;
+    if (!GS.gkey) { figErr[key] = A().noKey; gxErr(at, key); toast(A().noKey); return; }
+    var ctl = figBusy[key] = new AbortController(); delete figErr[key]; gxErr(at, key);
+    gxBusy(at, true, function () { ctl.abort(); if (figBusy[key] === ctl) delete figBusy[key]; gxBusy(at, false); });
     pdfDoc(l).then(function (doc) { return findPage(doc, title, cards, ctl).then(function (n) { return renderPage(doc, n).then(function (c) { return findBox(c, title, cards, ctl).then(function (b) { return { n: n, d: cropCanvas(c, b), cut: !!b }; }); }); }); })
       .then(function (r) {
         var lec = findLec(l.id); if (!lec) return;
         (lec.imgs = lec.imgs || {})[title] = { p: r.n, cut: r.cut ? 1 : 0 }; imgMem[imgKey(l, title)] = r.d; idbPut(imgKey(l, title), r.d).catch(function () {});
         if (!trySave()) figErr[key] = A().noSave;
       }).catch(function (e) { if (!ctl.signal.aborted) figErr[key] = dt('تعذّر استخراج الصورة: ', 'Image extraction failed: ') + ((e && e.message) || '?'); })
-      .then(function () { if (figBusy[key] === ctl) { delete figBusy[key]; refreshLec(l.id); var lc = findLec(l.id); if (!figErr[key] && lc && lc.imgs && lc.imgs[title] && inView(l.id)) openImgModal(lc, title); } });
+      .then(function () {
+        if (figBusy[key] !== ctl) return;
+        delete figBusy[key]; gxBusy(at, false); gxErr(at, key);
+        var lc = findLec(l.id);
+        if (!figErr[key] && lc && lc.imgs && lc.imgs[title]) { gxDone(at); if (inView(l.id)) openImgModal(lc, title); }
+      });
   }
   function makeFast(l, title, cards) {
-    var key = l.id + '|' + title; if (fastBusy[key]) return;
-    if (!GS.gkey) { figErr[key] = A().noKey; return renderStudyView(); }
-    var ctl = fastBusy[key] = new AbortController(); delete figErr[key]; renderStudyView();
+    var key = l.id + '|' + title, at = 'q:' + key; if (fastBusy[key]) return;
+    if (!GS.gkey) { figErr[key] = A().noKey; gxErr(at, key); toast(A().noKey); return; }
+    var ctl = fastBusy[key] = new AbortController(); delete figErr[key]; gxErr(at, key);
+    gxBusy(at, true, function () { ctl.cancelled = true; ctl.abort(); if (fastBusy[key] === ctl) delete fastBusy[key]; gxBusy(at, false); });
     var prompt = 'أنت مدرّس طب خبير بالحفظ السريع. لخّص الفقرة التالية بصرياً بأقل عدد ممكن من الكلمات على شكل نقاط قصيرة جداً. اكتب كل شيء باللغة العربية الفصحى المبسطة والواضحة 100%، ولا تكتب أي جملة أو كلمة بالإنجليزية إطلاقاً، ويُسمح فقط بالمصطلح الطبي الأساسي (اللاتيني/الإنجليزي) بين قوسين بعد ترجمته العربية عند الضرورة. استخدم الرموز والأسهم التوضيحية (⬅️ ، = ، ❌ ، ✅) لتوضيح الآلية والعلاقات بسرعة. استخدم المعلومات التالية فقط ولا تضف شيئاً. اختم بسطر واحد عربي بعنوان «🔑 قاعدة ذهبية للحفظ:» يجمع الفكرة كلها في سطر واحد. دون جداول ودون مقدمات.\nالعنوان: ' + title + '\n' + cards.map(function (c) { return '- ' + c.t; }).join('\n').slice(0, 8000);
     geminiCall([{ role: 'user', parts: [{ text: prompt }] }], ctl, 150000, true).then(function (r) {
       var lec = findLec(l.id); if (!lec) return;
       (lec.fast = lec.fast || {})[title] = r.text.slice(0, 6000); fastOpen[key] = true;
       if (!trySave()) figErr[key] = A().noSave;
     }).catch(function (e) { if (!ctl.cancelled) figErr[key] = dt('تعذّر التلخيص: ', 'Summary failed: ') + ((e && e.message) || '?'); })
-      .then(function () { if (fastBusy[key] === ctl) { delete fastBusy[key]; refreshLec(l.id); var lc = findLec(l.id); if (!figErr[key] && lc && lc.fast && lc.fast[title] && inView(l.id)) openFastModal(lc, title, title || A().other); } });
+      .then(function () {
+        if (fastBusy[key] !== ctl) return;
+        delete fastBusy[key]; gxBusy(at, false); gxErr(at, key);
+        var lc = findLec(l.id);
+        if (!figErr[key] && lc && lc.fast && lc.fast[title]) { gxDone(at); if (inView(l.id)) openFastModal(lc, title, title || A().other); }
+      });
   }
   function zoomImg(d, title) {
-    var close = h('button', { class: 'btn', type: 'button', text: A().close });
+    var prev = document.activeElement, close = h('button', { class: 'btn', type: 'button', text: A().close });
     var box = h('div', { class: 'ai-zoom', role: 'dialog', 'aria-label': title }, [close, h('div', { class: 'ai-zoom-in' }, [h('img', { src: d, alt: title })])]);
-    var yi = SG.hold(1200);
-    function shut() { SG.hold(700); box.remove(); document.removeEventListener('keydown', key); window.scrollTo(0, yi); requestAnimationFrame(function () { window.scrollTo(0, yi); }); }
+    function shut() { document.removeEventListener('keydown', key); MM.close(box); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function key(e) { if (e.key === 'Escape') shut(); }
-    close.addEventListener('click', shut); document.addEventListener('keydown', key); document.body.appendChild(box); close.focus({ preventScroll: true });
+    close.addEventListener('click', shut); document.addEventListener('keydown', key); MM.open(box); close.focus({ preventScroll: true });
   }
   /* pins */
   function subOf(l) { var r = null; S.study.subjects.forEach(function (s) { if (s.lectures.indexOf(l) > -1) r = s; }); return r; }
@@ -3619,7 +3687,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
 
   function renderLecture(sub, l) {
     var t = X(), root = $('vSubject');
-    root.innerHTML = '';
+    root.innerHTML = ''; root.classList.remove('no-cv');
     if (mzTimer) { clearInterval(mzTimer); mzTimer = null; }
     if (!l.cards) l.cards = [];
     pdfLoadIdb(l.id); ltSync();
@@ -3764,12 +3832,11 @@ window.__lockedScrollY = window.pageYOffset || 0;
       for (var j = 0; j < seq.length; j++) if (!seq[j].r || seq[j].r === 'unrated') return seq[j];
       return null;
     }
-    function cardEl(id) {
-      var els = list.querySelectorAll('.mz-pt[data-cid]');
-      for (var i = 0; i < els.length; i++) if (els[i].getAttribute('data-cid') === id) return els[i];
-      return null;
+    function cardEl(id) {   /* the element already on the page: no rebuild */
+      var q = (window.CSS && CSS.escape) ? CSS.escape(String(id)) : String(id).replace(/["\\]/g, '\\$&');
+      return document.querySelector('[data-card-id="' + q + '"]');
     }
-    function openAncestors(el) {   /* unfold any collapsed <details>, hidden or aria-collapsed wrapper around the card */
+    function openAncestors(el) {   /* unfold collapsed wrappers with classList / attributes only */
       for (var n = el.parentElement; n && n !== document.body; n = n.parentElement) {
         if (n.tagName === 'DETAILS' && !n.open) n.open = true;
         if (n.hidden) n.hidden = false;
@@ -3777,48 +3844,36 @@ window.__lockedScrollY = window.pageYOffset || 0;
         if (n.classList && (n.classList.contains('collapsed') || n.classList.contains('closed'))) n.classList.remove('collapsed', 'closed');
       }
     }
-    var jumpTok = 0;
     function flashEl(el) {
       el.classList.remove('mz-flash'); void el.offsetWidth; el.classList.add('mz-flash');
       setTimeout(function () { el.classList.remove('mz-flash'); }, 2100);
     }
-    /* scroll until the card really sits in the middle of the screen (re-checks after layout settles, so the first tap is exact) */
-    function settleOn(id, tries) {
-      var tok = ++jumpTok;
-      function step(n) {
-        if (tok !== jumpTok) return;
-        var el = cardEl(id); if (!el) return;
-        openAncestors(el);
-        requestAnimationFrame(function () {
-          if (tok !== jumpTok) return;
-          el.scrollIntoView({ behavior: n === 0 ? 'smooth' : 'auto', block: 'center' });
-          var lastY = -1, still = 0, t0 = Date.now();
-          (function wait() {
-            if (tok !== jumpTok) return;
-            var y2 = window.pageYOffset;
-            still = (Math.abs(y2 - lastY) < 1) ? still + 1 : 0; lastY = y2;
-            if (still >= 6 || Date.now() - t0 > 1800) {
-              var r = el.getBoundingClientRect(), off = (r.top + r.height / 2) - window.innerHeight / 2;
-              if (Math.abs(off) > 70 && n < tries) { step(n + 1); return; }
-              flashEl(el); return;
-            }
-            requestAnimationFrame(wait);
-          })();
-        });
-      }
-      flashEl(cardEl(id) || document.body); step(0);
+    function realLayout() {   /* off-screen cards are only a 120px guess (content-visibility:auto): give them real heights BEFORE measuring the jump */
+      var root = $('vSubject'); if (!root || root.classList.contains('no-cv')) return;
+      var cs = list.querySelectorAll('.mz-pt'), anchor = null, i, r;
+      for (i = 0; i < cs.length; i++) { r = cs[i].getBoundingClientRect(); if (r.bottom > 0) { if (r.top < window.innerHeight) anchor = cs[i]; break; } }
+      var t0 = anchor ? anchor.getBoundingClientRect().top : 0;
+      root.classList.add('no-cv');
+      if (anchor) { var d = anchor.getBoundingClientRect().top - t0; if (Math.abs(d) > 0.5) window.scrollBy({ top: d, left: 0, behavior: 'instant' }); }   /* same task as the click: invisible, keeps what the reader sees in place */
+    }
+    function goToCard(id) {
+      var el = cardEl(id); if (!el) return false;
+      realLayout();
+      openAncestors(el);
+      flashEl(el);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });   /* the ONLY scroll command: no scrollTo, no retries, no rebuild */
+      return true;
     }
     function doJump(mode, id) {
       mode = mode === 'last' ? 'last' : 'first';
       var c = id ? l.cards.filter(function (x) { return x.id === id; })[0] : targetCard(mode);
       if (!c) { toast(mode === 'last' ? dt('لم تقم بتقييم أي بطاقة في هذه المحاضرة بعد', 'You have not rated any card in this lecture yet') : dt('🏆 لا توجد بطاقات غير مقيَّمة', '🏆 No unrated cards left')); return; }
-      if (!cardEl(c.id)) { toast(dt('تعذّر إيجاد البطاقة', 'Card not found')); return; }
-      SG.release(); settleOn(c.id, 3);
+      if (!goToCard(c.id)) toast(dt('تعذّر إيجاد البطاقة', 'Card not found'));
     }
     function jumpTo(mode) {
       var c = targetCard(mode);
       if (!c) { doJump(mode); return; }
-      if (!cardEl(c.id)) {   /* hidden by the current filter -> show everything first, then jump to this exact card */
+      if (!cardEl(c.id)) {   /* only when the current filter really removed the card from the page: show all, then jump once */
         ptFilter = 'all'; pendingJump = { mode: mode, id: c.id }; renderStudyView(); return;
       }
       doJump(mode, c.id);
@@ -3862,7 +3917,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
     }
     function buildCard(c) {
       var txt = c.cq ? cqBody(c) : h('div', { class: 'mz-t', dir: /[؀-ۿ]/.test(c.t) ? 'rtl' : 'ltr' }); if (!c.cq) { txt.innerHTML = fmtPt(c.t); hiNums(txt); }
-      var card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : ''), 'data-cid': c.id });
+      var card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : ''), 'data-cid': c.id, 'data-card-id': c.id });
       if (c.nw || c.up) {
         var bd = h('button', { class: 'mz-nb ' + (c.nw ? 'nw' : 'up'), type: 'button', title: dt('اضغط لإخفاء الشارة', 'Tap to hide the badge'), text: c.nw ? '🆕 ' + dt('جديد', 'New') : '✏️ ' + dt('محدّث', 'Updated') });
         var was = (c.up && c.old) ? h('div', { class: 'mz-old', dir: 'auto', text: dt('كان: ', 'Was: ') + c.old }) : null;
@@ -4632,7 +4687,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
     }
     return card;
   }
-  function renderFin() { SG.hold(900); var hh = document.documentElement.scrollHeight; document.body.style.minHeight = hh + 'px'; renderFinRaw(); SG.fix(); setTimeout(function () { SG.fix(); document.body.style.minHeight = ''; SG.fix(); }, 450); }
+  function renderFin() { SG.keep(renderFinRaw); }
   function finStat(cls, label, val, valCls, sub) {
     return h('div', { class: 'fx-st ' + cls }, [h('div', { class: 'fx-l', text: label }), h('div', { class: 'fin-n fx-v' + (valCls ? ' ' + valCls : ''), text: val }), sub]);
   }
@@ -5191,7 +5246,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
       h('h3', { text: title || '💡 Grammatik' }), h('div', { class: 'ai-src', dir: 'auto', text: body.slice(0, 600) }), ans, h('div', { class: 'ai-acts' }, [close])])]);
     function shut() { ctl.abort(); box.remove(); }
     close.addEventListener('click', shut); box.addEventListener('click', function (e) { if (e.target === box) shut(); });
-    document.body.appendChild(box);
+    MM.open(box);
     if (!GS.gkey) { ans.textContent = a.noKey; return; }
     ans.textContent = '…';
     geminiCall([{ role: 'user', parts: [{ text: (ins || 'أنت مدرّس ألماني. اشرح القاعدة التالية بالعربية شرحاً مبسطاً جداً، ثم أعطِ 5 أمثلة إضافية بالألمانية مع الترجمة العربية، وحيلة سهلة للحفظ، وخطأً شائعاً يقع فيه العرب. اختصر.') + '\n\n' + body.slice(0, 3000) }] }], ctl, 0, true)
@@ -5643,7 +5698,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
     box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
     go.addEventListener('click', function () { finish(deImportSent(ta.value, false)); });
     arm(rp, function () { finish(deImportSent(ta.value, true)); }, SURE);
-    document.body.appendChild(box); ta.focus();
+    MM.open(box); ta.focus();
   }
 
   /* backup restore: merge or replace */
@@ -5723,7 +5778,7 @@ window.__lockedScrollY = window.pageYOffset || 0;
     close.addEventListener('click', function () { box.remove(); });
     go.addEventListener('click', function () { run('merge'); });
     arm(rp, function () { run('replace'); }, SURE);
-    document.body.appendChild(box); ta.focus();
+    MM.open(box); ta.focus();
   }
   $('qPaste').addEventListener('click', function () { openPaste(''); });
 
@@ -5909,6 +5964,9 @@ window.__lockedScrollY = window.pageYOffset || 0;
   });
   $('advReset').addEventListener('click', function () { try { localStorage.removeItem(LS_CLOUD); localStorage.removeItem(LS_CMETA); } catch (e) {} location.reload(); });
 
+  function guardY(fn) { return function () { var self = this, a = arguments, r; SG.keep(function () { r = fn.apply(self, a); }); return r; }; }
+  build = guardY(build); renderPlan = guardY(renderPlan); renderDesigner = guardY(renderDesigner); renderChart = guardY(renderChart);
+  renderOverview = guardY(renderOverview); renderPins = guardY(renderPins); renderDaily = guardY(renderDaily); renderSubject = guardY(renderSubject);
   build();
   tab = tabFromHash();
   renderTab();
