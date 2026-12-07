@@ -792,6 +792,8 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
 </style>
 
 <script>
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+window.__lockedScrollY = window.pageYOffset || 0;
 (function () {
   var LS = 'dwp-challenge40-v1';
   var LS_OLD = 'digital-weekly-planner-v1';
@@ -892,8 +894,15 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
     function fix() { if (on && Math.abs(cur() - y) > 1) put(y); }
     function release() { on = false; }
     /* a real scroll by the reader always wins over the guard */
+    var tY = 0;
+    window.addEventListener('touchstart', function (e) { var t = e.touches && e.touches[0]; tY = t ? t.clientY : 0; }, { passive: true, capture: true });
     ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) {
-      window.addEventListener(ev, function (e) { if (ev === 'keydown' && !/^(Arrow|Page|Home|End| |Space)/.test(e.key || '')) return; if (ev === 'mousedown' && e.clientX < document.documentElement.clientWidth - 2 && e.clientX > 2) return; on = false; }, { passive: true, capture: true });
+      window.addEventListener(ev, function (e) {
+        if (ev === 'keydown' && !/^(Arrow|Page|Home|End| |Space)/.test(e.key || '')) return;
+        if (ev === 'mousedown' && e.clientX < document.documentElement.clientWidth - 2 && e.clientX > 2) return;
+        if (ev === 'touchmove') { var t = e.touches && e.touches[0]; if (t && Math.abs(t.clientY - tY) < 12) return; }   /* a finger jitter during a tap is not a scroll */
+        on = false;
+      }, { passive: true, capture: true });
     });
     /* intentional navigation (tabs, back, open lecture, jump to card) releases the guard */
     window.scrollTo = function (a, b) {
@@ -922,7 +931,44 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
       fixBtns(document.documentElement);
     } catch (e) {}
     try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
-    return { hold: hold, fix: fix, release: release, cur: cur };
+    /* ===== Hard scroll lock: remember the position at pointerdown, put it back right after the handler ===== */
+    var BTN_SEL = 'a,button,summary,[role="button"],input[type="submit"],input[type="button"],.btn,.pbtn,.mz-open';
+    var DLG_SEL = '.ai-modal,.tr-modal,[role="dialog"]';
+    function lockTo(v, ms) { y = v; if (!on) { on = true; requestAnimationFrame(tick); } until = Math.max(until, Date.now() + (ms || 1200)); }
+    function restore() { if (on) put(window.__lockedScrollY); }
+    function lockDown(e) {
+      var t = e.target; if (!t || !t.closest || !t.closest(BTN_SEL)) return;
+      if (t.closest(DLG_SEL) && document.querySelector(DLG_SEL)) { lockTo(window.__lockedScrollY, 900); return; }   /* inside a window: keep the position of the button that opened it */
+      window.__lockedScrollY = cur();
+      lockTo(window.__lockedScrollY, 1200);
+    }
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, lockDown, { capture: true, passive: true }); });
+    /* synchronous re-pin right after every click handler on a button/link finishes (intentional navigation releases the guard first, so it is never undone) */
+    var rawAdd = EventTarget.prototype.addEventListener, rawRem = EventTarget.prototype.removeEventListener, wmap = new WeakMap();
+    EventTarget.prototype.addEventListener = function (type, fn, opt) {
+      if (type === 'click' && typeof fn === 'function' && this && this.nodeType === 1 && /^(BUTTON|A|SUMMARY)$/.test(this.tagName)) {
+        var w = wmap.get(fn);
+        if (!w) { w = function (ev) { var r = fn.apply(this, arguments); restore(); return r; }; wmap.set(fn, w); }
+        return rawAdd.call(this, type, w, opt);
+      }
+      return rawAdd.call(this, type, fn, opt);
+    };
+    EventTarget.prototype.removeEventListener = function (type, fn, opt) {
+      if (type === 'click' && typeof fn === 'function' && wmap.has(fn)) return rawRem.call(this, type, wmap.get(fn), opt);
+      return rawRem.call(this, type, fn, opt);
+    };
+    /* no autofocus anywhere (it forces the browser to jump) */
+    function noAuto(root) {
+      if (!root || root.nodeType !== 1) return;
+      if (root.hasAttribute('autofocus')) { root.removeAttribute('autofocus'); try { root.autofocus = false; } catch (e) {} }
+      var l = root.querySelectorAll ? root.querySelectorAll('[autofocus]') : [];
+      for (var i = 0; i < l.length; i++) { l[i].removeAttribute('autofocus'); try { l[i].autofocus = false; } catch (e) {} }
+    }
+    try {
+      new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) noAuto(m.addedNodes[i]); }); }).observe(document.documentElement, { childList: true, subtree: true });
+      noAuto(document.documentElement);
+    } catch (e) {}
+    return { hold: hold, fix: fix, release: release, cur: cur, lockTo: lockTo, restore: restore };
   })();
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -2209,7 +2255,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
     var y = SG.hold(900), hh = document.documentElement.scrollHeight;
     document.body.style.minHeight = hh + 'px';
     renderStudyViewRaw();
-    SG.fix();
+    SG.fix(); SG.restore();
     setTimeout(function () { SG.fix(); document.body.style.minHeight = ''; SG.fix(); }, 450);   /* a re-render never moves the reader */
   }
   function renderStudyViewRaw() {
@@ -2720,12 +2766,56 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
   /* ----- mind maps ----- */
   var mapSel = {}, mapOpen = {}, mapBusy = {};
   function selTitles(l) { return Object.keys(mapSel[l.id] || {}); }
+  /* ----- in-place selection UI (NO re-render: only classes, aria-pressed, counters and the bar are touched) ----- */
+  function tgenLabel(l, title) {
+    var n = Object.keys(tblSel[l.id] || {}).length, on = !!(tblSel[l.id] && tblSel[l.id][title]);
+    return '📊 ' + dt('توليد جدول', 'Generate table') + (on || n ? ' (' + (n || 1) + ')' : '');
+  }
+  function syncSelUI(l) {
+    var root = $('vSubject'); if (!root || !curLec || curLec.id !== l.id) return;
+    /* the sticky bar */
+    var old = root.querySelector('.map-bar'), sp = root.querySelector('.map-sp'), nb = mapBar(l);
+    if (!nb) { if (old) old.remove(); if (sp) sp.remove(); }
+    else {
+      if (old) old.replaceWith(nb); else root.appendChild(nb);
+      if (!sp) { sp = h('div', { class: 'map-sp', style: 'height:78px' }); root.insertBefore(sp, nb); }
+    }
+    /* every card + its two toggle buttons */
+    var ms = mapSel[l.id] || {}, ts = tblSel[l.id] || {};
+    [].forEach.call(root.querySelectorAll('.ai-box'), function (box) {
+      var t = box.getAttribute('data-title'); if (t === null) return;
+      var mo = !!ms[t], to = !!ts[t];
+      box.classList.toggle('map-sel', mo); box.classList.toggle('tbl-sel', to); box.classList.toggle('selected', mo || to);
+      var mb = box.querySelector('button[data-sel="map"]'), tb = box.querySelector('button[data-sel="tbl"]');
+      if (mb) { mb.setAttribute('aria-pressed', mo ? 'true' : 'false'); mb.classList.toggle('selected', mo); }
+      if (tb) { tb.setAttribute('aria-pressed', to ? 'true' : 'false'); tb.classList.toggle('selected', to); }
+      var tg = box.querySelector('button.tgen');
+      if (tg && tg.lastChild && tg.lastChild.nodeType === 3) tg.lastChild.nodeValue = (tg.classList.contains('busy') ? ' ' : '') + tgenLabel(l, t);
+    });
+    SG.restore();
+  }
+  function toggleSel(l, title, kind) {
+    var store = kind === 'map' ? mapSel : tblSel, m = store[l.id] = store[l.id] || {};
+    if (m[title]) delete m[title]; else m[title] = 1;
+    syncSelUI(l);
+  }
+  /* show a spinner on a generate button without rebuilding the page */
+  function paintBusy(bk) {
+    var root = $('vSubject'); if (!root) return;
+    [].forEach.call(root.querySelectorAll('button.gk'), function (b) {
+      if (b.getAttribute('data-bk') !== bk || b.classList.contains('busy')) return;
+      var tn = b.lastChild; if (!tn || tn.nodeType !== 3) return;
+      b.classList.add('busy'); b.disabled = true; b.insertBefore(h('span', { class: 'ai-spin' }), tn);
+      if (tn.nodeValue.charAt(0) !== ' ') tn.nodeValue = ' ' + tn.nodeValue;
+    });
+    SG.restore();
+  }
   function mapBar(l) {
     var ts = selTitles(l), busy = mapBusy[l.id]; if (!ts.length && !busy) return null;
     var go = h('button', { class: 'pbtn', type: 'button', text: busy ? dt('جارٍ التوليد…', 'Generating…') : dt('توليد مخطط متفرع 🧠', 'Generate mind map 🧠') }); go.disabled = !!busy;
     go.addEventListener('click', function () { makeMap(l); });
     var clr = h('button', { class: 'btn', type: 'button', text: busy ? dt('إلغاء', 'Cancel') : dt('إلغاء التحديد', 'Clear') });
-    clr.addEventListener('click', function () { if (busy) { busy.abort(); delete mapBusy[l.id]; } else mapSel[l.id] = {}; renderStudyView(); });
+    clr.addEventListener('click', function () { if (busy) { busy.abort(); delete mapBusy[l.id]; syncSelUI(l); } else { mapSel[l.id] = {}; syncSelUI(l); } });
     return h('div', { class: 'map-bar', role: 'status' }, [h('span', { dir: 'auto', text: dt('تم تحديد ' + ts.length + ' فقرة — ', ts.length + ' sections selected — ') }), go, clr]);
   }
   var TR_COL = ['#5fc4a8', '#e6b872', '#b9a2e0', '#93c48a', '#e29a9a', '#8fb8c9'];
@@ -2760,7 +2850,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
     ]);
     var box = h('div', { class: 'tr-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': m.title }, [bar, body]);
     function fit() { setZ(1); var w = root.offsetWidth, c = body.clientWidth; setZ(w > c ? c / w : 1); body.scrollTop = 0; }
-    function shut() { box.remove(); document.body.style.overflow = oldOv; document.removeEventListener('keydown', onKey, true); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
+    function shut() { box.remove(); document.body.style.overflow = oldOv; document.removeEventListener('keydown', onKey, true); if (prev && prev.focus) prev.focus({ preventScroll: true }); SG.lockTo(window.__lockedScrollY, 700); SG.restore(); window.scrollTo(0, window.__lockedScrollY); }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
     close.addEventListener('click', shut);
     document.addEventListener('keydown', onKey, true);
@@ -2772,7 +2862,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
   function makeMap(l) {
     var id = l.id, ts = selTitles(l); if (!ts.length || mapBusy[id]) return;
     if (!GS.gkey) { toast(A().noKey); return; }
-    var ctl = mapBusy[id] = new AbortController(); renderStudyView();
+    var ctl = mapBusy[id] = new AbortController(); syncSelUI(l);
     var body = ts.map(function (t) { return '## ' + (t || A().other) + '\n' + (l.cards || []).filter(function (c) { return (c.g || '') === t; }).map(function (c) { return '- ' + c.t; }).join('\n'); }).join('\n\n').slice(0, 24000);
     var prompt = 'أنت خبير تنظيم معرفي طبي. حوّل الفقرات التالية إلى مخطط شجري منظم (Structured Tree) على 4 مستويات كحد أقصى: الفكرة الرئيسية (الجذر) ثم فروع أساسية ثم فروع ثانوية ثم نقاط تفصيلية. اجعل فرعاً أساسياً لكل فقرة مختارة (أو اجمع الفقرات المتقاربة)، وأبرز المقارنات والأرقام والنسب المهمة داخل نصوص العقد. كل عقدة عبارة قصيرة (حتى 90 حرفاً) مفهومة بذاتها، وأبقِ المصطلحات والأدوية بالإنجليزية. استخدم المعلومات التالية فقط ولا تضف شيئاً من عندك، ولا تتجاوز 60 عقدة. أعد JSON فقط دون شرح ودون Markdown بهذا الشكل بالضبط: {"t":"الفكرة الرئيسية","c":[{"t":"فرع أساسي","c":[{"t":"فرع ثانوي","c":[{"t":"نقطة تفصيلية"}]}]}]}\n\n' + body;
     geminiCall([{ role: 'user', parts: [{ text: prompt }] }], ctl, 0, true).then(function (r) {
@@ -3007,7 +3097,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
   var genBusy = {}, tblSel = {}, fixProg = {};
   function inView(id) { return !!(curLec && curLec.id === id); }
   function genBtn(cls, label, bk, key, has, onOpen, onGen) {
-    var b = h('button', { class: cls + ' gk' + (has() ? ' gen' : ''), type: 'button' }), busy = !!bk[key];
+    var b = h('button', { class: cls + ' gk' + (has() ? ' gen' : ''), type: 'button', 'data-bk': key }), busy = !!bk[key];
     if (busy) { b.classList.add('busy'); b.disabled = true; b.appendChild(h('span', { class: 'ai-spin' })); }
     b.appendChild(document.createTextNode((busy ? ' ' : '') + label));
     b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); SG.hold(1200); if (bk[key]) return; if (has()) onOpen(); else onGen(); SG.fix(); });
@@ -3051,7 +3141,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
   function genExp(l, ekey, c, title, cards) {
     var bk = l.id + '|e|' + ekey; if (genBusy[bk]) return;
     if (!GS.gkey) { toast(A().noKey); return; }
-    genBusy[bk] = new AbortController(); renderStudyView();
+    genBusy[bk] = new AbortController(); paintBusy(bk);
     var head = S.lang === 'ar'
       ? 'أنت مدرّس طب. اشرح المعلومة التالية بالعربية شرحاً طبياً مبسطاً وواضحاً (مع إبقاء المصطلحات الإنجليزية)، ثم أعطِ طريقة سهلة لحفظها (ربط أو اختصار أو تشبيه). اختصر. إن وجدت خطأ علمياً فنبّه إليه. دون جداول.'
       : 'You are a medical tutor. Explain the following simply, then give an easy way to memorize it. Be concise. Flag any scientific error. No tables.';
@@ -3092,7 +3182,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
     var bk = l.id + '|t|' + title; if (genBusy[bk]) return;
     if (!GS.gkey) { toast(A().noKey); return; }
     var sel = Object.keys(tblSel[l.id] || {}); if (sel.indexOf(title) < 0) sel.unshift(title);
-    genBusy[bk] = new AbortController(); renderStudyView();
+    genBusy[bk] = new AbortController(); paintBusy(bk);
     var body = sel.map(function (t) { return '## ' + (t || A().other) + '\n' + secCards(l, t).map(function (x) { return '- ' + cText(x); }).join('\n'); }).join('\n\n').slice(0, 12000);
     var p = 'أنت مدرّس طب خبير بالحفظ. حوّل المعلومات التالية إلى جدول واحد منظم بصيغة Markdown (| عمود | عمود |) يلخّص ويقارن بأفضل تنظيم للحفظ (أعمدة وصفوف منطقية). لا تضف معلومات غير موجودة ولا تحذف حقيقة مهمة، وأبقِ المصطلحات الإنجليزية. اكتب الجدول فقط دون مقدمة أو شرح.\n\n' + body;
     geminiCall([{ role: 'user', parts: [{ text: p }] }], genBusy[bk], 0, true).then(function (r) {
@@ -3220,13 +3310,16 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
     var fb = genBtn('btn ai-ic', dt('تسهيل الحفظ ⚡', 'Quick memorize ⚡'), fastBusy, key, function () { return !!(l.fast && l.fast[title]); }, function () { openFastModal(l, title, name); }, function () { makeFast(l, title, cards); });
     var tk = l.id + '|t|' + title, tOn = !!(tblSel[l.id] && tblSel[l.id][title]);
     var tsel = h('button', { class: 'btn ai-ic', type: 'button', text: '☑️ ' + dt('تحديد جدول', 'Select for table'), 'aria-pressed': tOn ? 'true' : 'false' });
-    tsel.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); var m = tblSel[l.id] = tblSel[l.id] || {}; if (m[title]) delete m[title]; else m[title] = 1; renderStudyView(); });
+    tsel.setAttribute('data-sel', 'tbl');
+    tsel.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggleSel(l, title, 'tbl'); });
     var tgen = genBtn('btn ai-ic', '📊 ' + dt('توليد جدول', 'Generate table') + (tOn || Object.keys(tblSel[l.id] || {}).length ? ' (' + (Object.keys(tblSel[l.id] || {}).length || 1) + ')' : ''), genBusy, tk, function () { return !!(l.tbls && l.tbls[title]); }, function () { openTblModal(l, title, name); }, function () { genTable(l, title, name); });
     var real = h('a', { class: 'btn ai-ic', target: '_blank', rel: 'noopener noreferrer', text: 'صور تشريحية حقيقية 🖼️', title: 'Real anatomical images',
       href: 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(enTerm(l, title, name)) });
     var on = !!(mapSel[l.id] && mapSel[l.id][title]);
     var pick = h('button', { class: 'btn ai-ic', type: 'button', text: '🌿 ' + dt('تحديد للمخطط', 'Select for map'), 'aria-pressed': on ? 'true' : 'false', title: dt('تحديد للمخطط 🌿', 'Select for mind map 🌿') });
-    pick.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); var m = mapSel[l.id] = mapSel[l.id] || {}; if (m[title]) delete m[title]; else m[title] = 1; renderStudyView(); });
+    pick.setAttribute('data-sel', 'map');
+    pick.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggleSel(l, title, 'map'); });
+    tgen.classList.add('tgen');
     var acts = [cam, real, exp, smart, fb, tsel, tgen, pick];
     var nameKey = title || a.other;
     (l.maps || []).filter(function (m) {
@@ -3259,7 +3352,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
       kids.push(img, h('div', { class: 'ai-acts' }, [z, d, x]), h('div', { class: 'mz-mini', text: a.figNote }));
     }
     kids.push(body);
-    return { el: h('section', { class: 'ai-box' + (on ? ' map-sel' : '') + (tOn ? ' tbl-sel' : ''), 'data-lv': String(lvl) }, kids), body: body };
+    return { el: h('section', { class: 'ai-box' + (on ? ' map-sel' : '') + (tOn ? ' tbl-sel' : '') + ((on || tOn) ? ' selected' : ''), 'data-lv': String(lvl), 'data-title': title }, kids), body: body };
   }
 
   /* ===== v18: real PDF page images, quick-memorize, pinned Overview ===== */
@@ -3610,7 +3703,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
     var empty = h('div', { class: 'mz-empty' });
     if (ptFilter === 'pins') { list.style.display = 'none'; root.appendChild(lecPins(l)); }
     root.appendChild(list); root.appendChild(empty);
-    var mbar = mapBar(l); if (mbar) { root.appendChild(h('div', { style: 'height:78px' })); root.appendChild(mbar); }
+    var mbar = mapBar(l); if (mbar) { root.appendChild(h('div', { class: 'map-sp', style: 'height:78px' })); root.appendChild(mbar); }
 
     function matches(c) { return ptFilter === 'pins' ? false : ptFilter === 'all' ? true : ptFilter === 'none' ? !c.r : ptFilter === 'star' ? !!c.s : ptFilter === 'vh' ? !!c.x : ptFilter === 'num' ? hasNum(c.t) : ptFilter === 'chg' ? !!(c.nw || c.up) : c.r === ptFilter; }
     function syncEmpty() {
