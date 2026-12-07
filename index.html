@@ -115,7 +115,7 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 #topLine{z-index:100!important}
 #qSave{background-color:rgba(95,196,168,.2)!important;color:#7fd8c0!important;border-color:var(--accent)!important;font-weight:800}
 #saveStamp{white-space:nowrap}
-.mz-pt.mz-flash{animation:mzFlash 1.1s ease 2}
+.mz-pt.mz-flash{animation:mzFlash 1s ease 2}
 @keyframes mzFlash{0%,100%{box-shadow:0 0 0 0 rgba(95,196,168,0)}50%{box-shadow:0 0 0 4px rgba(95,196,168,.9),0 0 26px rgba(95,196,168,.6)}}
 .ai-box[data-lv="1"] .ai-head h3{font-size:1.12rem}
 .ai-box[data-lv="2"]{margin-inline-start:20px;border-inline-start:3px solid rgba(95,196,168,.55)!important}
@@ -1210,6 +1210,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
       exps: cleanStrMap(l.exps, 6000), tbls: cleanStrMap(l.tbls, 8000),
       maps: cleanMaps(l.maps),
       lv: cleanLv(l.lv),
+      lr: (typeof l.lr === 'string' && l.lr) ? l.lr.slice(0, 40) : '',
       tsec: (function (n) { n = Math.round(Number(n)); return (isFinite(n) && n > 0) ? Math.min(n, 360000000) : 0; })(l.tsec),
       pdfUrl: (typeof l.pdfUrl === 'string' && /^(https:\/\/|pdfs:)/.test(l.pdfUrl)) ? l.pdfUrl.slice(0, 500) : ''
     };
@@ -3651,41 +3652,108 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
       updateLive(); pulse(cRate);
       toast(dt('تم تصفير السرعة والمؤقت ✓', 'Speed and timer reset ✓'));
     });
-    function pickCard(mode) {
-      var byId = {}; l.cards.forEach(function (c) { byId[c.id] = c; });
-      var els = [].slice.call(list.querySelectorAll('.mz-pt[data-cid]')), hit = null;
-      if (mode === 'last') { for (var i = els.length - 1; i >= 0; i--) { var c = byId[els[i].getAttribute('data-cid')]; if (c && c.r) { hit = els[i]; break; } } }
-      else { for (var j = 0; j < els.length; j++) { var d = byId[els[j].getAttribute('data-cid')]; if (d && !d.r) { hit = els[j]; break; } } }
-      return hit;
+    /* cards in the exact order they are displayed (groups by first appearance, cards inside each group) */
+    function shownOrder() {
+      var o = [], by2 = new Map(), ord = [];
+      l.cards.forEach(function (c) { var g = c.g || ''; if (!by2.has(g)) { by2.set(g, []); ord.push(g); } by2.get(g).push(c); });
+      ord.forEach(function (g) { by2.get(g).forEach(function (c) { o.push(c); }); });
+      return o;
     }
-    function doJump(mode) {
-      mode = mode === 'last' ? 'last' : 'first';
-      var el = pickCard(mode);
-      if (!el) { toast(mode === 'last' ? dt('لا توجد بطاقات منجزة بعد', 'No rated cards yet') : dt('🏆 لا توجد بطاقات غير مقيَّمة', '🏆 No unrated cards left')); return; }
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    function targetCard(mode) {
+      var seq = shownOrder();
+      if (mode === 'last') {
+        var id = getLastRated(), hit = null;
+        seq.forEach(function (c) { if (c.id === id && c.r) hit = c; });
+        if (hit) return hit;
+        for (var i = seq.length - 1; i >= 0; i--) if (seq[i].r) return seq[i];   /* old data with no record: last rated in display order */
+        return null;
+      }
+      for (var j = 0; j < seq.length; j++) if (!seq[j].r || seq[j].r === 'unrated') return seq[j];
+      return null;
+    }
+    function cardEl(id) {
+      var els = list.querySelectorAll('.mz-pt[data-cid]');
+      for (var i = 0; i < els.length; i++) if (els[i].getAttribute('data-cid') === id) return els[i];
+      return null;
+    }
+    function openAncestors(el) {   /* unfold any collapsed <details>, hidden or aria-collapsed wrapper around the card */
+      for (var n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        if (n.tagName === 'DETAILS' && !n.open) n.open = true;
+        if (n.hidden) n.hidden = false;
+        if (n.getAttribute && n.getAttribute('aria-hidden') === 'true') n.removeAttribute('aria-hidden');
+        if (n.classList && (n.classList.contains('collapsed') || n.classList.contains('closed'))) n.classList.remove('collapsed', 'closed');
+      }
+    }
+    var jumpTok = 0;
+    function flashEl(el) {
       el.classList.remove('mz-flash'); void el.offsetWidth; el.classList.add('mz-flash');
-      setTimeout(function () { el.classList.remove('mz-flash'); }, 2400);
+      setTimeout(function () { el.classList.remove('mz-flash'); }, 2100);
+    }
+    /* scroll until the card really sits in the middle of the screen (re-checks after layout settles, so the first tap is exact) */
+    function settleOn(id, tries) {
+      var tok = ++jumpTok;
+      function step(n) {
+        if (tok !== jumpTok) return;
+        var el = cardEl(id); if (!el) return;
+        openAncestors(el);
+        requestAnimationFrame(function () {
+          if (tok !== jumpTok) return;
+          el.scrollIntoView({ behavior: n === 0 ? 'smooth' : 'auto', block: 'center' });
+          var lastY = -1, still = 0, t0 = Date.now();
+          (function wait() {
+            if (tok !== jumpTok) return;
+            var y2 = window.pageYOffset;
+            still = (Math.abs(y2 - lastY) < 1) ? still + 1 : 0; lastY = y2;
+            if (still >= 6 || Date.now() - t0 > 1800) {
+              var r = el.getBoundingClientRect(), off = (r.top + r.height / 2) - window.innerHeight / 2;
+              if (Math.abs(off) > 70 && n < tries) { step(n + 1); return; }
+              flashEl(el); return;
+            }
+            requestAnimationFrame(wait);
+          })();
+        });
+      }
+      flashEl(cardEl(id) || document.body); step(0);
+    }
+    function doJump(mode, id) {
+      mode = mode === 'last' ? 'last' : 'first';
+      var c = id ? l.cards.filter(function (x) { return x.id === id; })[0] : targetCard(mode);
+      if (!c) { toast(mode === 'last' ? dt('لم تقم بتقييم أي بطاقة في هذه المحاضرة بعد', 'You have not rated any card in this lecture yet') : dt('🏆 لا توجد بطاقات غير مقيَّمة', '🏆 No unrated cards left')); return; }
+      if (!cardEl(c.id)) { toast(dt('تعذّر إيجاد البطاقة', 'Card not found')); return; }
+      SG.release(); settleOn(c.id, 3);
     }
     function jumpTo(mode) {
-      var has = mode === 'last' ? l.cards.some(function (c) { return c.r; }) : l.cards.some(function (c) { return !c.r; });
-      if (!pickCard(mode) && has && ptFilter !== 'all') { ptFilter = 'all'; pendingJump = mode; renderStudyView(); return; }
-      doJump(mode);
+      var c = targetCard(mode);
+      if (!c) { doJump(mode); return; }
+      if (!cardEl(c.id)) {   /* hidden by the current filter -> show everything first, then jump to this exact card */
+        ptFilter = 'all'; pendingJump = { mode: mode, id: c.id }; renderStudyView(); return;
+      }
+      doJump(mode, c.id);
     }
-    jumpBtn.addEventListener('click', function () { jumpTo('first'); });
-    lastBtn.addEventListener('click', function () { jumpTo('last'); });
+    jumpBtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); jumpTo('first'); });
+    lastBtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); jumpTo('last'); });
     function pulse(el) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
     function glow(el) { el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); }
     function paint(card, c) {
       if (c.r) card.setAttribute('data-r', c.r); else card.removeAttribute('data-r');
       card._b.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === c.r ? 'true' : 'false'); });
     }
+    var LS_LR = 'dwp-lastrated-v1';
+    function setLastRated(id) {
+      l.lr = id || '';
+      try { var m = JSON.parse(localStorage.getItem(LS_LR) || '{}') || {}; if (id) m[l.id] = id; else delete m[l.id]; localStorage.setItem(LS_LR, JSON.stringify(m)); } catch (e) {}
+    }
+    function getLastRated() {
+      var id = l.lr || ''; if (!id) { try { id = (JSON.parse(localStorage.getItem(LS_LR) || '{}') || {})[l.id] || ''; } catch (e) {} }
+      return id;
+    }
     function rate(card, c, v) {
       var now = Date.now(), alive = mzS.streak && now - mzS.last <= MZ_GAP;
       mzS.lastRate = now;
       if (!alive) mzS.streak = 0;
-      if (c.r === v) { c.r = ''; mzS.last = now; }
+      if (c.r === v) { c.r = ''; mzS.last = now; if (getLastRated() === c.id) setLastRated(''); }
       else {
-        var fresh = !c.r; c.r = v;
+        var fresh = !c.r; c.r = v; setLastRated(c.id);
         if (!mzS.t0) { mzS.t0 = now; mzS.base = ltSess(); }
         if (fresh) {
           mzS.streak = alive ? mzS.streak + 1 : 1;
@@ -3727,7 +3795,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
       card._x = paintX;
       fire.addEventListener('click', function () {
         if (c.x) { delete c.x; save(); paintX(); updateHud(); if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); } return; }
-        c.x = 1; if (c.r !== 'h') rate(card, c, 'h'); else { save(); paintX(); updateHud(); glow(neon); }
+        c.x = 1; if (c.r !== 'h') rate(card, c, 'h'); else { setLastRated(c.id); save(); paintX(); updateHud(); glow(neon); }
       });
       card.appendChild(txt);
       var exw = cqEx(c);
@@ -3760,7 +3828,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
       });
     }
     syncEmpty(); updateHud(); updateLive();
-    if (pendingJump) { var pm = pendingJump; pendingJump = false; setTimeout(function () { doJump(pm); }, 60); }
+    if (pendingJump) { var pm = pendingJump; pendingJump = false; requestAnimationFrame(function () { requestAnimationFrame(function () { doJump(pm.mode, pm.id); }); }); }
     mzTimer = setInterval(function () {
       if (!document.body.contains(hud)) { clearInterval(mzTimer); mzTimer = null; return; }
       updateLive();
@@ -5508,6 +5576,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
         if (!cl.url && nl.url) cl.url = nl.url;
         if ((nl.tsec || 0) > (cl.tsec || 0)) cl.tsec = nl.tsec;
         if (!cl.pdfUrl && nl.pdfUrl) cl.pdfUrl = nl.pdfUrl;
+        if (!cl.lr && nl.lr) cl.lr = nl.lr;
         Object.keys(nl.lv || {}).forEach(function (k) { if (!cl.lv) cl.lv = {}; if (!(cl.lv[k] >= 1)) cl.lv[k] = nl.lv[k]; });
       });
     });
