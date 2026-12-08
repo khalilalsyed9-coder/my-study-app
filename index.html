@@ -394,16 +394,26 @@ table.st{border-collapse:collapse; width:100%; min-width:760px; font-variant-num
 .mz-f{border:1px solid var(--line); background:var(--surface); color:var(--fg); border-radius:99px; padding:3px 12px; font-weight:600; font-size:.85rem}
 .mz-f[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--bg)}
 /* ===== v23: tab «📋 الشامل» ===== */
+/* ===== v24: compact glass filter bar inside the sticky HUD ===== */
+#vSubject .mz-hud{background-color:rgba(14,14,16,.80)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+#vSubject .mz-hud .mz-bar{margin:5px 0 0;padding:3px 0 1px;gap:5px;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-top:1px solid rgba(255,255,255,.07)}
+#vSubject .mz-hud .mz-bar::-webkit-scrollbar{display:none}
+#vSubject .mz-hud .mz-bar>*{flex:none;white-space:nowrap}
+#vSubject .mz-hud .mz-f{min-height:26px;height:26px;padding:0 10px;font-size:.72rem;line-height:1;border-radius:8px;background-color:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.10)!important;color:#d4d4d8!important;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+#vSubject .mz-hud .mz-f[aria-pressed="true"]{background-color:rgba(95,224,189,.16)!important;color:#5fe0bd!important;border-color:rgba(95,224,189,.65)!important;box-shadow:0 0 8px rgba(95,224,189,.30)}
+.mz-tools{margin:8px 0}
 .gn-wrap{margin:10px 0;display:grid;gap:10px;min-width:0}
 .gn-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
 .gn-top h2{margin:0;font-size:1.1rem}
 .gn-card{border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:14px;background:var(--surface);padding:10px;display:grid;gap:8px;min-width:0}
 .gn-card.gn-t{border-inline-start-color:#5fc4a8}
-.gn-card.gn-e{border-inline-start-color:#a78bfa}
 .gn-card.gn-hid{opacity:.72}
 .gn-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .gn-badge{font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:99px;background:rgba(127,127,127,.18);white-space:nowrap}
-.gn-ttl{flex:1 1 140px;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.gn-ttl{flex:1 1 140px;min-width:0;font-weight:700;overflow-wrap:anywhere;text-align:start}
+.gn-go{background:none;border:0;padding:2px 0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px;min-height:32px}
+.gn-go:hover,.gn-go:focus-visible{color:var(--accent)}
+.gn-arr{opacity:.7;font-size:.85em}
 .gn-b{min-height:36px;padding:3px 12px;font-size:.85rem}
 .gn-txt{line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
 .gn-edit{display:grid;gap:8px}
@@ -2133,7 +2143,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       restore: 'استعادة بيانات المواد الافتراضية', restoreSure: 'تأكيد؟ سيُمسح كل ما سجّلته في المواد.',
       subLine: function (n, p, q) { return n + ' محاضرة · ' + p + ' صفحة · ' + q + ' سؤال دورات'; },
       pgs: 'صفحة', of: 'من',
-      mz: 'نقاط الحفظ', cDone: 'المنجز', cSpeed: 'السرعة', cCombo: 'السلسلة', cUnit: 'نقطة/دقيقة', cBest: 'الأعلى', delAll: 'حذف جميع نقاط المحاضرة', mzDone: 'مُتمّة', mzLeft: 'غير مقيّمة', mzAll: 'الكل', mzNone: 'غير مقيّمة', mzE: 'سهل', mzM: 'متوسط', mzH: 'صعب',
+      mz: 'نقاط الحفظ', cDone: 'المنجز', cSpeed: 'السرعة', cCombo: 'السلسلة', cUnit: 'نقطة/دقيقة', cBest: 'الأعلى', delAll: 'حذف جميع نقاط المحاضرة', mzDone: 'مُتمّة', mzLeft: 'الباقي', mzAll: 'الكل', mzNone: 'الباقي', mzE: 'سهل', mzM: 'متوسط', mzH: 'صعب',
       back: 'رجوع إلى المحاضرات', imp: 'استيراد نقاط (نص/MD)', impHint: 'الصق النص هنا: كل سطر غير فارغ يصبح بطاقة مستقلة، ويتم تنظيف رموز مثل # و - في بداية السطر تلقائياً.', impBtn: 'تحويل إلى بطاقات', impDone: function (n) { return 'أُضيفت ' + n + ' بطاقة.'; }, impNone: 'لم أجد نصاً صالحاً للتحويل.', impHead: 'نقاط مستوردة', noPts: 'لا توجد نقاط لهذه المحاضرة بعد. استخدم زر الاستيراد لإضافتها.', noMatch: 'لا توجد نقاط بهذا التصنيف.', mzSum: function (d, t, p) { return 'أتممت ' + d + ' من أصل ' + t + ' نقطة = ' + p + '%'; }, pts: 'نقطة'
     },
     en: {
@@ -2150,7 +2160,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       restore: 'Restore default subjects', restoreSure: 'Confirm? Everything you logged in the subjects will be erased.',
       subLine: function (n, p, q) { return n + (n === 1 ? ' lecture' : ' lectures') + ' · ' + p + ' pages · ' + q + ' course questions'; },
       pgs: 'pages', of: 'of',
-      mz: 'Memorization points', cDone: 'Done', cSpeed: 'Speed', cCombo: 'Combo', cUnit: 'pts/min', cBest: 'Best', delAll: 'Delete all lecture points', mzDone: 'Reviewed', mzLeft: 'Unrated', mzAll: 'All', mzNone: 'Unrated', mzE: 'Easy', mzM: 'Medium', mzH: 'Hard',
+      mz: 'Memorization points', cDone: 'Done', cSpeed: 'Speed', cCombo: 'Combo', cUnit: 'pts/min', cBest: 'Best', delAll: 'Delete all lecture points', mzDone: 'Reviewed', mzLeft: 'Remaining', mzAll: 'All', mzNone: 'Remaining', mzE: 'Easy', mzM: 'Medium', mzH: 'Hard',
       back: 'Back to lectures', imp: 'Import points (text/MD)', impHint: 'Paste text here: every non-empty line becomes its own card, and symbols such as # or - at the start of a line are cleaned automatically.', impBtn: 'Convert to cards', impDone: function (n) { return n + ' cards added.'; }, impNone: 'No usable text found.', impHead: 'Imported points', noPts: 'No points for this lecture yet. Use the import button to add some.', noMatch: 'No points with this rating.', mzSum: function (d, t, p) { return 'Reviewed ' + d + ' of ' + t + ' points = ' + p + '%'; }, pts: 'points'
     }
   };
@@ -2767,7 +2777,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
           var add = h('button', { class: 'btn mini', type: 'button', text: dt('➕ إضافة', '➕ Add') });
           add.addEventListener('click', function () { addMissing(l, z); save(); renderStudyView(); });
           var rset = h('div', { class: 'rate-set', role: 'group' });
-          [['', dt('غير مقيّم', 'Unrated')], ['e', dt('سهل', 'Easy')], ['h', dt('صعب', 'Hard')], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')]].forEach(function (o) {
+          [['', dt('الباقي', 'Remaining')], ['e', dt('سهل', 'Easy')], ['h', dt('صعب', 'Hard')], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')]].forEach(function (o) {
             var rb = h('button', { class: 'btn mini', type: 'button', text: o[1], 'aria-pressed': (z.r || '') === o[0] ? 'true' : 'false' });
             rb.addEventListener('click', function () { z.r = o[0]; [].forEach.call(rset.children, function (x) { x.setAttribute('aria-pressed', x === rb ? 'true' : 'false'); }); });
             rset.appendChild(rb);
@@ -3569,24 +3579,19 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
 
   /* ===== v23: «📋 الشامل» — every saved quick-memorize / table / paragraph explanation of the lecture, in the lecture's own paragraph order ===== */
-  var gnRefresh = null;
+  var gnRefresh = null, tabPos = {}, tabPosLec = '';
   function gnKey(type, g) { return (type + '|' + g).slice(0, 140); }
   function gnItems(l) {
-    var order = [], seen = new Map(), items = [], pkOf = {};
+    var order = [], seen = new Map(), items = [];
     (l.cards || []).forEach(function (c) { var g = c.g || ''; if (!seen.has(g)) { seen.set(g, order.length); order.push(g); } });
-    order.forEach(function (g) { pkOf['p|' + String(g || A().other).slice(0, 120)] = g; });
     function add(type, store, skey, g, text) {
       var known = seen.has(g);
       items.push({ type: type, store: store, skey: skey, g: g, title: g || A().other, text: text, key: gnKey(type, g), pos: known ? seen.get(g) : 1e9 + items.length });
     }
-    var F = l.fast || {}, T = l.tbls || {}, E = l.exps || {};
+    var F = l.fast || {}, T = l.tbls || {};
     Object.keys(F).forEach(function (k) { if (typeof F[k] === 'string' && F[k].trim()) add('f', 'fast', k, k, F[k]); });
     Object.keys(T).forEach(function (k) { if (typeof T[k] === 'string' && T[k].trim()) add('t', 'tbls', k, k, T[k]); });
-    Object.keys(E).forEach(function (k) {
-      if (k.indexOf('p|') !== 0 || typeof E[k] !== 'string' || !E[k].trim()) return;
-      add('e', 'exps', k, pkOf.hasOwnProperty(k) ? pkOf[k] : k.slice(2), E[k]);
-    });
-    var rank = { f: 0, t: 1, e: 2 };
+    var rank = { f: 0, t: 1 };
     items.sort(function (a, b) { return a.pos - b.pos || rank[a.type] - rank[b.type]; });
     return items;
   }
@@ -3601,13 +3606,20 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       document.body.style.minHeight = '';
     }
   }
-  function gnCard(l, it) {
+  /* the paragraph name is a button: it jumps to the paragraph in the «الكل» tab */
+  function gnTitle(it, goPara) {
+    var b = h('button', { class: 'gn-ttl gn-go', type: 'button', dir: 'auto', title: dt('الانتقال إلى الفقرة', 'Go to the paragraph'), 'aria-label': dt('الانتقال إلى الفقرة: ', 'Go to paragraph: ') + it.title });
+    b.appendChild(document.createTextNode(it.title)); b.appendChild(h('span', { class: 'gn-arr', text: ' ↗' }));
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (goPara) goPara(it.g); });
+    return b;
+  }
+  function gnCard(l, it, goPara) {
     var live = function () { return findLec(l.id) || l; };
-    var META = { f: dt('💡 تسهيل حفظ', '💡 Quick memorize'), t: dt('📊 جدول', '📊 Table'), e: dt('📝 شرح الفقرة', '📝 Explanation') };
+    var META = { f: dt('💡 تسهيل حفظ', '💡 Quick memorize'), t: dt('📊 جدول', '📊 Table') };
     var card = h('section', { class: 'gn-card gn-' + it.type, 'data-gk': it.key });
     var ed = h('button', { class: 'btn gn-b', type: 'button', text: '✏️', title: dt('تعديل', 'Edit'), 'aria-label': dt('تعديل', 'Edit') });
     var tg = h('button', { class: 'btn gn-b', type: 'button' });
-    card.appendChild(h('div', { class: 'gn-head' }, [h('span', { class: 'gn-badge', text: META[it.type] }), h('div', { class: 'gn-ttl', dir: 'auto', text: it.title }), ed, tg]));
+    card.appendChild(h('div', { class: 'gn-head' }, [h('span', { class: 'gn-badge', text: META[it.type] }), gnTitle(it, goPara), ed, tg]));
     var body = h('div', { class: 'gn-txt', dir: 'auto' });
     card.appendChild(body);
     function curText() { var lc = live(); return (lc[it.store] && lc[it.store][it.skey]) || it.text; }
@@ -3617,7 +3629,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       card.classList.toggle('gn-hid', on);
       body.hidden = on || editing;
       tg.setAttribute('aria-expanded', on ? 'false' : 'true');
-      tg.textContent = on ? '👁️ ' + dt('إظهار', 'Show') : '🙈 ' + dt('إخفاء', 'Hide');
+      tg.textContent = on ? dt('إظهار', 'Show') : dt('إخفاء', 'Hide');
       tg.title = on ? dt('إظهار المحتوى', 'Show content') : dt('إخفاء/طي ما أتقنته', 'Hide / collapse');
     }
     card._paint = paintCollapse;
@@ -3663,15 +3675,15 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     paintBody(); paintCollapse();
     return card;
   }
-  function lecGen(l) {
+  function lecGen(l, goPara) {
     var wrap = h('div', { class: 'gn-wrap' });
     function build() {
       var lc = findLec(l.id) || l, items = gnItems(lc);
       wrap.textContent = '';
       var top = h('div', { class: 'gn-top' }, [h('h2', { text: dt('📋 الشامل', '📋 Comprehensive') + ' (' + items.length + ')' })]);
       if (items.length) {
-        var all = h('button', { class: 'btn gn-b', type: 'button', text: '🙈 ' + dt('إخفاء الكل', 'Hide all') });
-        var none = h('button', { class: 'btn gn-b', type: 'button', text: '👁️ ' + dt('إظهار الكل', 'Show all') });
+        var all = h('button', { class: 'btn gn-b', type: 'button', text: dt('إخفاء الكل', 'Hide all') });
+        var none = h('button', { class: 'btn gn-b', type: 'button', text: dt('إظهار الكل', 'Show all') });
         [[all, true], [none, false]].forEach(function (p) {
           p[0].addEventListener('click', function (ev) {
             ev.preventDefault();
@@ -3687,7 +3699,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       }
       wrap.appendChild(top);
       if (!items.length) wrap.appendChild(h('div', { class: 'mz-mini', dir: 'auto', text: dt('لا يوجد محتوى مولَّد في هذه المحاضرة بعد: استخدم «تسهيل الحفظ ⚡» أو «توليد جدول 📊» في الفقرات وسيظهر هنا تلقائياً بترتيب الفقرات.', 'Nothing generated in this lecture yet: use “Quick memorize ⚡” or “Generate table 📊” on sections and it will appear here in paragraph order.') }));
-      items.forEach(function (it) { wrap.appendChild(gnCard(lc, it)); });
+      items.forEach(function (it) { wrap.appendChild(gnCard(lc, it, goPara)); });
     }
     wrap._rebuild = function () { if (!wrap.querySelector('.gn-editing')) build(); };
     build();
@@ -3764,13 +3776,13 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       dt('سيتم حذف ' + n.cq + ' سؤال دورة من هذه المحاضرة ومن تبويب «أسئلة الدورات» (وتُزال علامة ⭐ من أي بطاقة عادية). لن تُمسّ البطاقات العادية الأخرى. هل أنت متأكد؟',
         'Delete ' + n.cq + ' course questions from this lecture and the course tab (⭐ is also removed from normal cards). Other cards stay. Sure?'),
       function () { l.cards = l.cards.filter(function (c) { return !c.cq; }); l.cards.forEach(function (c) { delete c.s; }); }, true);
-    act(dt('♻️ تصفير السهل', '♻️ Reset Easy'), n.e, dt('سيُعاد تقييم ' + n.e + ' بطاقة سهلة إلى «غير مقيّمة» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.e + ' easy cards to unrated (nothing is deleted). Sure?'),
+    act(dt('♻️ تصفير السهل', '♻️ Reset Easy'), n.e, dt('سيُعاد تقييم ' + n.e + ' بطاقة سهلة إلى «الباقي» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.e + ' easy cards to “Remaining” (nothing is deleted). Sure?'),
       function () { l.cards.forEach(function (c) { if (c.r === 'e') c.r = ''; }); });
-    act(dt('♻️ تصفير الصعب', '♻️ Reset Hard'), n.h, dt('سيُعاد تقييم ' + n.h + ' بطاقة صعبة إلى «غير مقيّمة» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.h + ' hard cards to unrated (nothing is deleted). Sure?'),
+    act(dt('♻️ تصفير الصعب', '♻️ Reset Hard'), n.h, dt('سيُعاد تقييم ' + n.h + ' بطاقة صعبة إلى «الباقي» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.h + ' hard cards to “Remaining” (nothing is deleted). Sure?'),
       function () { l.cards.forEach(function (c) { if (c.r === 'h' && !c.x) c.r = ''; }); });
     act(dt('♻️ تصفير الصعب جداً 🔥', '♻️ Reset Very hard 🔥'), n.x, dt('سيُلغى «صعب جداً» وتقييم ' + n.x + ' بطاقة (لا يُحذف شيء). متأكد؟', 'Clear the very-hard flag and rating of ' + n.x + ' cards (nothing is deleted). Sure?'),
       function () { l.cards.forEach(function (c) { if (c.x) { delete c.x; c.r = ''; } }); });
-    act(dt('🗑️ حذف البطاقات غير المقيّمة', '🗑️ Delete unrated cards'), n.none, dt('سيتم حذف ' + n.none + ' بطاقة غير مقيّمة نهائياً من هذه المحاضرة. متأكد؟', 'Permanently delete ' + n.none + ' unrated cards from this lecture. Sure?'),
+    act(dt('🗑️ حذف بطاقات «الباقي»', '🗑️ Delete “Remaining” cards'), n.none, dt('سيتم حذف ' + n.none + ' بطاقة من «الباقي» نهائياً من هذه المحاضرة. متأكد؟', 'Permanently delete ' + n.none + ' “Remaining” cards from this lecture. Sure?'),
       function () { l.cards = l.cards.filter(function (c) { return c.r; }); }, true);
     act(dt('🗑️ تصفير كافة بطاقات المحاضرة', '🗑️ Delete ALL lecture cards'), n.all, dt('تحذير: سيتم حذف كل بطاقات هذه المحاضرة (' + n.all + ') بما فيها أسئلة الدورات، نهائياً. متأكد؟', 'Warning: permanently delete ALL ' + n.all + ' cards of this lecture, course questions included. Sure?'),
       function () { l.cards = []; l.figs = {}; l.lv = {}; }, true);
@@ -3786,7 +3798,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     pdfLoadIdb(l.id); ltSync();
 
     var back = h('button', { class: 'btn', type: 'button', text: '← ' + t.back });
-    back.addEventListener('click', function () { curLec = null; ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
+    back.addEventListener('click', function () { curLec = null; tabPos = {}; ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
     var rs = h('button', { class: 'btn', type: 'button', text: dt('تصفير إنجاز المحاضرة 🔄', 'Reset lecture progress 🔄') });
     if (!l.cards.some(function (c) { return c.r; })) rs.disabled = true;
     arm(rs, function () { l.cards.forEach(function (c) { c.r = ''; delete c.x; }); mzReset(); save(); renderStudyView(); }, t.sure);
@@ -3802,7 +3814,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var rsLbl = dt('تصفير السرعة 🔄 (يتفعّل بعد 10 دقائق دون تقييم)', 'Reset speed 🔄 (unlocks after 10 min without rating)');
     var rsBtn = h('button', { class: 'btn mini qb mz-rs', type: 'button', text: '🔄', title: rsLbl, 'aria-label': rsLbl });
     rsBtn.disabled = true;
-    var jLbl = dt('أول بطاقة غير منجزة 🎯', 'First unrated card 🎯');
+    var jLbl = dt('أول بطاقة من الباقي 🎯', 'First remaining card 🎯');
     var jumpBtn = h('button', { class: 'btn qb mz-jump', type: 'button', text: '🎯', title: jLbl, 'aria-label': jLbl });
     var lLbl = dt('آخر بطاقة منجزة 📍', 'Last rated card 📍');
     var lastBtn = h('button', { class: 'btn qb mz-jump', type: 'button', text: '📍', title: lLbl, 'aria-label': lLbl });
@@ -3815,11 +3827,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       h('div', { class: 'mz-c' }, [h('div', { class: 'mz-cl', title: t.cUnit }, [document.createTextNode(t.cSpeed), cTime]), h('div', { class: 'mz-vr' }, [cRate, rsBtn])]),
       h('div', { class: 'mz-c' }, [h('div', { class: 'mz-cl' }, [document.createTextNode(t.cCombo), cBest]), cCombo])
     ])]);
-    hud.appendChild(ltBar());
     var nE = h('b'), nH = h('b'), nX = h('b'), nN = h('b');
-    hud.appendChild(h('div', { class: 'mz-cnt', role: 'status' }, [['e', dt('سهل', 'Easy'), nE], ['h', dt('صعب', 'Hard'), nH], ['x', dt('صعب جداً', 'Very hard'), nX], ['n', dt('غير مقيّم', 'Unrated'), nN]].map(function (k) {
-      return h('span', { class: k[0] }, [h('span', { text: k[1] }), k[2]]);
-    })));
     root.appendChild(hud);
     root.appendChild(pdfPanel(l));
     root.appendChild(mapSection(l));
@@ -3829,11 +3837,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var bar = h('div', { class: 'mz-bar', role: 'group', 'aria-label': t.mz });
     fl.forEach(function (f) {
       var b = h('button', { class: 'mz-f', type: 'button', 'aria-pressed': ptFilter === f[0] ? 'true' : 'false' });
-      b.addEventListener('click', function () {
-        if (f[0] === 'gen' && ptFilter === 'gen') return;
-        if (f[0] === 'gen' && ptFilter !== 'pins') { gnEnter(); return; }
-        ptFilter = f[0]; renderStudyView();
-      });
+      b.addEventListener('click', function (ev) { ev.preventDefault(); switchTab(f[0]); });
       fbs[f[0]] = b; bar.appendChild(b);
     });
     var ib = h('button', { class: 'btn', type: 'button', 'aria-expanded': impOpen ? 'true' : 'false', text: t.imp });
@@ -3841,8 +3845,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var da = h('button', { class: 'btn', type: 'button', text: t.delAll });
     if (!l.cards.length) da.disabled = true;
     arm(da, function () { l.cards = []; l.figs = {}; l.lv = {}; save(); renderStudyView(); }, t.sure);
-    bar.appendChild(ib); bar.appendChild(da);
-    root.appendChild(bar);
+    var bar2 = h('div', { class: 'mz-bar mz-tools' }, [ib, da]);
+    hud.appendChild(bar);   /* the filter bar lives in the sticky HUD: one thin glass line under speed / done / streak */
+    root.appendChild(bar2);
     root.appendChild(resetPanel(l));
 
     if (impOpen) {
@@ -3867,18 +3872,53 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
     var list = h('div', { class: 'mz-list' });
     var empty = h('div', { class: 'mz-empty' });
-    var genEl = null;
-    if (ptFilter === 'pins') { list.style.display = 'none'; root.appendChild(lecPins(l)); }
-    if (ptFilter === 'gen') { list.style.display = 'none'; genEl = lecGen(l); root.appendChild(genEl); }
+    var genEl = null, pinsEl = null;
+    function goPara(title) { pendingPara = title; switchTab('all'); }
+    if (ptFilter === 'pins') { list.style.display = 'none'; pinsEl = lecPins(l); root.appendChild(pinsEl); }
+    if (ptFilter === 'gen') { list.style.display = 'none'; genEl = lecGen(l, goPara); root.appendChild(genEl); }
+    if (tabPosLec !== l.id) { tabPos = {}; tabPosLec = l.id; }
     root.appendChild(list); root.appendChild(empty);
-    /* entering «الشامل» touches only the DOM it needs: no page re-render, no hash change, scroll position kept */
-    function gnEnter() {
-      keepPlace(function () {
-        ptFilter = 'gen';
-        fl.forEach(function (x) { fbs[x[0]].setAttribute('aria-pressed', x[0] === 'gen' ? 'true' : 'false'); });
-        list.style.display = 'none'; empty.hidden = true;
-        if (!genEl || !genEl.isConnected) { genEl = lecGen(l); root.insertBefore(genEl, list); }
-      });
+    /* ---- switching between the filter tabs: only the list area changes (no page re-render, no hash change);
+       every tab remembers its own scroll position and gets it back when you return to it ---- */
+    function snapPos() {
+      var edge = Math.max(0, hud.getBoundingClientRect().bottom), els = root.querySelectorAll('.mz-pt[data-cid],.gn-card[data-gk]'), p = { y: window.pageYOffset, k: '', id: '', top: 0 };
+      for (var i = 0; i < els.length; i++) {
+        var r = els[i].getBoundingClientRect();
+        if (r.height > 0 && r.bottom > edge) { p.k = els[i].hasAttribute('data-cid') ? 'data-cid' : 'data-gk'; p.id = els[i].getAttribute(p.k); p.top = r.top; break; }
+      }
+      return p;
+    }
+    function restorePos(p) {
+      var y = p.y;
+      if (p.id) {
+        var el = [].filter.call(root.querySelectorAll('[' + p.k + ']'), function (e) { return e.getAttribute(p.k) === p.id; })[0];
+        if (el) { var r = el.getBoundingClientRect(); if (r.height > 0) y = window.pageYOffset + r.top - p.top; }
+      }
+      window.scrollTo(0, Math.max(0, y));
+    }
+    function switchTab(nf) {
+      if (nf === ptFilter) return;
+      tabPos[l.id + '|' + ptFilter] = snapPos();
+      var saved = tabPos[l.id + '|' + nf], jumping = pendingPara !== null;
+      document.body.style.minHeight = document.documentElement.scrollHeight + 'px';
+      try {
+        ptFilter = nf;
+        fl.forEach(function (x) { fbs[x[0]].setAttribute('aria-pressed', x[0] === nf ? 'true' : 'false'); });
+        if (pinsEl) { pinsEl.remove(); pinsEl = null; }
+        if (genEl) { genEl.remove(); genEl = null; }
+        list.style.display = (nf === 'pins' || nf === 'gen') ? 'none' : '';
+        if (nf === 'pins') { pinsEl = lecPins(l); root.insertBefore(pinsEl, list); }
+        else if (nf === 'gen') { genEl = lecGen(l, goPara); root.insertBefore(genEl, list); }
+        fillList(); updateLive();
+        if (!jumping) {
+          if (saved) restorePos(saved);
+          else {
+            var head = genEl || pinsEl || list, start = head.getBoundingClientRect().top + window.pageYOffset - hud.offsetHeight - 6;
+            if (window.pageYOffset > start) window.scrollTo(0, Math.max(0, start));
+          }
+        }
+      } finally { document.body.style.minHeight = ''; }
+      if (!jumping && saved) requestAnimationFrame(function () { if (ptFilter === nf) restorePos(saved); });
     }
     gnRefresh = function (lid) {
       if (lid !== l.id || !curLec || curLec.id !== lid || !fbs.gen || !fbs.gen.isConnected) return;
@@ -3950,7 +3990,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       }
       if (!el) {
         toast(exists ? dt('البطاقة المطلوبة خارج الفلتر الحالي، اختر «الكل» ثم اضغط الزر', 'That card is hidden by this filter, choose "All" first')
-          : mode === 'last' ? dt('لم تقم بتقييم أي بطاقة في هذه المحاضرة بعد', 'You have not rated any card in this lecture yet') : dt('🏆 لا توجد بطاقات غير مقيَّمة', '🏆 No unrated cards left'), 3500);
+          : mode === 'last' ? dt('لم تقم بتقييم أي بطاقة في هذه المحاضرة بعد', 'You have not rated any card in this lecture yet') : dt('🏆 لا توجد بطاقات في الباقي', '🏆 No remaining cards'), 3500);
         return;
       }
       openAncestors(el); flashEl(el);
@@ -4030,48 +4070,52 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       paint(card, c); paintStar(); paintX();
       return card;
     }
-    var order = [], by = new Map(), grouped = l.cards.some(function (c) { return c.g; });
-    l.cards.forEach(function (c) { var g = c.g || ''; if (!by.has(g)) { by.set(g, []); order.push(g); } by.get(g).push(c); });
-    /* hierarchy: ancestor path of every group, from the level of each heading (1-3) */
-    var lvMap = l.lv || {}, pathOf = {}, stack = [];
-    function lvOf(g) { var v = lvMap[g]; return v >= 1 && v <= 3 ? v : 1; }
-    order.forEach(function (g) {
-      stack = stack.slice(0, lvOf(g) - 1); stack.push(g || A().other); pathOf[g] = stack.slice();
-    });
-    if (!grouped) l.cards.forEach(function (c) { if (matches(c)) list.appendChild(buildCard(c)); });
-    else {
-      var lastPath = null;
+    function fillList() {
+      list.textContent = '';
+      var order = [], by = new Map(), grouped = l.cards.some(function (c) { return c.g; });
+      l.cards.forEach(function (c) { var g = c.g || ''; if (!by.has(g)) { by.set(g, []); order.push(g); } by.get(g).push(c); });
+      /* hierarchy: ancestor path of every group, from the level of each heading (1-3) */
+      var lvMap = l.lv || {}, pathOf = {}, stack = [];
+      function lvOf(g) { var v = lvMap[g]; return v >= 1 && v <= 3 ? v : 1; }
       order.forEach(function (g) {
-        var shown = by.get(g).filter(matches);
-        if (!shown.length) return;
-        var box = topicBox(l, g, by.get(g), lvOf(g));
-        box.onPStar = function () { if (ptFilter === 'star' && !by.get(g).some(isStarred)) { box.el.remove(); syncEmpty(); } updateHud(); };
-        if (ptFilter !== 'all') {
-          var ps = pathOf[g].join(' / ');
-          if (ps !== lastPath) { box.body.appendChild(h('div', { class: 'mz-crumb', dir: 'auto', text: '📍 ' + ps })); lastPath = ps; }
-        }
-        shown.forEach(function (c) { box.body.appendChild(buildCard(c)); });
-        list.appendChild(box.el);
+        stack = stack.slice(0, lvOf(g) - 1); stack.push(g || A().other); pathOf[g] = stack.slice();
       });
+      if (!grouped) l.cards.forEach(function (c) { if (matches(c)) list.appendChild(buildCard(c)); });
+      else {
+        var lastPath = null;
+        order.forEach(function (g) {
+          var shown = by.get(g).filter(matches);
+          if (!shown.length) return;
+          var box = topicBox(l, g, by.get(g), lvOf(g));
+          box.onPStar = function () { if (ptFilter === 'star' && !by.get(g).some(isStarred)) { box.el.remove(); syncEmpty(); } updateHud(); };
+          if (ptFilter !== 'all') {
+            var ps = pathOf[g].join(' / ');
+            if (ps !== lastPath) { box.body.appendChild(h('div', { class: 'mz-crumb', dir: 'auto', text: '📍 ' + ps })); lastPath = ps; }
+          }
+          shown.forEach(function (c) { box.body.appendChild(buildCard(c)); });
+          list.appendChild(box.el);
+        });
+      }
+      syncEmpty(); updateHud();
+      if (pendingPara !== null) {
+        var pp = pendingPara; pendingPara = null;
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          var el = null;
+          [].forEach.call(list.querySelectorAll('.ai-box'), function (b) { if (b.getAttribute('data-title') === pp) el = b; });
+          if (!el) { toast(dt('تعذّر إيجاد الفقرة', 'Paragraph not found')); return; }
+          for (var nd = el; nd && nd !== document.body; nd = nd.parentElement) { if (nd.classList) nd.classList.remove('collapsed', 'closed'); }
+          [].forEach.call(el.querySelectorAll('.collapsed,.closed'), function (nd) { nd.classList.remove('collapsed', 'closed'); });
+          root.classList.add('nocv');
+          el.style.scrollMarginTop = (hud.offsetHeight + 10) + 'px';
+          void el.offsetHeight;
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.classList.add('ps-flash');
+          setTimeout(function () { el.classList.remove('ps-flash'); el.style.scrollMarginTop = ''; }, 2000);
+          setTimeout(function () { root.classList.remove('nocv'); }, 2800);
+        }); });
+      }
     }
-    syncEmpty(); updateHud(); updateLive();
-    if (pendingPara !== null) {
-      var pp = pendingPara; pendingPara = null;
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
-        var el = null;
-        [].forEach.call(list.querySelectorAll('.ai-box'), function (b) { if (b.getAttribute('data-title') === pp) el = b; });
-        if (!el) { toast(dt('تعذّر إيجاد الفقرة', 'Paragraph not found')); return; }
-        for (var nd = el; nd && nd !== document.body; nd = nd.parentElement) { if (nd.classList) nd.classList.remove('collapsed', 'closed'); }
-        [].forEach.call(el.querySelectorAll('.collapsed,.closed'), function (nd) { nd.classList.remove('collapsed', 'closed'); });
-        root.classList.add('nocv');
-        el.style.scrollMarginTop = (hud.offsetHeight + 10) + 'px';
-        void el.offsetHeight;
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        el.classList.add('ps-flash');
-        setTimeout(function () { el.classList.remove('ps-flash'); el.style.scrollMarginTop = ''; }, 2000);
-        setTimeout(function () { root.classList.remove('nocv'); }, 2800);
-      }); });
-    }
+    fillList(); updateLive();
     mzTimer = setInterval(function () {
       if (!document.body.contains(hud)) { clearInterval(mzTimer); mzTimer = null; return; }
       updateLive();
@@ -4084,7 +4128,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var row = h('div', { class: 'lec' + (rem === 0 ? ' fin' : '') });
 
     var opn = h('button', { class: 'mz-open', type: 'button', text: l.name, dir: 'auto', title: X().mz });
-    opn.addEventListener('click', function () { curLec = { sid: sub.id, id: l.id }; mzReset(); ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
+    opn.addEventListener('click', function () { curLec = { sid: sub.id, id: l.id }; mzReset(); tabPos = {}; ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
     var nm = h('div', { class: 'lec-name' }, [opn]);
     if (l.url) {
       var link = h('a', { class: 'ext', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t.openLec, title: t.openLec });
@@ -4267,7 +4311,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   function goPara(l, title) {
     var s0 = subOf(l); if (!s0) return;
     if (!(curLec && curLec.id === l.id)) mzReset();
-    ptFilter = 'all'; impOpen = false; impMsg = ''; pendingPara = title; curLec = { sid: s0.id, id: l.id };
+    tabPos = {}; ptFilter = 'all'; impOpen = false; impMsg = ''; pendingPara = title; curLec = { sid: s0.id, id: l.id };
     window.scrollTo(0, 0);
     if (tab !== s0.id) { tab = s0.id; edit = null; renderTab(); } else renderStudyView();
   }
@@ -5288,7 +5332,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       kids.push(h('div', { class: 'gm-msg ' + (m.ok ? 'ok' : 'err'), role: 'status', text: m.text }));
       if (m.ok && gmLec) {
         var go = h('button', { class: 'btn', type: 'button', text: g.open });
-        go.addEventListener('click', function () { var sid = gmSub, lid = gmLec; setTab(sid); curLec = { sid: sid, id: lid }; mzReset(); ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
+        go.addEventListener('click', function () { var sid = gmSub, lid = gmLec; setTab(sid); curLec = { sid: sid, id: lid }; mzReset(); tabPos = {}; ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
         kids.push(h('div', { class: 'gm-row' }, [go]));
       }
     }
