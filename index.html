@@ -6633,7 +6633,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function botCall(payload, ms) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ctl ? setTimeout(function () { ctl.abort(); }, ms || 90000) : null;
-    return fetch(cloudCfg.url + '/functions/v1/telegram_bot', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cloudCfg.key, Authorization: 'Bearer ' + cloudCfg.key }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+    return fetch(cloudCfg.url + '/functions/v1/telegram_bot', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': cloudCfg.key, 'Authorization': 'Bearer ' + cloudCfg.key }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) throw new Error((j && (j.error || j.message)) || ('HTTP ' + r.status)); return j || { ok: true, raw: t }; }); })
       .then(function (j) { clearTimeout(to); return j; }, function (e) { clearTimeout(to); throw e; });
   }
