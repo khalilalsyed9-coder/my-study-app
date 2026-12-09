@@ -139,7 +139,72 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 #modal-root .ai-dlg{max-height:88vh}
 #modal-root .ai-dlg textarea.gm-in{min-height:84px;resize:vertical;font-size:16px}
 #modal-root .ed-err{color:#f0786f;font-weight:700;min-height:1.3em}
-</style><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+</style><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style id="v30css">
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+#vChallenge>*:not(#vCh2){display:none!important}
+#vCh2,#vAlpha{max-width:100%}
+.c2-chartcard h3,.c2-fixed h3,#vAlpha h3{margin:0}
+.c2-chart{direction:ltr;width:100%;overflow:hidden}
+.c2-svg{width:100%;height:auto;display:block}
+.c2-sum{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.85rem;color:var(--muted)}
+.c2-sum b{color:#7fd8c0}
+.c2-row{display:flex;gap:12px;overflow-x:auto;direction:ltr;scroll-snap-type:x proximity;padding:8px 2px 12px;position:relative;margin-bottom:14px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.c2-wrap{flex:0 0 min(86%,400px);scroll-snap-align:center;box-sizing:border-box;border-radius:16px;direction:rtl;transition:opacity .25s,transform .25s}
+@media(min-width:1000px){.c2-wrap{flex:1 1 0;max-width:none}}
+.c2-wrap.side{border:1px solid #2e2e2e;background:#1e1e1e}
+.c2-wrap.side:not(.lit){opacity:.5;transform:scale(.96);cursor:pointer}
+.c2-wrap.side:not(.lit) .c2-card{pointer-events:none}
+.c2-wrap.side:not(.lit) .c2-acts,.c2-wrap.side:not(.lit) .c2-x{display:none}
+.c2-wrap.side:not(.lit) .c2-list{max-height:132px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.c2-wrap.side.lit{opacity:1;border-color:rgba(95,196,168,.7);box-shadow:0 0 18px rgba(95,196,168,.22)}
+.c2-wrap.today{padding:4px;background:conic-gradient(from 0deg,var(--c,#ef4444) calc(var(--p,0)*1%),#2e2e2e 0);transition:--p .6s ease;box-shadow:0 0 24px color-mix(in srgb,var(--c,#ef4444) 38%,transparent)}
+.c2-card{background:#1e1e1e;border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.c2-wrap.today .c2-card{border-radius:13px}
+.c2-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.c2-t{font-weight:800;font-size:1rem}.c2-d{font-size:.78rem;color:var(--muted)}
+.c2-pct{font-family:var(--num);font-weight:800;font-size:1.25rem;color:var(--c,#ef4444);font-variant-numeric:tabular-nums;text-align:end}
+.c2-wrap.today .c2-pct{font-size:1.8rem;text-shadow:0 0 14px color-mix(in srgb,var(--c,#ef4444) 55%,transparent)}
+.c2-cnt{font-size:.72rem;color:var(--muted);text-align:end}
+.c2-x{border:1px solid #2e2e2e;background:#27272a!important;color:#e4e4e7!important;border-radius:8px;padding:2px 8px;font:inherit;font-size:.75rem}
+.c2-wrap:not(.lit) .c2-x{display:none}.c2-wrap.today .c2-x{display:none}
+.c2-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.c2-task{display:flex;align-items:center;gap:9px;padding:7px 8px;border:1px solid #2e2e2e;border-radius:10px;background:#242426;min-width:0}
+.c2-tx{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.c2-task.done .c2-tx{text-decoration:line-through;opacity:.55}
+.c2-cb{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #3a3a3e;background:#27272a!important;padding:0;display:grid;place-items:center;cursor:pointer}
+.c2-cb svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.c2-cb[aria-pressed=true]{background:var(--c,#10b981)!important;border-color:var(--c,#10b981)}
+.c2-cb[aria-pressed=true] svg{opacity:1}
+.c2-del{flex:none;border:0;background:transparent!important;color:#a1a1aa!important;font-size:1rem;padding:2px 6px;cursor:pointer}
+.c2-empty{color:var(--muted);font-size:.85rem;padding:8px 4px}
+.c2-acts{display:grid;gap:8px}.c2-acts .r{display:flex;flex-wrap:wrap;gap:8px}
+.c2-in{flex:1 1 140px;min-width:0;padding:9px 10px;border-radius:10px;font:inherit}
+.c2-pick{overflow:auto;width:min(480px,100%);display:grid;gap:8px;align-content:start}
+.c2-pick .btn{text-align:start;justify-content:flex-start;white-space:normal}
+.sb-fab{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:1100;width:50px;height:50px;border-radius:50%;border:1px solid rgba(95,196,168,.6);background:rgba(30,30,30,.94)!important;color:#7fd8c0!important;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.55);padding:0;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body:has(.map-bar) .sb-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.sb-drawer{position:fixed;inset:0;z-index:2100}
+.sb-back{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sb-pan{position:absolute;top:0;bottom:0;right:0;width:min(330px,86vw);background:#1a1a1a;border-left:1px solid #2e2e2e;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:-10px 0 30px rgba(0,0,0,.6);animation:sbIn .22s ease;box-sizing:border-box}
+@keyframes sbIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.sb-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sb-h b{font-size:1.05rem}
+.sb-g{font-size:.78rem;color:var(--muted);margin:14px 4px 4px}
+.sb-it{display:flex;width:100%;text-align:start;padding:11px 12px;margin:3px 0;border-radius:10px;border:1px solid #2e2e2e;background:#27272a!important;color:#e4e4e7!important;font:inherit;font-size:.95rem;cursor:pointer}
+.sb-it[aria-current=page]{border-color:rgba(95,196,168,.6);color:#7fd8c0!important;background:rgba(95,196,168,.16)!important}
+.al-sec{border:1px solid #2e2e2e;border-radius:10px;padding:8px 10px;display:grid;gap:6px;background:#242426}
+.al-sec>b{color:#7fd8c0;font-size:.9rem}
+.al-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed #2e2e2e}
+.al-row:first-of-type{border-top:0}
+.al-n{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.al-badge{font-size:.78rem;padding:3px 9px;border-radius:999px;border:1px solid #4a4a50;color:#a1a1aa}
+.al-ok{border-color:rgba(52,211,153,.6);color:#34d399}
+.al-links{display:grid;gap:8px}
+.al-pre{direction:ltr;text-align:left;font:11.5px/1.5 monospace;white-space:pre;overflow:auto;background:#121212;border:1px solid #2e2e2e;border-radius:8px;padding:10px;margin:6px 0 0}
+.al-paste{min-height:90px;border:1px dashed #3a3a3e;border-radius:10px;padding:8px;overflow:auto;background:#27272a;color:#e4e4e7}
+#vAlpha details{border:1px solid #2e2e2e;border-radius:10px;padding:8px 10px}
+#vAlpha summary{cursor:pointer;color:#7fd8c0}
+</style>
+</head><body>
 <div id="topLine" aria-hidden="true"></div>
 <title>Digital Weekly Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -663,6 +728,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
 </section>
 
 <div class="view" id="vChallenge">
+<div id="vCh2"></div>
 <section class="gm-card" id="planGen" style="margin:0 0 14px"></section>
 <section class="gm-card" id="taskDes" style="margin:0 0 14px"></section>
 <div class="bar">
@@ -727,6 +793,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
 <div class="view" id="vGemini" hidden></div>
 <div class="view" id="vGerman" hidden></div>
 <div class="view" id="vFin" hidden></div>
+<div class="view" id="vAlpha" hidden></div>
 <div id="modal-root"></div>
 <style>
 /* ===== v21: finance tab, study timer, scoped assistant ===== */
@@ -938,7 +1005,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
      - a necessary redraw goes through keepPlace(), which keeps the same card under the reader's eyes */
   var SG = (function () {
     var rawFocus = HTMLElement.prototype.focus, lockY = null, saved = null;
-    var POPUPS = '.ai-modal,.ai-zoom,.tr-modal';
+    var POPUPS = '.ai-modal,.ai-zoom,.tr-modal,.sb-drawer';
     HTMLElement.prototype.focus = function (o) { var q = {}; if (o && typeof o === 'object') for (var k in o) q[k] = o[k]; if (q.preventScroll === undefined) q.preventScroll = true; return rawFocus.call(this, q); };
     function lock() {
       var b = document.body, d = document.documentElement, r = b.getBoundingClientRect();
@@ -964,7 +1031,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) tidy(m.addedNodes[i]); }); sync(); }).observe(document.documentElement, { childList: true, subtree: true });
     tidy(document.documentElement);
-    return { locked: function () { return lockY !== null; } };
+    return { locked: function () { return lockY !== null; }, y: function () { return lockY !== null ? lockY : window.pageYOffset; } };
   })();
   var keeping = false;
   function keepPlace(fn) {
@@ -1180,7 +1247,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }) };
   }
 
-  var RESERVED = ['challenge', 'daily', 'overview', 'pins', 'gemini', 'german', 'fin', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
+  var RESERVED = ['challenge', 'daily', 'overview', 'pins', 'gemini', 'german', 'fin', 'alpha', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
   function cleanLog(a) {
     if (!Array.isArray(a)) return [];
     return a.slice(0, 500).map(function (e) {
@@ -1345,7 +1412,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   function mirrorNow() {
     clearTimeout(mirrorTimer); mirrorDirty = false;
     var at = Date.now();
-    var snap = { S: S, DE: (typeof DE !== 'undefined' ? DE : null), GS: (typeof GS !== 'undefined' ? GS : null), D: (typeof DAILY !== 'undefined' ? DAILY : null), F: (typeof FIN !== 'undefined' ? FIN : null), at: at };
+    var snap = { S: S, DE: (typeof DE !== 'undefined' ? DE : null), GS: (typeof GS !== 'undefined' ? GS : null), D: (typeof DAILY !== 'undefined' ? DAILY : null), T3: (typeof T30 !== 'undefined' ? T30 : null), AL: (typeof ALPHA !== 'undefined' ? ALPHA : null), F: (typeof FIN !== 'undefined' ? FIN : null), at: at };
     return idbPut('state', snap).then(function () { lastMirrorAt = at; return at; });
   }
   function mirrorLater() {
@@ -1416,7 +1483,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     cloudPushing = true;
     var uid = cloudUid, seq = cloudSeq, at = Date.now();
     /* Deep-merge on write: start from what the cloud row already holds, so keys this code version does not know (newer tabs, bot fields) are never dropped */
-    var main = Object.assign({}, remoteSnap || {}, { format: 'dwp-challenge40', version: 2, _v: 3, lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, german: DE, settings: gsOut(), daily: DAILY, _at: at });
+    var main = Object.assign({}, remoteSnap || {}, { format: 'dwp-challenge40', version: 2, _v: 3, lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, german: DE, settings: gsOut(), daily: DAILY, tasks30: T30, alpha: ALPHA, _at: at });
     if (typeof FIN !== 'undefined' && FIN && FIN.at) main.fin = FIN;   /* the finance block is only written once it has real data, so an untouched device never overwrites the cloud copy */
     delete main.images;
     var keys = Object.keys(imgMem).filter(function (k) { return typeof imgMem[k] === 'string' && imgMem[k]; }).sort();
@@ -2052,7 +2119,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   /* ---------- backup ---------- */
   var pendingDe = null, impArmed = false, impTimer = null, pendingState = null, downloads = null;
   function exportJSON() {
-    return JSON.stringify({ format: 'dwp-challenge40', version: 2, exportedAt: new Date().toISOString(), lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, images: imgMem, german: DE, daily: DAILY, fin: FIN }, null, 2);
+    return JSON.stringify({ format: 'dwp-challenge40', version: 2, exportedAt: new Date().toISOString(), lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, images: imgMem, german: DE, daily: DAILY, tasks30: T30, alpha: ALPHA, fin: FIN }, null, 2);
   }
   function setMsg(m) { $('bkMsg').textContent = m || ''; }
   function disarm() {
@@ -2190,7 +2257,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     for (var i = 0; i < S.study.subjects.length; i++) if (S.study.subjects[i].id === id) return S.study.subjects[i];
     return null;
   }
-  function tabIds() { return ['challenge', 'daily', 'overview', 'gemini', 'german', 'fin'].concat(S.study.subjects.map(function (s) { return s.id; })); }
+  function tabIds() { return ['challenge', 'daily', 'overview', 'gemini', 'german', 'fin', 'alpha'].concat(S.study.subjects.map(function (s) { return s.id; })); }
   function tabFromHash() {
     var x = (location.hash || '').replace(/^#/, '');
     return tabIds().indexOf(x) > -1 ? x : 'challenge';
@@ -2239,7 +2306,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     nav.innerHTML = '';
     nav.setAttribute('aria-label', t.tabsLbl);
     tabIds().forEach(function (id) {
-      var label = id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : id === 'fin' ? '$' : subById(id).name[S.lang];
+      var label = id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : id === 'fin' ? '$' : id === 'alpha' ? (S.lang === 'ar' ? 'ألفا 🅰️' : 'Alpha 🅰️') : subById(id).name[S.lang];
       var b = h('button', { class: 'tab', type: 'button', text: label });
       if (id === tab) { b.setAttribute('aria-current', 'page'); cur = b; }
       b.addEventListener('click', function () { setTab(id); });
@@ -2256,16 +2323,14 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     $('vChallenge').hidden = tab !== 'challenge';
     $('vOverview').hidden = tab !== 'overview';
     $('vPins').hidden = tab !== 'pins';
-    $('vSubject').hidden = (tab === 'challenge' || tab === 'daily' || tab === 'overview' || tab === 'pins' || tab === 'gemini' || tab === 'german' || tab === 'fin');
+    $('vSubject').hidden = (tab === 'challenge' || tab === 'daily' || tab === 'overview' || tab === 'pins' || tab === 'gemini' || tab === 'german' || tab === 'fin' || tab === 'alpha');
     $('vGerman').hidden = tab !== 'german';
     $('vFin').hidden = tab !== 'fin';
     $('vDaily').hidden = tab !== 'daily';
     $('vGemini').hidden = tab !== 'gemini';
-    if (tab === 'challenge') {
-      renderPlan(); renderDesigner();
-      renderChart();
-      if (entering) centerOn(savedVis === null ? todayIdx : savedVis, false);
-    } else renderStudyView();
+    $('vAlpha').hidden = tab !== 'alpha';
+    if (tab === 'challenge') renderCh2();
+    else renderStudyView();
     prevTab = tab;
   }
   function setTop(p) { var e = $('topLine'); if (!e) return; if (p === null) { e.style.opacity = '0'; return; } e.style.opacity = '1'; e.style.width = Math.max(0, Math.min(100, p)) + '%'; }
@@ -2277,17 +2342,14 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     else if (tab === 'daily') renderDaily();
     else if (tab === 'gemini') renderGemini();
     else if (tab === 'german') renderGerman();
+    else if (tab === 'alpha') renderAlpha();
     else if (tab === 'fin') renderFin();
     else if (tab !== 'challenge') renderSubject(tab);
   }
-  function setTab(id) {
-    if (tabIds().indexOf(id) < 0) id = 'challenge';
-    tab = id; edit = null; curLec = null; renderTab(); window.scrollTo(0, 0);
-    try { if (location.hash !== '#' + id) location.hash = id; } catch (e) {}
-  }
+  function setTab(id) { goTab(id, false); }
   window.addEventListener('hashchange', function () {
     var x = tabFromHash();
-    if (x !== tab) { tab = x; edit = null; curLec = null; renderTab(); }
+    if (x !== tab) goTab(x, true);
   });
 
   /* ----- overview ----- */
@@ -6027,7 +6089,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     else { next.lang = S.lang; if (!j.study) next.study = S.study; S = next; ensureNew(); if (j.german) DE = deClean(j.german); }
     todayIdx = calcToday(S.start); editing = null; if (!keep) curLec = null;
     if (j.settings) gsIn(j.settings, mode);
-    if (j.daily) { DAILY = dailyMerge(DAILY, j.daily); dailyStore(); }   /* daily points are only ever merged (never replaced or lowered) */
+    if (j.daily) { DAILY = dailyMerge(DAILY, j.daily); dailyStore(); }
+    if (j.tasks30) t30Merge(j.tasks30);
+    if (j.alpha) alphaMerge(j.alpha);   /* daily points are only ever merged (never replaced or lowered) */
     if (j.fin) finRestore(j.fin, mode);
     reindexData(); deSave(); save(); keepPlace(function () { build(); if (!keep) centerOn(todayIdx, false); renderTab(); });
     return true;
@@ -6250,10 +6314,554 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   });
   $('advReset').addEventListener('click', function () { try { localStorage.removeItem(LS_CLOUD); localStorage.removeItem(LS_CMETA); } catch (e) {} location.reload(); });
 
+  /* ===== v30: floating sidebar, scroll memory + History API, 30-day task system, Alpha tab ===== */
+  var LS_T30 = 'dwp-tasks30-v1', LS_ALPHA = 'dwp-alpha-v1', LS_SCR = 'dwp-scroll-v1';
+  var T30 = { fixed: [], days: {}, fu: 0 };
+  var ALPHA = { links: ['', ''], tree: [], hash: '', at: 0, sent: {}, u: 0, src: '' };
+  function sTxt(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
+
+  /* ---------- 30-day task store (separate keys: tasks30 in admin_main; the old 40-day data is kept untouched) ---------- */
+  function t30Clean(o) {
+    var out = { fixed: [], days: {}, fu: 0 };
+    if (!o || typeof o !== 'object') return out;
+    out.fu = +o.fu || 0;
+    (Array.isArray(o.fixed) ? o.fixed : []).slice(0, 60).forEach(function (f) { if (f && typeof f.x === 'string' && f.x.trim()) out.fixed.push({ id: sTxt(f.id, 40) || uid(), x: f.x.slice(0, 140) }); });
+    if (o.days && typeof o.days === 'object') Object.keys(o.days).filter(validISO).sort().slice(-500).forEach(function (d) {
+      var r = o.days[d]; if (!r || !Array.isArray(r.t)) return;
+      var ts = [];
+      r.t.slice(0, 80).forEach(function (t) {
+        if (!t || typeof t.x !== 'string' || !t.x.trim()) return;
+        var e = { id: sTxt(t.id, 40) || uid(), x: t.x.slice(0, 160), d: t.d ? 1 : 0 };
+        if (t.fx) e.fx = sTxt(t.fx, 40);
+        if (t.lec && typeof t.lec === 'object') e.lec = { s: sTxt(t.lec.s, 40), l: sTxt(t.lec.l, 40) };
+        ts.push(e);
+      });
+      out.days[d] = { t: ts, u: +r.u || 0, i: r.i ? 1 : 0 };
+    });
+    return out;
+  }
+  try { T30 = t30Clean(JSON.parse(localStorage.getItem(LS_T30) || 'null')); } catch (e) { T30 = { fixed: [], days: {}, fu: 0 }; }
+  function t30Local() { try { localStorage.setItem(LS_T30, JSON.stringify(T30)); } catch (e) {} }
+  function t30Persist() { t30Local(); save(); }
+  /* merge never drops a day: per day the newer edit wins, the fixed list follows its own timestamp */
+  function t30Merge(b) {
+    var nb = t30Clean(b);
+    if (nb.fu > T30.fu) { T30.fixed = nb.fixed; T30.fu = nb.fu; }
+    Object.keys(nb.days).forEach(function (d) { var x = T30.days[d]; if (!x || nb.days[d].u > x.u) T30.days[d] = nb.days[d]; });
+    t30Local();
+  }
+  function dKey(off) { var d = new Date(); d.setDate(d.getDate() + off); return iso(d); }
+  function dayRec(d, make) { var r = T30.days[d]; if (!r && make) r = T30.days[d] = { t: [], u: 0, i: 0 }; return r || null; }
+  /* a new day gets the fixed daily tasks automatically (u stays 0: an untouched auto-day never overrides a newer cloud copy) */
+  function ensureDay(d) {
+    var r = dayRec(d, true);
+    if (!r.i) { r.i = 1; T30.fixed.forEach(function (f) { r.t.push({ id: 'fx-' + f.id + '-' + d, x: f.x, d: 0, fx: f.id }); }); t30Local(); }
+    return r;
+  }
+  function touchDay(d) { var r = dayRec(d, true); r.u = Date.now(); t30Persist(); }
+  function findT(d, id) { var r = T30.days[d]; if (!r) return null; for (var i = 0; i < r.t.length; i++) if (r.t[i].id === id) return r.t[i]; return null; }
+  function cnt(d) { var r = T30.days[d], tot = r ? r.t.length : 0, dn = r ? r.t.filter(function (x) { return x.d; }).length : 0; return { tot: tot, dn: dn, p: tot ? Math.round(dn / tot * 100) : 0 }; }
+  var PSTOPS = [[0, [239, 68, 68]], [34, [249, 115, 22]], [67, [234, 179, 8]], [100, [16, 185, 129]]];
+  function pcol(p) {
+    p = Math.max(0, Math.min(100, p));
+    for (var i = 1; i < PSTOPS.length; i++) if (p <= PSTOPS[i][0]) { var a = PSTOPS[i - 1], b = PSTOPS[i], k = (p - a[0]) / (b[0] - a[0]); return 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (b[1][j] - a[1][j]) * k); }).join(',') + ')'; }
+    return 'rgb(16,185,129)';
+  }
+  function fmtDay(d) { try { return parseISO(d).toLocaleDateString(S.lang === 'en' ? 'en' : 'ar', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return d; } }
+
+  /* ---------- Daily challenge view (30 days) ---------- */
+  var CH = { prev: { off: -1, title: 'مهمة الأمس' }, today: { off: 0, title: 'اليوم الحالي' }, next: { off: 1, title: 'مهمة الغد' } };
+  var ch2Refs = {}, ch2Lit = null, ch2Today = '';
+  function centerCard(k, smooth) {
+    var row = $('c2Row'), w = ch2Refs[k]; if (!row || !w) return;
+    var x = w.offsetLeft - (row.clientWidth - w.offsetWidth) / 2;
+    if (smooth && row.scrollTo) row.scrollTo({ left: x, behavior: 'smooth' }); else row.scrollLeft = x;
+  }
+  function lightCard(k) {
+    ch2Lit = k === 'today' ? null : k;
+    ['prev', 'next'].forEach(function (x) { if (ch2Refs[x]) ch2Refs[x].classList.toggle('lit', x === ch2Lit); });
+    if (ch2Lit === 'next') { ensureDay(dKey(1)); fillCard('next'); paintStats(); }
+    centerCard(ch2Lit || 'today', true);
+  }
+  function taskLi(d, t) {
+    var li = h('li', { class: 'c2-task' + (t.d ? ' done' : ''), 'data-id': t.id });
+    var cb = h('button', { class: 'c2-cb', 'aria-pressed': t.d ? 'true' : 'false', 'aria-label': 'إنجاز' }); cb.innerHTML = CHECK;
+    var del = h('button', { class: 'c2-del', 'aria-label': 'حذف', text: '✕' });
+    cb.addEventListener('click', function () {
+      var x = findT(d, t.id); if (!x) return;
+      x.d = x.d ? 0 : 1; li.classList.toggle('done', !!x.d); cb.setAttribute('aria-pressed', x.d ? 'true' : 'false');
+      touchDay(d); paintStats();
+    });
+    del.addEventListener('click', function () {
+      var r = T30.days[d]; if (!r) return;
+      r.t = r.t.filter(function (x) { return x.id !== t.id; }); li.remove(); touchDay(d);
+      var k = keyOfDay(d); if (k && !r.t.length) fillCard(k);
+      paintStats();
+    });
+    li.appendChild(cb); li.appendChild(h('span', { class: 'c2-tx', dir: 'auto', text: t.x })); li.appendChild(del);
+    return li;
+  }
+  function keyOfDay(d) { var r = null; ['prev', 'today', 'next'].forEach(function (k) { if (ch2Refs[k] && ch2Refs[k].getAttribute('data-d') === d) r = k; }); return r; }
+  function fillCard(k) {
+    var w = ch2Refs[k]; if (!w) return;
+    var d = w.getAttribute('data-d'), r = T30.days[d], ul = w.querySelector('.c2-list');
+    ul.innerHTML = '';
+    var ts = r ? r.t : [];
+    if (!ts.length) ul.appendChild(h('li', { class: 'c2-empty', text: k === 'prev' ? 'لا توجد مهام مسجلة لأمس' : 'لا توجد مهام بعد — أضف مهمتك الأولى' }));
+    ts.forEach(function (t) { ul.appendChild(taskLi(d, t)); });
+  }
+  function addTask(d, text, lec) {
+    text = String(text || '').trim().slice(0, 160); if (!text) return false;
+    var r = ensureDay(d), t = { id: uid(), x: text, d: 0 };
+    if (lec) t.lec = lec;
+    r.t.push(t); touchDay(d);
+    var k = keyOfDay(d); if (k) { fillCard(k); }
+    paintStats(); return true;
+  }
+  function pickLecture(d) {
+    var box = h('div', { class: 'ai-modal' }), dlg = h('div', { class: 'ai-dlg c2-pick', role: 'dialog', 'aria-modal': 'true', dir: 'rtl' });
+    box.appendChild(dlg);
+    function close() { box.remove(); document.removeEventListener('keydown', onKey, true); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey, true);
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    function head(t, back) {
+      dlg.innerHTML = '';
+      var bar = h('div', { class: 'sb-h' }, [h('b', { text: t })]);
+      var acts = h('div', { style: 'display:flex;gap:6px' });
+      if (back) { var bb = h('button', { class: 'btn', text: '→ رجوع' }); bb.addEventListener('click', subjects); acts.appendChild(bb); }
+      var cl = h('button', { class: 'btn', text: 'إغلاق' }); cl.addEventListener('click', close); acts.appendChild(cl);
+      bar.appendChild(acts); dlg.appendChild(bar);
+    }
+    function subjects() {
+      head('📚 اختر المادة', false);
+      S.study.subjects.forEach(function (s) {
+        var b = h('button', { class: 'btn', text: s.name[S.lang] + ' (' + s.lectures.length + ')' });
+        b.addEventListener('click', function () { lectures(s); }); dlg.appendChild(b);
+      });
+    }
+    function lectures(s) {
+      head('📚 ' + s.name[S.lang] + ' — اختر المحاضرة', true);
+      if (!s.lectures.length) dlg.appendChild(h('div', { class: 'c2-empty', text: 'لا توجد محاضرات في هذه المادة' }));
+      s.lectures.forEach(function (l) {
+        var b = h('button', { class: 'btn', text: (l.doc ? l.doc + ' · ' : '') + l.name });
+        b.addEventListener('click', function () {
+          if (addTask(d, '📚 ' + s.name[S.lang] + ' — ' + l.name, { s: s.id, l: l.id })) { b.disabled = true; b.textContent = '✓ أُضيفت · ' + l.name; }
+        });
+        dlg.appendChild(b);
+      });
+    }
+    subjects(); document.body.appendChild(box);
+  }
+  function buildCard(k) {
+    var c = CH[k], d = dKey(c.off);
+    var wrap = h('div', { class: 'c2-wrap ' + (k === 'today' ? 'today' : 'side') + (ch2Lit === k ? ' lit' : ''), 'data-k': k, 'data-d': d });
+    var card = h('div', { class: 'c2-card' });
+    var x = h('button', { class: 'c2-x', text: '✕ إغلاق' });
+    x.addEventListener('click', function (e) { e.stopPropagation(); lightCard('today'); });
+    card.appendChild(h('div', { class: 'c2-head' }, [h('div', null, [h('div', { class: 'c2-t', text: c.title }), h('div', { class: 'c2-d', text: fmtDay(d) }), x]), h('div', null, [h('div', { class: 'c2-pct', text: '0%' }), h('div', { class: 'c2-cnt', text: '0 / 0' })])]));
+    card.appendChild(h('ul', { class: 'c2-list' }));
+    var inp = h('input', { class: 'gm-in c2-in', type: 'text', maxlength: '140', placeholder: 'مهمة جديدة…', 'aria-label': 'مهمة جديدة', dir: 'auto' });
+    var add = h('button', { class: 'btn qb', text: '➕ إضافة مهمة' }), site = h('button', { class: 'btn', text: '📚 إضافة من الموقع' });
+    function doAdd() { if (addTask(d, inp.value)) inp.value = ''; }
+    add.addEventListener('click', doAdd);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+    site.addEventListener('click', function () { pickLecture(d); });
+    card.appendChild(h('div', { class: 'c2-acts' }, [inp, h('div', { class: 'r' }, [add, site])]));
+    wrap.appendChild(card);
+    wrap.addEventListener('click', function () { if (k !== 'today' && !wrap.classList.contains('lit')) lightCard(k); });
+    ch2Refs[k] = wrap;
+    return wrap;
+  }
+  function buildFixed() {
+    var box = h('section', { class: 'gm-card c2-fixed' });
+    box.appendChild(h('h3', { text: '📌 مهام ثابتة تتكرر يومياً' }));
+    box.appendChild(h('div', { class: 'mz-mini', text: 'تظهر تلقائياً في بطاقة كل يوم جديد.' }));
+    var ul = h('ul', { class: 'c2-list' });
+    function paint() {
+      ul.innerHTML = '';
+      if (!T30.fixed.length) ul.appendChild(h('li', { class: 'c2-empty', text: 'لا توجد مهام ثابتة بعد' }));
+      T30.fixed.forEach(function (f) {
+        var li = h('li', { class: 'c2-task' }), del = h('button', { class: 'c2-del', text: '✕', 'aria-label': 'حذف' });
+        del.addEventListener('click', function () {
+          T30.fixed = T30.fixed.filter(function (z) { return z.id !== f.id; }); T30.fu = Date.now();
+          [dKey(0), dKey(1)].forEach(function (d) { var r = T30.days[d]; if (r) { r.t = r.t.filter(function (t) { return !(t.fx === f.id && !t.d); }); r.u = Date.now(); } });
+          t30Persist(); paint(); fillCard('today'); fillCard('next'); paintStats();
+        });
+        li.appendChild(h('span', { class: 'c2-tx', dir: 'auto', text: '🔁 ' + f.x })); li.appendChild(del); ul.appendChild(li);
+      });
+    }
+    var inp = h('input', { class: 'gm-in c2-in', type: 'text', maxlength: '140', placeholder: 'مهمة ثابتة جديدة…', dir: 'auto' }), add = h('button', { class: 'btn qb', text: '➕ إضافة مهمة ثابتة' });
+    function doAdd() {
+      var x = inp.value.trim().slice(0, 140); if (!x) return;
+      var f = { id: uid(), x: x }; T30.fixed.push(f); T30.fu = Date.now();
+      [dKey(0), dKey(1)].forEach(function (d) { var r = T30.days[d]; if (r && r.i && !r.t.some(function (t) { return t.fx === f.id; })) { r.t.push({ id: 'fx-' + f.id + '-' + d, x: x, d: 0, fx: f.id }); r.u = Date.now(); } });
+      inp.value = ''; t30Persist(); paint(); fillCard('today'); fillCard('next'); paintStats();
+    }
+    add.addEventListener('click', doAdd);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+    box.appendChild(ul); box.appendChild(h('div', { class: 'c2-acts' }, [inp, h('div', { class: 'r' }, [add])]));
+    paint(); return box;
+  }
+  function paintChart() {
+    var box = $('c2Chart'); if (!box) return;
+    var W = 640, H = 200, ml = 36, mr = 12, mt = 14, mb = 28, n = 30, pts = [], i;
+    for (i = n - 1; i >= 0; i--) { var d = dKey(-i), c = cnt(d); pts.push({ d: d, tot: c.tot, dn: c.dn, p: c.p }); }
+    function cx(j) { return ml + (W - ml - mr) * j / (n - 1); }
+    function cy(p) { return mt + (H - mt - mb) * (1 - p / 100); }
+    var g = '';
+    [0, 50, 100].forEach(function (v) { g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + cy(v) + '" y2="' + cy(v) + '" stroke="#2e2e2e" stroke-dasharray="3 4"/><text x="' + (ml - 6) + '" y="' + (cy(v) + 4) + '" text-anchor="end" fill="#a1a1aa" font-size="11">' + v + '%</text>'; });
+    var path = pts.map(function (p, j) { return (j ? 'L' : 'M') + cx(j).toFixed(1) + ' ' + cy(p.p).toFixed(1); }).join(' ');
+    var area = path + ' L' + cx(n - 1).toFixed(1) + ' ' + cy(0) + ' L' + cx(0).toFixed(1) + ' ' + cy(0) + ' Z';
+    var dots = '', lab = '';
+    pts.forEach(function (p, j) {
+      dots += '<circle cx="' + cx(j).toFixed(1) + '" cy="' + cy(p.p).toFixed(1) + '" r="' + (j === n - 1 ? 5.5 : 3.2) + '" fill="' + pcol(p.p) + '" stroke="#121212" stroke-width="1.2" opacity="' + (p.tot ? 1 : .35) + '"><title>' + p.d + ' · ' + p.p + '% (' + p.dn + '/' + p.tot + ')</title></circle>';
+      if (j % 5 === 4 || j === 0) lab += '<text x="' + cx(j).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#a1a1aa" font-size="11">' + p.d.slice(8) + '/' + p.d.slice(5, 7) + '</text>';
+    });
+    box.innerHTML = '<svg class="c2-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="منحنى الإنجاز لآخر 30 يوماً"><defs><linearGradient id="c2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc4a8" stop-opacity=".45"/><stop offset="1" stop-color="#5fc4a8" stop-opacity="0"/></linearGradient></defs>' + g + '<path d="' + area + '" fill="url(#c2g)"/><path d="' + path + '" fill="none" stroke="#5fc4a8" stroke-width="2.5" stroke-linejoin="round"/>' + dots + lab + '</svg>';
+    var wt = pts.filter(function (p) { return p.tot; }), avg = wt.length ? Math.round(wt.reduce(function (a, p) { return a + p.p; }, 0) / wt.length) : 0;
+    var full = wt.filter(function (p) { return p.p === 100; }).length, st = 0, j2 = n - 1;
+    if (!(pts[j2].tot && pts[j2].p === 100)) j2--;
+    while (j2 >= 0 && pts[j2].tot && pts[j2].p === 100) { st++; j2--; }
+    var sm = $('c2Sum'); if (sm) sm.innerHTML = '<span>المتوسط: <b>' + avg + '%</b></span><span>أيام مكتملة 100%: <b>' + full + '</b></span><span>سلسلة متتالية: <b>' + st + '</b> 🔥</span>';
+  }
+  function paintStats() {
+    ['prev', 'today', 'next'].forEach(function (k) {
+      var w = ch2Refs[k]; if (!w) return;
+      var c = cnt(w.getAttribute('data-d'));
+      w.style.setProperty('--p', c.p); w.style.setProperty('--c', pcol(c.p));
+      w.querySelector('.c2-pct').textContent = c.p + '%'; w.querySelector('.c2-cnt').textContent = c.dn + ' / ' + c.tot;
+    });
+    paintChart();
+  }
+  function renderCh2() {
+    var root = $('vCh2'); if (!root) return;
+    var oldRow = $('c2Row'), keepLeft = oldRow ? oldRow.scrollLeft : null;
+    ch2Today = iso(new Date()); ensureDay(ch2Today); ensureDay(dKey(1));
+    root.innerHTML = ''; root.setAttribute('dir', 'rtl'); ch2Refs = {};
+    root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: 'التحدي اليومي 🎯' }), h('p', { text: 'نظام مهام يومي ذكي · آخر 30 يوماً' })]));
+    root.appendChild(h('section', { class: 'gm-card c2-chartcard', style: 'margin:0 0 14px' }, [h('h3', { text: 'منحنى الإنجاز · آخر 30 يوماً' }), h('div', { class: 'c2-chart', id: 'c2Chart' }), h('div', { class: 'c2-sum', id: 'c2Sum' })]));
+    var row = h('div', { class: 'c2-row', id: 'c2Row' });
+    ['next', 'today', 'prev'].forEach(function (k) { row.appendChild(buildCard(k)); });   /* LTR row: tomorrow on the left, today in the middle, yesterday on the right */
+    root.appendChild(row); root.appendChild(buildFixed());
+    ['prev', 'today', 'next'].forEach(fillCard); paintStats();
+    if (keepLeft !== null) row.scrollLeft = keepLeft; else centerCard('today', false);
+    setTimeout(function () { if (keepLeft === null) centerCard(ch2Lit || 'today', false); }, 60);
+  }
+  setInterval(function () { if (tab === 'challenge' && ch2Today && iso(new Date()) !== ch2Today) renderCh2(); }, 60000);
+
+  /* ---------- Alpha tab: Telegram channel index -> subjects / sections / lectures ---------- */
+  function alphaClean(o) {
+    var out = { links: ['', ''], tree: [], hash: '', at: 0, sent: {}, u: 0, src: '' };
+    if (!o || typeof o !== 'object') return out;
+    if (Array.isArray(o.links)) for (var i = 0; i < 2; i++) out.links[i] = sTxt(o.links[i], 300);
+    out.hash = sTxt(o.hash, 40); out.at = +o.at || 0; out.u = +o.u || 0; out.src = o.src === 'manual' ? 'manual' : (o.src ? 'bot' : '');
+    if (o.sent && typeof o.sent === 'object') Object.keys(o.sent).slice(0, 1000).forEach(function (k) { if (+o.sent[k]) out.sent[k.slice(0, 300)] = +o.sent[k]; });
+    (Array.isArray(o.tree) ? o.tree : []).slice(0, 40).forEach(function (s) {
+      if (!s || typeof s.s !== 'string') return;
+      var ss = { s: s.s.slice(0, 120), secs: [] };
+      (Array.isArray(s.secs) ? s.secs : []).slice(0, 40).forEach(function (c) {
+        if (!c) return;
+        var cc = { n: sTxt(c.n, 120), ls: [] };
+        (Array.isArray(c.ls) ? c.ls : []).slice(0, 300).forEach(function (l) { if (l && typeof l.n === 'string' && l.n.trim()) cc.ls.push({ n: l.n.slice(0, 200), u: (typeof l.u === 'string' && /^https?:\/\//.test(l.u)) ? l.u.slice(0, 300) : '' }); });
+        if (cc.ls.length) ss.secs.push(cc);
+      });
+      if (ss.secs.length) out.tree.push(ss);
+    });
+    return out;
+  }
+  try { ALPHA = alphaClean(JSON.parse(localStorage.getItem(LS_ALPHA) || 'null')); } catch (e) {}
+  function alphaLocal() { try { localStorage.setItem(LS_ALPHA, JSON.stringify(ALPHA)); } catch (e) {} }
+  function alphaPersist() { ALPHA.u = Date.now(); alphaLocal(); save(); }
+  function alphaMerge(b) {
+    var nb = alphaClean(b);
+    var sent = Object.assign({}, nb.sent); Object.keys(ALPHA.sent).forEach(function (k) { sent[k] = Math.max(sent[k] || 0, ALPHA.sent[k]); });
+    if (nb.u > ALPHA.u) { ALPHA.links = nb.links; ALPHA.tree = nb.tree; ALPHA.hash = nb.hash; ALPHA.at = nb.at; ALPHA.src = nb.src; ALPHA.u = nb.u; }
+    ALPHA.sent = sent; alphaLocal();
+  }
+  function parseTme(u) { var m = /^https?:\/\/(?:t|telegram)\.me\/(?:c\/)?([A-Za-z0-9_]+)\/(\d+)/.exec(String(u || '').trim()); return m ? { ch: m[1], id: m[2] } : null; }
+  function hashStr(s) { var h1 = 5381; for (var i = 0; i < s.length; i++) h1 = ((h1 << 5) + h1 + s.charCodeAt(i)) | 0; return String(h1 >>> 0); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  function leadNum(s) {
+    s = String(s || ''); var m = /^[^\p{L}\p{N}]*([0-9٠-٩]+)/u.exec(s) || /(?:محاضر[ةه]|lecture|lec)\s*([0-9٠-٩]+)/i.exec(s);
+    return m ? +m[1].replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }) : null;
+  }
+  function htmlToLines(html) {
+    var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    var node = doc.querySelector('.js-message_text,.tgme_widget_message_text') || doc.body;
+    var lines = [], cur = { t: '', u: '' };
+    function nl() { if (cur.t.trim() || cur.u) lines.push({ t: cur.t.replace(/\s+/g, ' ').trim(), u: cur.u }); cur = { t: '', u: '' }; }
+    var BLOCK = /^(DIV|P|LI|UL|OL|BLOCKQUOTE|H[1-6]|TR)$/;
+    (function walk(n) {
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) cur.t += c.nodeValue.replace(/\u00a0/g, ' ');
+        else if (c.nodeType === 1) {
+          var tg = c.tagName; if (tg === 'BR') { nl(); continue; } if (tg === 'SCRIPT' || tg === 'STYLE') continue;
+          var isB = BLOCK.test(tg); if (isB) nl();
+          if (tg === 'A') { var hr = c.getAttribute('href') || ''; if (!cur.u && /^https?:\/\/(t|telegram)\.me\//i.test(hr)) cur.u = hr; }
+          walk(c); if (isB) nl();
+        }
+      }
+    })(node);
+    nl();
+    lines.forEach(function (l) { if (!l.u) { var m = /https?:\/\/(?:t|telegram)\.me\/[^\s)\]]+/.exec(l.t); if (m) { l.u = m[0]; l.t = l.t.replace(m[0], '').trim(); } } });
+    return lines;
+  }
+  var BUL_RE = /^[\s\u200e\u200f]*(?:[0-9٠-٩]+\s*[-.)\]:،–—]|[•▪▫◾◽●○◦‣⁃✦✧➤►▶➡🔹🔸🔺🔻📄📃📑📝📎✅☑✔]|[-–—*]\s)/u;
+  var LEC_RE = /^[\s\u200e\u200f]*(?:محاضر[ةه]|المحاضر[ةه]|lecture|lec|lect)(?![\p{L}])/iu;
+  var SUBJ_RE = /^[\s\u200e\u200f]*(?:📚|📖|مادة|ماده)/u;
+  function isLec(l) { return !!l.u || BUL_RE.test(l.t) || LEC_RE.test(l.t); }
+  function lecName(t) { return t.replace(/^[\s\u200e\u200f]*[^\p{L}\p{N}]*/u, '').replace(/[\s:：]+$/, '').trim(); }
+  function headName(t) { return t.replace(/^[\s\u200e\u200f]*[^\p{L}\p{N}]*/u, '').replace(/^(?:مادة|ماده)\s+/, '').replace(/[\s:：]+$/, '').trim(); }
+  function buildTree(lines) {
+    var tree = [], subj = null, sec = null, L2 = lines.filter(function (l) { return l.t || l.u; });
+    for (var i = 0; i < L2.length; i++) {
+      var l = L2[i];
+      if (isLec(l)) {
+        var nm = lecName(l.t); if (!nm) continue;
+        if (!subj) { subj = { s: 'عام', secs: [] }; tree.push(subj); }
+        if (!sec) { sec = { n: '', ls: [] }; subj.secs.push(sec); }
+        sec.ls.push({ n: nm, u: l.u || '' }); continue;
+      }
+      var title = headName(l.t); if (!title) continue;
+      var nx = L2[i + 1], nextLec = !!(nx && isLec(nx));
+      if (SUBJ_RE.test(l.t) || !nextLec || !subj) { subj = { s: title, secs: [] }; tree.push(subj); sec = null; }
+      else { sec = { n: title, ls: [] }; subj.secs.push(sec); }
+    }
+    tree.forEach(function (s) { s.secs = s.secs.filter(function (c) { return c.ls.length; }); });
+    return tree.filter(function (s) { return s.secs.length; });
+  }
+  function botCall(payload, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ctl ? setTimeout(function () { ctl.abort(); }, ms || 90000) : null;
+    return fetch(cloudCfg.url + '/functions/v1/telegram_bot', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cloudCfg.key, Authorization: 'Bearer ' + cloudCfg.key }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) throw new Error((j && (j.error || j.message)) || ('HTTP ' + r.status)); return j || { ok: true, raw: t }; }); })
+      .then(function (j) { clearTimeout(to); return j; }, function (e) { clearTimeout(to); throw e; });
+  }
+  function fetchIndexHtml(ls) {
+    return botCall({ action: 'fetch_index', links: ls }, 30000).then(function (j) {
+      var ms = j && (j.messages || j.items); if (!Array.isArray(ms) || !ms.length) throw new Error('الدالة لم تُرجع رسائل');
+      return ms.map(function (m) { return typeof m === 'string' ? m : (m.html || m.text || ''); }).filter(Boolean);
+    }).catch(function (e1) {
+      return Promise.all(ls.map(function (u) { var p = parseTme(u); return fetch('https://t.me/' + p.ch + '/' + p.id + '?embed=1&mode=tme').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); }))
+        .catch(function () { throw new Error('تعذّرت قراءة القناة تلقائياً (' + ((e1 && e1.message) || '') + ') — أضف action: fetch_index لدالة telegram_bot (الكود أسفل) أو استخدم اللصق اليدوي'); });
+    });
+  }
+  var alphaBusy = false, alphaMsg = '', alphaFail = 0;
+  function alphaStatText() {
+    var t = ALPHA.at ? new Date(ALPHA.at).toLocaleString(S.lang === 'en' ? 'en' : 'ar') : '—';
+    return (alphaMsg ? alphaMsg + ' · ' : '') + 'آخر تحديث للفهرس: ' + t + (ALPHA.src === 'manual' ? ' (يدوي)' : '');
+  }
+  function paintAlphaStatus() { var e = document.getElementById('alStat'); if (e) e.textContent = alphaStatText(); }
+  function alphaApply(tree, src) {
+    var hs = hashStr(JSON.stringify(tree)), changed = hs !== ALPHA.hash;
+    ALPHA.at = Date.now(); ALPHA.src = src;
+    if (changed) { ALPHA.tree = tree; ALPHA.hash = hs; }
+    alphaPersist(); return changed;
+  }
+  function alphaRefresh(silent) {
+    if (alphaBusy) return Promise.resolve();
+    var ls = ALPHA.links.filter(function (u) { return parseTme(u); });
+    if (!ls.length) { if (!silent) toast('احفظ رابط رسالة فهرس واحدة على الأقل أولاً'); return Promise.resolve(); }
+    alphaBusy = true; alphaMsg = '⏳ جارٍ القراءة…'; paintAlphaStatus();
+    return fetchIndexHtml(ls).then(function (htmls) {
+      var lines = []; htmls.forEach(function (x) { lines = lines.concat(htmlToLines(x)); });
+      var tree = buildTree(lines); if (!tree.length) throw new Error('لم يُعثر على محاضرات في الرسالة');
+      var ch = alphaApply(tree, 'bot'); alphaFail = 0;
+      alphaMsg = ch ? '✅ تم تحديث الفهرس' : '✅ الفهرس محدّث (بلا تغيير)';
+      if (ch && !silent) toast('✓ تم تحديث شجرة المواد من القناة');
+    }).catch(function (e) { alphaFail++; alphaMsg = '⚠️ ' + ((e && e.message) || e); })
+      .then(function () { alphaBusy = false; if (tab === 'alpha') renderStudyView(); });
+  }
+  function alphaSend(sub, sec, lec, btn) {
+    btn.disabled = true; btn.textContent = '⏳ جارٍ الإرسال…';
+    botCall({ action: 'add_lecture', source: 'alpha', pdf_url: lec.u, url: lec.u, link: lec.u, subject: sub.s, section: sec.n, doc: sec.n, lecture: lec.n }, 120000).then(function (j) {
+      if (j && j.ok === false) throw new Error(j.error || 'فشل');
+      ALPHA.sent[lec.u] = Date.now(); alphaPersist(); btn.disabled = false; btn.textContent = '✅ أُرسلت · ↻ إعادة'; toast('✓ أُرسلت إلى البوت: ' + lec.n);
+    }, function (e) { btn.disabled = false; btn.textContent = '➕ إرسال للبوت'; toast('✗ ' + ((e && e.message) || 'تعذّر الإرسال'), 6000); });
+  }
+  function matchSubject(name) {
+    var n = norm(name), best = null;
+    S.study.subjects.forEach(function (s) { var a = norm(s.name.ar), b = norm(s.name.en); if (!best && n && (a === n || b === n)) best = s; });
+    if (!best && n.length >= 3) S.study.subjects.forEach(function (s) { var a = norm(s.name.ar), b = norm(s.name.en); if (!best && ((a.length >= 3 && (a.indexOf(n) > -1 || n.indexOf(a) > -1)) || (b.length >= 3 && (b.indexOf(n) > -1 || n.indexOf(b) > -1)))) best = s; });
+    return best;
+  }
+  function matchLecture(s, lc, sec) {
+    var n = norm(lc.n), hit = null, how = '';
+    s.lectures.forEach(function (l) { if (!hit && norm(l.name) === n) { hit = l; how = 'eq'; } });
+    var num = leadNum(lc.n);
+    if (!hit && num !== null) {
+      var cand = s.lectures.filter(function (l) { return leadNum(l.name) === num && (!l.doc || norm(l.doc) === norm(sec.n) || !sec.n); });
+      if (cand.length === 1) { hit = cand[0]; how = 'num'; }
+    }
+    if (!hit && n.length >= 6) s.lectures.forEach(function (l) { var m = norm(l.name); if (!hit && m.length >= 6 && (m.indexOf(n) > -1 || n.indexOf(m) > -1)) { hit = l; how = 'inc'; } });
+    return hit ? { l: hit, how: how } : null;
+  }
+  function alphaSync() {
+    var st = { ren: 0, doc: 0, miss: 0, nosub: 0 };
+    ALPHA.tree.forEach(function (a) {
+      var s = matchSubject(a.s); if (!s) { st.nosub++; return; }
+      a.secs.forEach(function (c) {
+        c.ls.forEach(function (lc) {
+          var m = matchLecture(s, lc, c);
+          if (!m) { if (lc.u) st.miss++; return; }
+          var l = m.l;
+          if (c.n && l.doc !== c.n.slice(0, 80)) { l.doc = c.n.slice(0, 80); st.doc++; }
+          if (m.how !== 'eq' && l.name !== lc.n.slice(0, 140)) { l.name = lc.n.slice(0, 140); st.ren++; }
+        });
+      });
+    });
+    save();
+    toast('✓ تمت المزامنة · أقسام: ' + st.doc + ' · أسماء: ' + st.ren + (st.miss ? ' · ' + st.miss + ' محاضرة ستُنشأ عبر البوت' : '') + (st.nosub ? ' · ' + st.nosub + ' مادة غير مطابقة' : ''), 6000);
+    renderStudyView();
+  }
+  function renderAlpha() {
+    var root = $('vAlpha'); if (!root) return;
+    root.innerHTML = ''; root.setAttribute('dir', 'rtl');
+    root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: 'ألفا 🅰️' }), h('p', { text: 'مزامنة فهرس القناة العامة وإرسال المحاضرات للبوت' })]));
+    var card = h('section', { class: 'gm-card', style: 'margin:0 0 14px' });
+    card.appendChild(h('h3', { text: '🔗 رابطا رسالتي الفهرس المثبتتين' }));
+    var i1 = h('input', { class: 'gm-in', type: 'url', placeholder: 'https://t.me/اسم_القناة/123', dir: 'ltr', 'aria-label': 'رابط رسالة الفهرس 1' }), i2 = h('input', { class: 'gm-in', type: 'url', placeholder: 'https://t.me/اسم_القناة/456', dir: 'ltr', 'aria-label': 'رابط رسالة الفهرس 2' });
+    i1.value = ALPHA.links[0]; i2.value = ALPHA.links[1];
+    card.appendChild(h('div', { class: 'al-links' }, [i1, i2]));
+    var save1 = h('button', { class: 'btn qb', text: '💾 حفظ الروابط وقراءة الفهرس' }), rf = h('button', { class: 'btn', text: '🔄 قراءة الآن' }), sy = h('button', { class: 'btn', text: '🔁 مزامنة الأسماء والأقسام مع الموقع' });
+    save1.addEventListener('click', function () {
+      var a = i1.value.trim(), b = i2.value.trim();
+      if ((a && !parseTme(a)) || (b && !parseTme(b))) { toast('✗ الرابط يجب أن يكون بصيغة https://t.me/اسم_القناة/رقم_الرسالة', 5000); return; }
+      ALPHA.links = [a, b]; alphaPersist(); toast('✓ حُفظت الروابط'); alphaRefresh(false);
+    });
+    rf.addEventListener('click', function () { alphaRefresh(false); });
+    sy.addEventListener('click', alphaSync);
+    card.appendChild(h('div', { class: 'ai-acts' }, [save1, rf, sy]));
+    card.appendChild(h('div', { class: 'mz-mini', id: 'alStat', role: 'status', text: alphaStatText() }));
+    card.appendChild(h('div', { class: 'mz-mini', text: 'يُحدَّث الفهرس تلقائياً كل 5 دقائق أثناء فتح الموقع، والمزامنة مع الموقع لا تحذف أي بطاقة.' }));
+    root.appendChild(card);
+    if (!ALPHA.tree.length) root.appendChild(h('div', { class: 'gm-card c2-empty', style: 'margin:0 0 14px', text: 'لا يوجد فهرس بعد. احفظ الروابط ثم اضغط «قراءة الآن» أو الصق الرسالة يدوياً أسفل الصفحة.' }));
+    ALPHA.tree.forEach(function (sub) {
+      var total = 0, posted = 0; sub.secs.forEach(function (c) { c.ls.forEach(function (l) { total++; if (l.u) posted++; }); });
+      var sc = h('section', { class: 'gm-card', style: 'margin:0 0 14px' });
+      sc.appendChild(h('h3', { text: '📚 ' + sub.s + ' · ' + posted + '/' + total }));
+      sub.secs.forEach(function (c) {
+        var box = h('div', { class: 'al-sec' });
+        if (c.n) box.appendChild(h('b', { dir: 'auto', text: c.n }));
+        c.ls.forEach(function (lc) {
+          var row = h('div', { class: 'al-row' }, [h('span', { class: 'al-n', dir: 'auto', text: lc.n })]);
+          if (lc.u) {
+            var b = h('button', { class: 'btn qb', text: ALPHA.sent[lc.u] ? '✅ أُرسلت · ↻ إعادة' : '➕ إرسال للبوت' });
+            b.addEventListener('click', function () { alphaSend(sub, c, lc, b); }); row.appendChild(b);
+          } else row.appendChild(h('span', { class: 'al-badge', text: '⏳ لم تنزل بعد' }));
+          box.appendChild(row);
+        });
+        sc.appendChild(box);
+      });
+      root.appendChild(sc);
+    });
+    var det = h('details', { style: 'margin:0 0 14px' }, [h('summary', { text: '📋 لصق رسالة الفهرس يدوياً (إن تعذّرت القراءة التلقائية)' })]);
+    var paste = h('div', { class: 'al-paste', contenteditable: 'true', dir: 'auto', 'aria-label': 'الصق رسالة الفهرس مع الروابط' });
+    var pb = h('button', { class: 'btn qb', text: 'تحليل المنسوخ' });
+    pb.addEventListener('click', function () {
+      var tree = buildTree(htmlToLines(paste.innerHTML)); if (!tree.length) { toast('✗ لم يُعثر على محاضرات في النص الملصق', 5000); return; }
+      alphaApply(tree, 'manual'); alphaMsg = '✅ تم تحليل الفهرس المنسوخ'; renderStudyView();
+    });
+    det.appendChild(h('div', { class: 'mz-mini', text: 'انسخ الرسالة المثبتة من تيليجرام (بما فيها الروابط) والصقها هنا.' })); det.appendChild(paste); det.appendChild(h('div', { class: 'ai-acts', style: 'margin-top:8px' }, [pb]));
+    root.appendChild(det);
+    var code = [
+      '// داخل Edge Function: telegram_bot (قبل معالجة تحديثات تيليجرام)',
+      "const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };",
+      "if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });",
+      'const body = await req.clone().json().catch(() => ({}));',
+      "if (body.action === 'fetch_index') {",
+      '  const messages = [];',
+      '  for (const u of body.links ?? []) {',
+      '    const m = /t\\.me\\/(?:c\\/)?(\\w+)\\/(\\d+)/.exec(u); if (!m) continue;',
+      '    const r = await fetch(`https://t.me/${m[1]}/${m[2]}?embed=1&mode=tme`);',
+      '    messages.push({ url: u, html: await r.text() });',
+      '  }',
+      "  return new Response(JSON.stringify({ ok: true, messages }), { headers: { ...cors, 'Content-Type': 'application/json' } });",
+      '}',
+      "if (body.action === 'add_lecture') {",
+      '  // body.pdf_url (رابط رسالة الـ PDF) · body.subject · body.section · body.lecture',
+      '  // اسحب الـ PDF ثم أضِف البطاقات في مادتها وقسمها كما يفعل البوت الآن',
+      '}'
+    ].join('\n');
+    var det2 = h('details', { style: 'margin:0 0 14px' }, [h('summary', { text: '🧩 ما تحتاجه دالة البوت (telegram_bot) ليعمل هذا التبويب' }), h('pre', { class: 'al-pre', text: code })]);
+    root.appendChild(det2);
+  }
+  setInterval(function () { if (!document.hidden && alphaFail < 3 && ALPHA.src !== 'manual' && ALPHA.links.some(parseTme)) alphaRefresh(true); }, 300000);
+
+  /* ---------- floating sidebar (☰) ---------- */
+  function tabLabel(id) {
+    var t = X();
+    return id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : id === 'fin' ? '$' : id === 'alpha' ? (S.lang === 'ar' ? 'ألفا 🅰️' : 'Alpha 🅰️') : (subById(id) ? subById(id).name[S.lang] : id);
+  }
+  function closeDrawer(viaPop) {
+    var d = document.querySelector('.sb-drawer'); if (!d) return;
+    d.remove(); document.removeEventListener('keydown', drawerKey, true);
+    if (!viaPop && history.state && history.state.dr) { try { history.back(); } catch (e) {} }
+  }
+  function drawerKey(e) { if (e.key === 'Escape') closeDrawer(false); }
+  function openDrawer() {
+    if (document.querySelector('.sb-drawer')) return;
+    var box = h('div', { class: 'sb-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'القائمة' }), back = h('div', { class: 'sb-back' }), pan = h('nav', { class: 'sb-pan', dir: 'rtl' });
+    back.addEventListener('click', function () { closeDrawer(false); });
+    var x = h('button', { class: 'c2-x', text: '✕' }); x.style.display = 'inline-block'; x.addEventListener('click', function () { closeDrawer(false); });
+    pan.appendChild(h('div', { class: 'sb-h' }, [h('b', { text: '☰ القائمة' }), x]));
+    function item(id) {
+      var b = h('button', { class: 'sb-it', text: tabLabel(id) }); if (id === tab) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', function () { closeDrawer(true); setTimeout(function () { goTab(id, false); }, 40); });
+      return b;
+    }
+    pan.appendChild(h('div', { class: 'sb-g', text: 'التبويبات الرئيسية' }));
+    ['challenge', 'daily', 'overview', 'alpha', 'gemini', 'german', 'fin'].forEach(function (id) { pan.appendChild(item(id)); });
+    pan.appendChild(h('div', { class: 'sb-g', text: 'المواد الدراسية' }));
+    S.study.subjects.forEach(function (s) { pan.appendChild(item(s.id)); });
+    box.appendChild(back); box.appendChild(pan);
+    try { history.pushState({ tab: tab, dr: 1 }, '', '#' + tab); } catch (e) {}
+    document.addEventListener('keydown', drawerKey, true);
+    document.body.appendChild(box);
+  }
+
+  /* ---------- scroll memory per tab / subject + History API ---------- */
+  var scrMem = {}, userMoved = false;
+  try { scrMem = JSON.parse(sessionStorage.getItem(LS_SCR) || '{}') || {}; } catch (e) { scrMem = {}; }
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { userMoved = true; }, { capture: true, passive: true }); });
+  function saveScr() { if (!tab) return; scrMem[tab] = Math.round(SG.y()); try { sessionStorage.setItem(LS_SCR, JSON.stringify(scrMem)); } catch (e) {} }
+  function restoreScr(id) {
+    var y = scrMem[id] || 0; userMoved = false;
+    window.scrollTo(0, y);
+    [60, 200, 500].forEach(function (ms) { setTimeout(function () { if (tab === id && !userMoved && !SG.locked() && Math.abs(window.pageYOffset - y) > 2) window.scrollTo(0, y); }, ms); });
+  }
+  function goTab(id, pop) {
+    if (tabIds().indexOf(id) < 0) id = 'challenge';
+    if (id === tab) return;
+    saveScr();
+    tab = id; edit = null; curLec = null;
+    if (!pop) {
+      var rep = !!(history.state && history.state.dr);
+      try { (rep ? history.replaceState : history.pushState).call(history, { tab: id }, '', '#' + id); } catch (e) { try { location.hash = id; } catch (e2) {} }
+    }
+    renderTab(); restoreScr(id);
+  }
+  window.addEventListener('popstate', function (e) {
+    if (document.querySelector('.sb-drawer')) { closeDrawer(true); return; }
+    var x = (e.state && e.state.tab) || tabFromHash();
+    if (x !== tab) goTab(x, true);
+    try { window.dispatchEvent(new Event('hashchange')); } catch (e2) {}   /* lets open popups that listen to hashchange close */
+  });
+  window.addEventListener('pagehide', saveScr);
+  function v30Init() {
+    try { history.replaceState({ tab: tab }, '', '#' + tab); } catch (e) {}
+    restoreScr(tab);
+    var fab = h('button', { class: 'sb-fab', id: 'sbFab', 'aria-label': 'القائمة الجانبية', title: 'القائمة', text: '☰' });
+    fab.addEventListener('click', openDrawer); document.body.appendChild(fab);
+    setTimeout(function () { if (ALPHA.links.some(parseTme) && ALPHA.src !== 'manual') alphaRefresh(true); }, 5000);
+  }
+  /* ===== end v30 ===== */
+
   build();
   tab = tabFromHash();
   renderTab();
-  window.scrollTo(0, 0);
+  v30Init();
 
   /* ----- explicit save, backup file export / import, IndexedDB restore ----- */
   $('qSave').addEventListener('click', function () {
@@ -6307,6 +6915,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (st.DE) DE = deClean(st.DE);
     if (st.GS && typeof st.GS === 'object') gsLoad(st.GS); else if (st.TGS && typeof st.TGS === 'object') gsLoad(st.TGS);   /* TGS = key settings in snapshots made by earlier versions */
     if (st.D) DAILY = dailyMerge(DAILY, st.D);
+    if (st.T3) t30Merge(st.T3); if (st.AL) alphaMerge(st.AL);
     if (st.F) finRestore(st.F, 'merge');
     todayIdx = calcToday(S.start); save(); deSave(); gsPersist(); dailyStore(); build(); centerOn(todayIdx, false); renderTab();
     toast('♻️ ' + (S.lang === 'en' ? 'Your data was restored from the browser database (IndexedDB)' : 'استُعيدت بياناتك من قاعدة بيانات المتصفح (IndexedDB)'), 5000);
