@@ -200,6 +200,13 @@ body:has(.map-bar) .sb-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .al-ok{border-color:rgba(52,211,153,.6);color:#34d399}
 .al-links{display:grid;gap:8px}
 .al-pre{direction:ltr;text-align:left;font:11.5px/1.5 monospace;white-space:pre;overflow:auto;background:#121212;border:1px solid #2e2e2e;border-radius:8px;padding:10px;margin:6px 0 0}
+.al-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.al-head>h3{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.al-sec .al-head>b{flex:1 1 140px;min-width:0;color:#7fd8c0;font-size:.9rem;overflow-wrap:anywhere}
+.al-head+.al-row{border-top:0}
+.al-tools{display:inline-flex;flex-wrap:wrap;gap:6px}
+.al-ic{padding:4px 9px;min-height:0;font-size:.82rem;line-height:1.3}
+.al-edit{display:grid;gap:6px;border:1px dashed #7fd8c0;border-radius:10px;padding:8px;background:#1e1e20;margin:4px 0}
 .al-paste{min-height:90px;border:1px dashed #3a3a3e;border-radius:10px;padding:8px;overflow:auto;background:#27272a;color:#e4e4e7}
 #vAlpha details{border:1px solid #2e2e2e;border-radius:10px;padding:8px 10px}
 #vAlpha summary{cursor:pointer;color:#7fd8c0}
@@ -6317,7 +6324,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   /* ===== v30: floating sidebar, scroll memory + History API, 30-day task system, Alpha tab ===== */
   var LS_T30 = 'dwp-tasks30-v1', LS_ALPHA = 'dwp-alpha-v1', LS_SCR = 'dwp-scroll-v1';
   var T30 = { fixed: [], days: {}, fu: 0 };
-  var ALPHA = { links: ['', ''], tree: [], hash: '', at: 0, sent: {}, u: 0, src: '' };
+  var ALPHA = { links: ['', ''], tree: [], hash: '', at: 0, sent: {}, u: 0, src: '', del: [] };
   function sTxt(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
 
   /* ---------- 30-day task store (separate keys: tasks30 in admin_main; the old 40-day data is kept untouched) ---------- */
@@ -6551,23 +6558,31 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   setInterval(function () { if (tab === 'challenge' && ch2Today && iso(new Date()) !== ch2Today) renderCh2(); }, 60000);
 
   /* ---------- Alpha tab: Telegram channel index -> subjects / sections / lectures ---------- */
+  function alFlags(src, dst) {
+    if (typeof src.k === 'string' && src.k) dst.k = src.k.slice(0, 400);
+    if (src.m) dst.m = 1;
+    if (src.e) dst.e = 1;
+    return dst;
+  }
   function alphaClean(o) {
-    var out = { links: ['', ''], tree: [], hash: '', at: 0, sent: {}, u: 0, src: '' };
+    var out = { links: ['', ''], tree: [], hash: '', at: 0, sent: {}, u: 0, src: '', del: [] };
     if (!o || typeof o !== 'object') return out;
     if (Array.isArray(o.links)) for (var i = 0; i < 2; i++) out.links[i] = sTxt(o.links[i], 300);
     out.hash = sTxt(o.hash, 40); out.at = +o.at || 0; out.u = +o.u || 0; out.src = o.src === 'manual' ? 'manual' : (o.src ? 'bot' : '');
     if (o.sent && typeof o.sent === 'object') Object.keys(o.sent).slice(0, 1000).forEach(function (k) { if (+o.sent[k]) out.sent[k.slice(0, 300)] = +o.sent[k]; });
+    if (Array.isArray(o.del)) out.del = o.del.slice(0, 2000).filter(function (x) { return typeof x === 'string' && x; }).map(function (x) { return x.slice(0, 400); });
     (Array.isArray(o.tree) ? o.tree : []).slice(0, 40).forEach(function (s) {
-      if (!s || typeof s.s !== 'string') return;
-      var ss = { s: s.s.slice(0, 120), secs: [] };
+      if (!s || typeof s.s !== 'string' || !s.s.trim()) return;
+      var ss = alFlags(s, { s: s.s.slice(0, 120), secs: [] });
       (Array.isArray(s.secs) ? s.secs : []).slice(0, 40).forEach(function (c) {
         if (!c) return;
-        var cc = { n: sTxt(c.n, 120), ls: [] };
-        (Array.isArray(c.ls) ? c.ls : []).slice(0, 300).forEach(function (l) { if (l && typeof l.n === 'string' && l.n.trim()) cc.ls.push({ n: l.n.slice(0, 200), u: (typeof l.u === 'string' && /^https?:\/\//.test(l.u)) ? l.u.slice(0, 300) : '' }); });
-        if (cc.ls.length) ss.secs.push(cc);
+        var cc = alFlags(c, { n: sTxt(c.n, 120), ls: [] });
+        (Array.isArray(c.ls) ? c.ls : []).slice(0, 300).forEach(function (l) { if (l && typeof l.n === 'string' && l.n.trim()) cc.ls.push(alFlags(l, { n: l.n.slice(0, 200), u: (typeof l.u === 'string' && /^https?:\/\//.test(l.u)) ? l.u.slice(0, 300) : '' })); });
+        if (cc.ls.length || cc.m) ss.secs.push(cc);
       });
-      if (ss.secs.length) out.tree.push(ss);
+      if (ss.secs.length || ss.m) out.tree.push(ss);
     });
+    alAssignKeys(out.tree);
     return out;
   }
   try { ALPHA = alphaClean(JSON.parse(localStorage.getItem(LS_ALPHA) || 'null')); } catch (e) {}
@@ -6576,7 +6591,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   function alphaMerge(b) {
     var nb = alphaClean(b);
     var sent = Object.assign({}, nb.sent); Object.keys(ALPHA.sent).forEach(function (k) { sent[k] = Math.max(sent[k] || 0, ALPHA.sent[k]); });
-    if (nb.u > ALPHA.u) { ALPHA.links = nb.links; ALPHA.tree = nb.tree; ALPHA.hash = nb.hash; ALPHA.at = nb.at; ALPHA.src = nb.src; ALPHA.u = nb.u; }
+    if (nb.u > ALPHA.u) { ALPHA.links = nb.links; ALPHA.tree = nb.tree; ALPHA.hash = nb.hash; ALPHA.at = nb.at; ALPHA.src = nb.src; ALPHA.u = nb.u; ALPHA.del = nb.del; }
     ALPHA.sent = sent; alphaLocal();
   }
   function parseTme(u) { var m = /^https?:\/\/(?:t|telegram)\.me\/(?:c\/)?([A-Za-z0-9_]+)\/(\d+)/.exec(String(u || '').trim()); return m ? { ch: m[1], id: m[2] } : null; }
@@ -6633,20 +6648,38 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function botCall(payload, ms) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ctl ? setTimeout(function () { ctl.abort(); }, ms || 90000) : null;
-    return fetch(cloudCfg.url + '/functions/v1/telegram_bot', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': cloudCfg.key, 'Authorization': 'Bearer ' + cloudCfg.key }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+    return fetch(cloudCfg.url + '/functions/v1/telegram_bot', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cloudCfg.key, Authorization: 'Bearer ' + cloudCfg.key }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) throw new Error((j && (j.error || j.message)) || ('HTTP ' + r.status)); return j || { ok: true, raw: t }; }); })
       .then(function (j) { clearTimeout(to); return j; }, function (e) { clearTimeout(to); throw e; });
   }
- function fetchIndexHtml(ls) {
-  return Promise.all(ls.map(function (u) {
-    var p = parseTme(u);
-    var targetUrl = 'https://t.me' + p.ch + '/' + p.id + '?embed=1&mode=tme';
-    return fetch('https://allorigins.win' + encodeURIComponent(targetUrl))
-      .then(function (r) { if (!r.ok) throw new Error('p1'); return r.text(); })
-      .catch(function () {
-        return fetch('https://corsproxy.io?' + encodeURIComponent(targetUrl))
-          .then(function (r) { if (!r.ok) throw new Error('p2'); return r.text(); });
-      });
+  /* قراءة فهرس القناة العامة مباشرة من المتصفح عبر وسيط CORS مجاني (دون الاعتماد على Edge Function) */
+  var ALPHA_PROXIES = [
+    function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
+    function (u) { return 'https://corsproxy.io/?' + encodeURIComponent(u); }
+  ];
+  function fetchTxt(url, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+    return fetch(url, { signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (t) { clearTimeout(to); return t; }, function (e) { clearTimeout(to); throw e; });
+  }
+  function fetchEmbedHtml(p) {
+    var target = 'https://t.me/' + p.ch + '/' + p.id + '?embed=1&mode=tme&_=' + Date.now(), i = 0, lastErr = null;
+    function next() {
+      if (i >= ALPHA_PROXIES.length) return Promise.reject(lastErr || new Error('تعذّر الاتصال بالوسيط'));
+      return fetchTxt(ALPHA_PROXIES[i++](target), 20000).then(function (t) {
+        if (t.indexOf('tgme_widget_message_text') < 0) throw new Error('الرد لا يحتوي نص الرسالة');
+        return t;
+      }).catch(function (e) { lastErr = e; return next(); });
+    }
+    return next();
+  }
+  function fetchIndexHtml(ls) {
+    return Promise.all(ls.map(function (u) {
+      var p = parseTme(u);
+      return fetchEmbedHtml(p).catch(function (e) { throw new Error('تعذّرت قراءة ' + u + ' (' + ((e && e.message) || '') + ') — جرّب لاحقاً أو استخدم اللصق اليدوي'); });
+    }));
   }
   var alphaBusy = false, alphaMsg = '', alphaFail = 0;
   function alphaStatText() {
@@ -6654,10 +6687,49 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     return (alphaMsg ? alphaMsg + ' · ' : '') + 'آخر تحديث للفهرس: ' + t + (ALPHA.src === 'manual' ? ' (يدوي)' : '');
   }
   function paintAlphaStatus() { var e = document.getElementById('alStat'); if (e) e.textContent = alphaStatText(); }
+  /* مفاتيح ثابتة تربط عقدة الشجرة بأصلها في الفهرس (حتى لو غيّر المستخدم اسمها) */
+  function alKS(n) { return 's:' + norm(n); }
+  function alKC(ks, n) { return 'c:' + ks + '|' + norm(n); }
+  function alKL(kc, n, u) { return (u ? ['u:' + u] : []).concat(['l:' + kc + '|' + norm(n)]); }
+  function alAssignKeys(tree) {
+    tree.forEach(function (s) {
+      if (!s.m && !s.k) s.k = alKS(s.s);
+      s.secs.forEach(function (c) {
+        if (!c.m && !c.k && s.k) c.k = alKC(s.k, c.n);
+        c.ls.forEach(function (l) { if (!l.m && !l.k && c.k) l.k = alKL(c.k, l.n, l.u)[0]; });
+      });
+    });
+  }
+  /* يدمج الفهرس المقروء حديثاً في شجرة المستخدم دون المساس بتعديلاته: المحذوف (del) لا يعود، والمعدَّل (e) والمضاف يدوياً (m) يبقيان */
+  function alphaMergeTree(cur, fresh, del) {
+    var dset = {}, seen = []; del.forEach(function (k) { dset[k] = 1; });
+    fresh.forEach(function (fs) {
+      var ks = alKS(fs.s); if (dset[ks]) return;
+      var sub = null; cur.forEach(function (x) { if (!sub && x.k === ks) sub = x; });
+      if (!sub) { if (cur.length >= 40) return; sub = { s: fs.s, secs: [], k: ks }; cur.push(sub); }
+      fs.secs.forEach(function (fc) {
+        var kc = alKC(ks, fc.n); if (dset[kc]) return;
+        var sec = null; sub.secs.forEach(function (x) { if (!sec && x.k === kc) sec = x; });
+        if (!sec) { if (sub.secs.length >= 40) return; sec = { n: fc.n, ls: [], k: kc }; sub.secs.push(sec); }
+        fc.ls.forEach(function (fl) {
+          var keys = alKL(kc, fl.n, fl.u); if (keys.some(function (k) { return dset[k]; })) return;
+          var lec = null; sec.ls.forEach(function (x) { if (!lec && x.k && keys.indexOf(x.k) > -1 && seen.indexOf(x) < 0) lec = x; });
+          if (!lec) { if (sec.ls.length >= 300) return; lec = { n: fl.n, u: fl.u, k: keys[0] }; sec.ls.push(lec); }
+          else { if (!lec.e) { lec.n = fl.n; lec.u = fl.u; } lec.k = keys[0]; }
+          seen.push(lec);
+        });
+      });
+    });
+    cur.forEach(function (sub) {
+      sub.secs.forEach(function (sec) { sec.ls = sec.ls.filter(function (l) { return l.m || l.e || seen.indexOf(l) > -1; }); });
+      sub.secs = sub.secs.filter(function (sec) { return sec.m || sec.ls.length; });
+    });
+    for (var i = cur.length - 1; i >= 0; i--) if (!cur[i].m && !cur[i].secs.length) cur.splice(i, 1);
+  }
   function alphaApply(tree, src) {
     var hs = hashStr(JSON.stringify(tree)), changed = hs !== ALPHA.hash;
     ALPHA.at = Date.now(); ALPHA.src = src;
-    if (changed) { ALPHA.tree = tree; ALPHA.hash = hs; }
+    if (changed) { alphaMergeTree(ALPHA.tree, tree, ALPHA.del); ALPHA.hash = hs; }
     alphaPersist(); return changed;
   }
   function alphaRefresh(silent) {
@@ -6672,7 +6744,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       alphaMsg = ch ? '✅ تم تحديث الفهرس' : '✅ الفهرس محدّث (بلا تغيير)';
       if (ch && !silent) toast('✓ تم تحديث شجرة المواد من القناة');
     }).catch(function (e) { alphaFail++; alphaMsg = '⚠️ ' + ((e && e.message) || e); })
-      .then(function () { alphaBusy = false; if (tab === 'alpha') renderStudyView(); });
+      .then(function () { alphaBusy = false; if (tab === 'alpha') { var vr = $('vAlpha'); if (vr && vr.querySelector('.al-edit')) paintAlphaStatus(); else renderStudyView(); } });
   }
   function alphaSend(sub, sec, lec, btn) {
     btn.disabled = true; btn.textContent = '⏳ جارٍ الإرسال…';
@@ -6737,20 +6809,115 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     card.appendChild(h('div', { class: 'mz-mini', id: 'alStat', role: 'status', text: alphaStatText() }));
     card.appendChild(h('div', { class: 'mz-mini', text: 'يُحدَّث الفهرس تلقائياً كل 5 دقائق أثناء فتح الموقع، والمزامنة مع الموقع لا تحذف أي بطاقة.' }));
     root.appendChild(card);
+    /* ---- إدارة الشجرة: حذف 🗑️ / تعديل ✏️ / إضافة ➕ (تُحفظ في السحابة وتبقى عند إعادة قراءة الفهرس) ---- */
+    function alBtn(text, title) { return h('button', { class: 'btn al-ic', text: text, title: title, 'aria-label': title }); }
+    function alWarn(m) { toast('✗ ' + m, 4000); return false; }
+    function alDone() {
+      /* إزالة الأقسام والمواد المستوردة التي أصبحت فارغة بعد الحذف (المضافة يدوياً تبقى) */
+      ALPHA.tree.forEach(function (s) { s.secs = s.secs.filter(function (c) { return c.m || c.ls.length; }); });
+      ALPHA.tree = ALPHA.tree.filter(function (s) { return s.m || s.secs.length; });
+      alphaPersist(); renderStudyView();
+    }
+    function alTomb(k) { if (k && ALPHA.del.indexOf(k) < 0) { ALPHA.del.push(k); if (ALPHA.del.length > 2000) ALPHA.del.shift(); } }
+    function alOpen(host, fields, okText, onOk, replaceEl) {
+      var inputs = fields.map(function (f) { var inp = h('input', { class: 'gm-in', type: 'text', placeholder: f.ph || '', 'aria-label': f.label, dir: f.ltr ? 'ltr' : 'auto' }); inp.value = f.value || ''; return inp; });
+      var ok = h('button', { class: 'btn qb', text: okText || '💾 حفظ' }), no = h('button', { class: 'btn', text: '✖ إلغاء' });
+      var kids = []; inputs.forEach(function (inp, i) { kids.push(h('div', { class: 'mz-mini', text: fields[i].label })); kids.push(inp); });
+      kids.push(h('div', { class: 'ai-acts' }, [ok, no]));
+      var form = h('div', { class: 'al-edit' }, kids);
+      function go() { onOk(inputs.map(function (i) { return i.value.trim(); })); }
+      ok.addEventListener('click', go); no.addEventListener('click', function () { renderStudyView(); });
+      inputs.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') renderStudyView(); }); });
+      if (replaceEl && replaceEl.parentNode === host) host.replaceChild(form, replaceEl); else host.appendChild(form);
+      setTimeout(function () { try { inputs[0].focus(); } catch (e) {} }, 0);
+    }
+    function alUrlOk(u) { return !u || /^https?:\/\//.test(u); }
+
+    var tbw = h('section', { class: 'gm-card', style: 'margin:0 0 14px' });
+    var addS = h('button', { class: 'btn qb', text: '➕ إضافة مادة', title: 'إضافة مادة يدوياً' });
+    var tbTools = h('div', { class: 'al-tools' }, [addS]);
+    if (ALPHA.del.length) {
+      var rs = h('button', { class: 'btn', text: '↩️ استرجاع المحذوف (' + ALPHA.del.length + ')', title: 'إعادة كل ما حذفته من الفهرس' });
+      rs.addEventListener('click', function () {
+        if (!confirm('استرجاع كل العناصر المحذوفة من فهرس ألفا؟')) return;
+        ALPHA.del = []; ALPHA.hash = ''; alphaPersist();
+        if (ALPHA.links.some(parseTme) && ALPHA.src !== 'manual') alphaRefresh(false); else { toast('✓ أُلغي الحذف — سيعود المحذوف عند القراءة التالية للفهرس', 5000); renderStudyView(); }
+      });
+      tbTools.appendChild(rs);
+    }
+    tbw.appendChild(h('div', { class: 'al-head' }, [h('h3', { text: '🌳 شجرة الفهرس' }), tbTools]));
+    tbw.appendChild(h('div', { class: 'mz-mini', text: 'احذف (🗑️) أو عدّل (✏️) أو أضف (➕) أي مادة أو قسم أو محاضرة. تعديلاتك تُحفظ في السحابة ولا تُمحى عند قراءة الفهرس من جديد.' }));
+    addS.addEventListener('click', function () {
+      alOpen(tbw, [{ label: 'اسم المادة', ph: 'مثال: Anatomy' }], '➕ إضافة', function (v) {
+        if (!v[0]) return alWarn('اكتب اسم المادة');
+        if (ALPHA.tree.length >= 40) return alWarn('وصلت للحد الأقصى من المواد (40)');
+        ALPHA.tree.push({ s: v[0].slice(0, 120), secs: [], m: 1 }); alDone();
+      });
+    });
+    root.appendChild(tbw);
     if (!ALPHA.tree.length) root.appendChild(h('div', { class: 'gm-card c2-empty', style: 'margin:0 0 14px', text: 'لا يوجد فهرس بعد. احفظ الروابط ثم اضغط «قراءة الآن» أو الصق الرسالة يدوياً أسفل الصفحة.' }));
     ALPHA.tree.forEach(function (sub) {
       var total = 0, posted = 0; sub.secs.forEach(function (c) { c.ls.forEach(function (l) { total++; if (l.u) posted++; }); });
       var sc = h('section', { class: 'gm-card', style: 'margin:0 0 14px' });
-      sc.appendChild(h('h3', { text: '📚 ' + sub.s + ' · ' + posted + '/' + total }));
+      var sAdd = alBtn('➕ قسم', 'إضافة قسم'), sEd = alBtn('✏️', 'تعديل اسم المادة'), sDel = alBtn('🗑️', 'حذف المادة');
+      var shd = h('div', { class: 'al-head' }, [h('h3', { text: '📚 ' + sub.s + ' · ' + posted + '/' + total }), h('div', { class: 'al-tools' }, [sAdd, sEd, sDel])]);
+      sc.appendChild(shd);
+      sAdd.addEventListener('click', function () {
+        alOpen(sc, [{ label: 'اسم القسم' }], '➕ إضافة', function (v) {
+          if (!v[0]) return alWarn('اكتب اسم القسم');
+          if (sub.secs.length >= 40) return alWarn('وصلت للحد الأقصى من الأقسام (40)');
+          sub.secs.push({ n: v[0].slice(0, 120), ls: [], m: 1 }); alDone();
+        });
+      });
+      sEd.addEventListener('click', function () {
+        alOpen(sc, [{ label: 'اسم المادة', value: sub.s }], '💾 حفظ', function (v) {
+          if (!v[0]) return alWarn('اسم المادة لا يمكن أن يكون فارغاً');
+          sub.s = v[0].slice(0, 120); alDone();
+        }, shd);
+      });
+      sDel.addEventListener('click', function () {
+        if (!confirm('حذف المادة «' + sub.s + '» بكل أقسامها ومحاضراتها من فهرس ألفا؟\n(بطاقاتك داخل الموقع لا تتأثر)')) return;
+        alTomb(sub.k); ALPHA.tree.splice(ALPHA.tree.indexOf(sub), 1); alDone();
+      });
       sub.secs.forEach(function (c) {
         var box = h('div', { class: 'al-sec' });
-        if (c.n) box.appendChild(h('b', { dir: 'auto', text: c.n }));
+        var cAdd = alBtn('➕ محاضرة', 'إضافة محاضرة يدوياً'), cEd = alBtn('✏️', 'تعديل اسم القسم'), cDel = alBtn('🗑️', 'حذف القسم');
+        var chd = h('div', { class: 'al-head' }, [h('b', { dir: 'auto', text: c.n || '— بدون عنوان قسم —' }), h('div', { class: 'al-tools' }, [cAdd, cEd, cDel])]);
+        box.appendChild(chd);
+        cAdd.addEventListener('click', function () {
+          alOpen(box, [{ label: 'اسم المحاضرة', ph: 'مثال: 1- Introduction' }, { label: 'رابط المحاضرة (اختياري)', ph: 'https://t.me/اسم_القناة/123', ltr: true }], '➕ إضافة', function (v) {
+            if (!v[0]) return alWarn('اكتب اسم المحاضرة');
+            if (!alUrlOk(v[1])) return alWarn('الرابط يجب أن يبدأ بـ https://');
+            if (c.ls.length >= 300) return alWarn('وصل القسم للحد الأقصى (300 محاضرة)');
+            c.ls.push({ n: v[0].slice(0, 200), u: v[1].slice(0, 300), m: 1 }); alDone();
+          });
+        });
+        cEd.addEventListener('click', function () {
+          alOpen(box, [{ label: 'اسم القسم (يمكن تركه فارغاً)', value: c.n }], '💾 حفظ', function (v) { c.n = v[0].slice(0, 120); alDone(); }, chd);
+        });
+        cDel.addEventListener('click', function () {
+          if (!confirm('حذف القسم «' + (c.n || 'بدون عنوان') + '» وكل محاضراته من فهرس ألفا؟')) return;
+          alTomb(c.k); sub.secs.splice(sub.secs.indexOf(c), 1); alDone();
+        });
         c.ls.forEach(function (lc) {
           var row = h('div', { class: 'al-row' }, [h('span', { class: 'al-n', dir: 'auto', text: lc.n })]);
           if (lc.u) {
             var b = h('button', { class: 'btn qb', text: ALPHA.sent[lc.u] ? '✅ أُرسلت · ↻ إعادة' : '➕ إرسال للبوت' });
             b.addEventListener('click', function () { alphaSend(sub, c, lc, b); }); row.appendChild(b);
-          } else row.appendChild(h('span', { class: 'al-badge', text: '⏳ لم تنزل بعد' }));
+          } else row.appendChild(h('span', { class: 'al-badge', text: lc.m ? '✍️ يدوي' : '⏳ لم تنزل بعد' }));
+          var lEd = alBtn('✏️', 'تعديل المحاضرة'), lDel = alBtn('🗑️', 'حذف المحاضرة');
+          row.appendChild(h('span', { class: 'al-tools' }, [lEd, lDel]));
+          lEd.addEventListener('click', function () {
+            alOpen(box, [{ label: 'اسم المحاضرة', value: lc.n }, { label: 'رابط المحاضرة (اختياري)', value: lc.u, ph: 'https://t.me/اسم_القناة/123', ltr: true }], '💾 حفظ', function (v) {
+              if (!v[0]) return alWarn('اسم المحاضرة لا يمكن أن يكون فارغاً');
+              if (!alUrlOk(v[1])) return alWarn('الرابط يجب أن يبدأ بـ https://');
+              lc.n = v[0].slice(0, 200); lc.u = v[1].slice(0, 300); lc.e = 1; alDone();
+            }, row);
+          });
+          lDel.addEventListener('click', function () {
+            if (!confirm('حذف المحاضرة «' + lc.n + '» من فهرس ألفا؟')) return;
+            alTomb(lc.k); c.ls.splice(c.ls.indexOf(lc), 1); alDone();
+          });
           box.appendChild(row);
         });
         sc.appendChild(box);
@@ -6767,23 +6934,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     det.appendChild(h('div', { class: 'mz-mini', text: 'انسخ الرسالة المثبتة من تيليجرام (بما فيها الروابط) والصقها هنا.' })); det.appendChild(paste); det.appendChild(h('div', { class: 'ai-acts', style: 'margin-top:8px' }, [pb]));
     root.appendChild(det);
     var code = [
-      '// داخل Edge Function: telegram_bot (قبل معالجة تحديثات تيليجرام)',
-      "const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };",
-      "if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });",
-      'const body = await req.clone().json().catch(() => ({}));',
-      "if (body.action === 'fetch_index') {",
-      '  const messages = [];',
-      '  for (const u of body.links ?? []) {',
-      '    const m = /t\\.me\\/(?:c\\/)?(\\w+)\\/(\\d+)/.exec(u); if (!m) continue;',
-      '    const r = await fetch(`https://t.me/${m[1]}/${m[2]}?embed=1&mode=tme`);',
-      '    messages.push({ url: u, html: await r.text() });',
-      '  }',
-      "  return new Response(JSON.stringify({ ok: true, messages }), { headers: { ...cors, 'Content-Type': 'application/json' } });",
-      '}',
-      "if (body.action === 'add_lecture') {",
-      '  // body.pdf_url (رابط رسالة الـ PDF) · body.subject · body.section · body.lecture',
-      '  // اسحب الـ PDF ثم أضِف البطاقات في مادتها وقسمها كما يفعل البوت الآن',
-      '}'
+      '// قراءة الفهرس تتم الآن من المتصفح عبر وسيط CORS ولا تحتاج دالة البوت.',
+      '// زر «➕ إرسال للبوت» يستدعي دالة telegram_bot بـ action: add_lecture / alpha_import',
+      '// الحقول: postUrl أو pdf_url (رابط رسالة الـ PDF) · subjectName · sectionName · lectureName'
     ].join('\n');
     var det2 = h('details', { style: 'margin:0 0 14px' }, [h('summary', { text: '🧩 ما تحتاجه دالة البوت (telegram_bot) ليعمل هذا التبويب' }), h('pre', { class: 'al-pre', text: code })]);
     root.appendChild(det2);
