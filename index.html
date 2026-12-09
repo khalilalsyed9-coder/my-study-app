@@ -6637,14 +6637,18 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) throw new Error((j && (j.error || j.message)) || ('HTTP ' + r.status)); return j || { ok: true, raw: t }; }); })
       .then(function (j) { clearTimeout(to); return j; }, function (e) { clearTimeout(to); throw e; });
   }
-  function fetchIndexHtml(ls) {
-    return botCall({ action: 'fetch_index', links: ls }, 30000).then(function (j) {
-      var ms = j && (j.messages || j.items); if (!Array.isArray(ms) || !ms.length) throw new Error('الدالة لم تُرجع رسائل');
-      return ms.map(function (m) { return typeof m === 'string' ? m : (m.html || m.text || ''); }).filter(Boolean);
-    }).catch(function (e1) {
-      return Promise.all(ls.map(function (u) { var p = parseTme(u); return fetch('https://t.me/' + p.ch + '/' + p.id + '?embed=1&mode=tme').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); }))
-        .catch(function () { throw new Error('تعذّرت قراءة القناة تلقائياً (' + ((e1 && e1.message) || '') + ') — أضف action: fetch_index لدالة telegram_bot (الكود أسفل) أو استخدم اللصق اليدوي'); });
-    });
+ function fetchIndexHtml(ls) {
+  return Promise.all(ls.map(function (u) {
+    var p = parseTme(u);
+    var targetUrl = 'https://t.me' + p.ch + '/' + p.id + '?embed=1&mode=tme';
+    return fetch('https://allorigins.win' + encodeURIComponent(targetUrl))
+      .then(function (r) { if (!r.ok) throw new Error('p1'); return r.text(); })
+      .catch(function () {
+        return fetch('https://corsproxy.io?' + encodeURIComponent(targetUrl))
+          .then(function (r) { if (!r.ok) throw new Error('p2'); return r.text(); });
+      });
+  }));
+}
   }
   var alphaBusy = false, alphaMsg = '', alphaFail = 0;
   function alphaStatText() {
