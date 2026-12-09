@@ -971,6 +971,21 @@ u .mz-n,u .mz-num{text-decoration:underline;text-decoration-thickness:2px;text-u
 #vCh2 .c2-chartcard{border-color:rgba(34,211,238,.28)!important;box-shadow:0 0 16px rgba(34,211,238,.1)}
 #vCh2 .c2-sum b{color:#67e8f9;text-shadow:0 0 8px rgba(34,211,238,.5)}
 @media (prefers-reduced-motion:reduce){#vCh2 .c2-bar i::after{animation:none}}
+
+/* ===== 3-column day layout ===== */
+.c2-grid3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:start;margin:0 0 12px}
+.c2-grid3 .c2-panel{margin:0;min-width:0;transition:opacity .2s,filter .2s,box-shadow .2s}
+.c2-grid3 .c2-panel.dim{opacity:.55;filter:saturate(.7);cursor:pointer}
+.c2-grid3 .c2-panel.lit{opacity:1;filter:none}
+.c2-grid3 .c2-today{padding:14px;box-shadow:0 0 26px color-mix(in srgb,var(--c,#22d3ee) 22%,transparent)}
+.c2-grid3 .c2-today .c2-pt{font-size:1.15rem}
+.c2-grid3 .c2-adr{flex-wrap:wrap}
+.c2-grid3 .c2-adr .c2-in{flex:1 1 100%}
+.c2-grid3 .c2-ph{flex-wrap:wrap}
+@media(max-width:820px){
+  .c2-grid3{grid-template-columns:1fr}
+  .c2-grid3 .c2-today{order:1}.c2-grid3 .c2-next{order:2}.c2-grid3 .c2-prev{order:3}
+}
 </style>
 <script>
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
@@ -6430,7 +6445,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
   /* ---------- Daily challenge view (30 days) ---------- */
   var CH = { prev: { off: -1, title: 'الأمس' }, today: { off: 0, title: 'اليوم' }, next: { off: 1, title: 'الغد' } };
-  var ch2Act = 'today', ch2Today = '', ch2Chips = {}, ch2Panel = null;
+  var ch2Act = 'today', ch2Today = '', ch2Panels = {};
+  function panelByDate(d) { var r = null; Object.keys(ch2Panels).forEach(function (k) { if (chDate(k) === d) r = ch2Panels[k]; }); return r; }
   function chDate(k) { return dKey(CH[k].off); }
   function keepH(fn) {   /* swap content in place without letting the page height collapse (no scroll jump) */
     var y = window.pageYOffset; document.body.style.minHeight = document.documentElement.scrollHeight + 'px';
@@ -6492,17 +6508,17 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       var r = T30.days[d]; if (!r) return;
       var ul = li.parentNode;
       r.t = r.t.filter(function (x) { return x.id !== t.id; }); li.remove(); touchDay(d);
-      if (!r.t.length) ul.appendChild(emptyLi()); else refreshMoves(ul);
+      if (!r.t.length) ul.appendChild(emptyLi(d)); else refreshMoves(ul);
       paintStats();
     }));
     li.appendChild(cb); li.appendChild(tx); li.appendChild(ac);
     return li;
   }
-  function emptyLi() { return h('li', { class: 'c2-empty', text: ch2Act === 'prev' ? 'لا مهام مسجلة لأمس' : 'لا مهام بعد — أضف أول مهمة ✨' }); }
+  function emptyLi(d) { return h('li', { class: 'c2-empty', text: d === dKey(-1) ? 'لا مهام مسجلة لأمس' : 'لا مهام بعد — أضف أول مهمة ✨' }); }
   function fillList(ul, d) {
     ul.innerHTML = '';
     var r = T30.days[d], ts = r ? r.t : [];
-    if (!ts.length) ul.appendChild(emptyLi());
+    if (!ts.length) ul.appendChild(emptyLi(d));
     ts.forEach(function (t) { ul.appendChild(taskLi(d, t)); });
     refreshMoves(ul);
   }
@@ -6517,8 +6533,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var r = ensureDay(d), t = { id: uid(), x: text, d: 0 };
     if (lec) t.lec = lec;
     r.t.push(t); touchDay(d);
-    if (ch2Panel && d === actDate()) {
-      var ul = ch2Panel.querySelector('.c2-list'), em = ul.querySelector('.c2-empty'); if (em) em.remove();
+    var pn = panelByDate(d);
+    if (pn) {
+      var ul = pn.querySelector('.c2-list'), em = ul.querySelector('.c2-empty'); if (em) em.remove();
       ul.appendChild(taskLi(d, t)); refreshMoves(ul);
       var li = ul.lastElementChild; if (li && li.scrollIntoView && !SG.locked()) { var rc = li.getBoundingClientRect(); if (rc.bottom > window.innerHeight || rc.top < 0) li.scrollIntoView({ block: 'nearest' }); }
     }
@@ -6562,16 +6579,11 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     srch.addEventListener('input', function () { q = srch.value.trim().toLowerCase(); paintList(); });
     paintChips(); paintList(); document.body.appendChild(box);
   }
-  function buildChip(k) {
-    var b = h('button', { class: 'c2-chip' + (k === ch2Act ? ' on' : ''), type: 'button', 'data-k': k, 'aria-pressed': k === ch2Act ? 'true' : 'false' });
-    b.appendChild(h('span', { class: 'c2-ring' }, [h('i', { class: 'c2-rp', text: '0%' })]));
-    b.appendChild(h('span', { class: 'c2-ct' }, [h('b', { text: CH[k].title }), h('small', { class: 'c2-dd', text: fmtDay(chDate(k)) }), h('small', { class: 'c2-cn', text: '0 / 0' })]));
-    b.addEventListener('click', function () { setAct(k); });
-    ch2Chips[k] = b; return b;
-  }
-  function buildPanel() {
-    var d = actDate(), p = h('section', { class: 'c2-panel gm-card' });
-    var head = h('div', { class: 'c2-ph' }, [h('b', { class: 'c2-pt', text: CH[ch2Act].title + ' · ' + fmtDay(d) }), h('span', { class: 'c2-pc', text: '0 / 0' })]);
+  function buildPanel(k) {
+    var d = chDate(k), p = h('section', { class: 'c2-panel gm-card c2-col c2-' + k + (k === ch2Act ? ' lit' : ' dim'), 'data-k': k });
+    if (k !== 'prev') ensureDay(d);
+    p.addEventListener('click', function () { if (k !== ch2Act) setAct(k); }, true);
+    var head = h('div', { class: 'c2-ph' }, [h('b', { class: 'c2-pt', text: CH[k].title + ' · ' + fmtDay(d) }), h('span', { class: 'c2-pc', text: '0 / 0' })]);
     p.appendChild(head);
     p.appendChild(h('div', { class: 'c2-bar' }, [h('i')]));
     var ul = h('ul', { class: 'c2-list' }); fillList(ul, d); p.appendChild(ul);
@@ -6581,7 +6593,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     function doAdd() {
       var v = inp.value.trim(); if (!v) return;
       var asFx = fx.getAttribute('aria-pressed') === 'true';
-      if (asFx && (ch2Act === 'today' || ch2Act === 'next')) { ensureDay(dKey(0)); ensureDay(dKey(1)); addFixed(v); fillList(ul, d); paintFixed(); paintStats(); }
+      if (asFx && (k === 'today' || k === 'next')) { ensureDay(dKey(0)); ensureDay(dKey(1)); addFixed(v); fillList(ul, d); paintFixed(); paintStats(); }
       else { if (asFx) addFixed(v), paintFixed(); addTask(d, v); }
       inp.value = ''; try { inp.focus({ preventScroll: true }); } catch (e) {}
     }
@@ -6591,17 +6603,15 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     return p;
   }
   function setAct(k) {
-    if (k === ch2Act && ch2Panel) return;
-    ch2Act = k; var d = actDate(); if (k !== 'prev') ensureDay(d);
-    Object.keys(ch2Chips).forEach(function (x) { ch2Chips[x].classList.toggle('on', x === k); ch2Chips[x].setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
-    keepH(function () { var np = buildPanel(); if (ch2Panel && ch2Panel.parentNode) ch2Panel.parentNode.replaceChild(np, ch2Panel); ch2Panel = np; paintStats(); });
+    ch2Act = k;
+    Object.keys(ch2Panels).forEach(function (x) { ch2Panels[x].classList.toggle('lit', x === k); ch2Panels[x].classList.toggle('dim', x !== k); });
   }
   var paintFixed = function () {};
   function buildFixed() {
     var box = h('section', { class: 'gm-card c2-fixed' });
     box.appendChild(h('div', { class: 'c2-fh' }, [h('b', { text: '📌 مهام ثابتة يومية' }), h('small', { text: 'تُضاف تلقائياً لكل يوم جديد' })]));
     var ul = h('ul', { class: 'c2-fgrid' });
-    function sync() { [dKey(0), dKey(1)].forEach(function (d) { if (ch2Panel && d === actDate()) { var l = ch2Panel.querySelector('.c2-list'); if (l) fillList(l, d); } }); paintStats(); }
+    function sync() { [dKey(0), dKey(1)].forEach(function (d) { var pn = panelByDate(d); if (pn) { var l = pn.querySelector('.c2-list'); if (l) fillList(l, d); } }); paintStats(); }
     paintFixed = function () {
       ul.innerHTML = '';
       if (!T30.fixed.length) ul.appendChild(h('li', { class: 'c2-empty', text: 'لا مهام ثابتة بعد' }));
@@ -6662,28 +6672,22 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function paintStats() {
     ['prev', 'today', 'next'].forEach(function (k) {
-      var b = ch2Chips[k]; if (!b) return;
-      var c = cnt(chDate(k));
-      b.style.setProperty('--p', c.p); b.style.setProperty('--c', pcol(c.p));
-      b.querySelector('.c2-rp').textContent = c.p + '%'; b.querySelector('.c2-cn').textContent = c.dn + ' / ' + c.tot;
+      var pn = ch2Panels[k]; if (!pn) return;
+      var c2 = cnt(chDate(k));
+      pn.style.setProperty('--p', c2.p); pn.style.setProperty('--c', pcol(c2.p));
+      pn.querySelector('.c2-pc').textContent = c2.p + '% · ' + c2.dn + ' / ' + c2.tot;
+      var bi = pn.querySelector('.c2-bar i'); if (bi) bi.style.width = c2.p + '%';
     });
-    if (ch2Panel) {
-      var c2 = cnt(actDate());
-      ch2Panel.style.setProperty('--p', c2.p); ch2Panel.style.setProperty('--c', pcol(c2.p));
-      ch2Panel.querySelector('.c2-pc').textContent = c2.p + '% · ' + c2.dn + ' / ' + c2.tot;
-      var bi = ch2Panel.querySelector('.c2-bar i'); if (bi) bi.style.width = c2.p + '%';
-    }
     paintChart();
   }
   function renderCh2() {
     var root = $('vCh2'); if (!root) return;
-    ch2Today = iso(new Date()); ensureDay(ch2Today); ensureDay(dKey(1));
-    root.innerHTML = ''; root.setAttribute('dir', 'rtl'); ch2Chips = {};
+    ch2Today = iso(new Date()); ensureDay(ch2Today); ensureDay(dKey(1)); ch2Act = 'today';
+    root.innerHTML = ''; root.setAttribute('dir', 'rtl'); ch2Panels = {};
     root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: 'التحدي اليومي 🎯' }), h('p', { text: 'نظام مهام يومي · آخر 30 يوماً' })]));
-    var chips = h('div', { class: 'c2-chips' });
-    ['prev', 'today', 'next'].forEach(function (k) { chips.appendChild(buildChip(k)); });
-    root.appendChild(chips);
-    ch2Panel = buildPanel(); root.appendChild(ch2Panel);
+    var grid = h('div', { class: 'c2-grid3' });
+    ['prev', 'today', 'next'].forEach(function (k) { ch2Panels[k] = buildPanel(k); grid.appendChild(ch2Panels[k]); });
+    root.appendChild(grid);
     root.appendChild(buildFixed());
     root.appendChild(h('section', { class: 'gm-card c2-chartcard', style: 'margin:0 0 14px' }, [h('h3', { text: 'منحنى الإنجاز · آخر 30 يوماً' }), h('div', { class: 'c2-chart', id: 'c2Chart' }), h('div', { class: 'c2-sum', id: 'c2Sum' })]));
     paintStats();
