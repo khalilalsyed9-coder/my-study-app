@@ -210,6 +210,30 @@ body:has(.map-bar) .sb-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #vAlpha details{border:1px solid #2e2e2e;border-radius:10px;padding:8px 10px}
 #vAlpha summary{cursor:pointer;color:#7fd8c0}
 </style>
+<style>
+/* v30: exceptions + clinical tabs */
+.pn-wrap{margin:10px 0}
+.pn-card{border:1px solid var(--line);border-inline-start:5px solid #e8883a;border-radius:14px;background:var(--surface);padding:11px;display:grid;gap:7px;min-width:0}
+.pn-card.pn-abs{border-inline-start-color:#e5484d;background:rgba(229,72,77,.07)}
+.pn-card.pn-exc{background:rgba(232,136,58,.07)}
+.pn-card.pn-clin{border-inline-start-color:#4aa3e8}
+.pn-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.pn-head .ai-acts{display:flex;gap:6px}
+.pn-badge{font-weight:700;font-size:.9rem}
+.pn-lbl{font-size:.78rem;opacity:.75;font-weight:600;margin-top:2px}
+.pn-tx{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
+.pn-strong{font-weight:700}
+.pn-story{background:rgba(74,163,232,.08);border-radius:10px;padding:8px 10px}
+.pn-dx{font-weight:800;font-size:1.12rem;color:#5fc4a8;overflow-wrap:anywhere}
+.pn-ul{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+.pn-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pn-chip{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:4px 11px;font:inherit;font-size:.82rem;cursor:pointer;min-height:34px;text-align:start}
+.pn-chip:active{transform:scale(.97)}
+.pn-sh{width:100%;text-align:start;border:1px solid var(--line);background:rgba(127,127,127,.1);color:inherit;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.pn-sec{display:grid;gap:6px;padding:6px 4px}
+.pn-sec[hidden]{display:none}
+.pn-ta{width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;padding:8px;resize:vertical}
+</style>
 </head><body>
 <div id="topLine" aria-hidden="true"></div>
 <title>Digital Weekly Planner</title>
@@ -1394,6 +1418,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function cleanStrMap(o, max) { var r = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 3000).forEach(function (k) { if (typeof o[k] === 'string' && o[k].trim()) r[k.slice(0, 140)] = o[k].slice(0, max); }); return r; }
   function cleanFlags(f) { var r = {}; if (f && typeof f === 'object') Object.keys(f).slice(0, 400).forEach(function (k) { if (f[k]) r[k.slice(0, 140)] = 1; }); return r; }
+  function cleanExc(a) { if (!Array.isArray(a)) return undefined; return a.slice(0, 400).map(function (o) { if (!o || typeof o !== 'object') return null; var t = pnS(o.t, 400), x = pnS(o.x, 1200); if (!t && !x) return null; return { id: (typeof o.id === 'string' && o.id) ? o.id.slice(0, 40) : uid(), kind: o.kind === 'abs' ? 'abs' : 'exc', g: pnS(o.g, 140), t: t, x: x, w: pnS(o.w, 60), m: o.m ? 1 : 0 }; }).filter(Boolean); }
+  function cleanClin(a) { if (!Array.isArray(a)) return undefined; return a.slice(0, 300).map(function (o) { if (!o || typeof o !== 'object') return null; var dx = pnS(o.dx, 200), st = pnS(o.story, 2500); if (!dx || !st) return null; return { id: (typeof o.id === 'string' && o.id) ? o.id.slice(0, 40) : uid(), dx: dx, story: st, links: pnArr(o.links, 8, 140), steps: pnArr(o.steps, 14, 500), next: pnS(o.next, 1500), gist: pnS(o.gist, 2500), m: o.m ? 1 : 0 }; }).filter(Boolean); }
   function cleanLecture(l) {
     if (!l || typeof l !== 'object' || typeof l.name !== 'string' || !l.name.trim()) return null;
     var pg = Math.round(Number(l.pages));
@@ -1414,6 +1440,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       lv: cleanLv(l.lv),
       pstars: cleanFlags(l.pstars),
       gh: cleanFlags(l.gh),
+      exc: cleanExc(l.exc),
+      clin: cleanClin(l.clin),
       lr: (typeof l.lr === 'string' && l.lr) ? l.lr.slice(0, 40) : '',
       tsec: (function (n) { n = Math.round(Number(n)); return (isFinite(n) && n > 0) ? Math.min(n, 360000000) : 0; })(l.tsec),
       pdfUrl: (typeof l.pdfUrl === 'string' && /^(https:\/\/|pdfs:)/.test(l.pdfUrl)) ? l.pdfUrl.slice(0, 500) : ''
@@ -3841,6 +3869,199 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     build();
     return wrap;
   }
+
+  /* ======== v30: «⚠️ الاستثناءات» + «🩺 سريريات» tabs (stored in l.exc / l.clin inside admin_main) ======== */
+  var pnBusy = {}, pnRefresh = null, pnOpen = {};
+  function pnS(v, n) { return (typeof v === 'string' ? v : (v == null ? '' : String(v))).trim().slice(0, n); }
+  function pnArr(v, n, m) { if (typeof v === 'string') v = v.split(/\n+/); if (!Array.isArray(v)) return []; return v.map(function (x) { return pnS(x, m); }).filter(Boolean).slice(0, n); }
+  function pnParse(text) {
+    var t = String(text || '').replace(/```json|```/gi, ''), i = t.indexOf('['), j = t.lastIndexOf(']'), a = null;
+    if (i >= 0 && j > i) { try { a = JSON.parse(t.slice(i, j + 1)); } catch (e) { a = null; } }
+    if (!a && i >= 0) { var s = t.slice(i), k = s.lastIndexOf('},'); if (k > 0) { try { a = JSON.parse(s.slice(0, k + 1) + ']'); } catch (e2) { a = null; } } }
+    if (!Array.isArray(a)) throw new Error(dt('تعذّرت قراءة رد الذكاء الصناعي، أعد المحاولة', 'Could not read the AI reply, try again'));
+    return a;
+  }
+  function pnTitles(l) { var o = [], s = {}; (l.cards || []).forEach(function (c) { var g = c.g || ''; if (g && !s[g]) { s[g] = 1; o.push(g); } }); return o; }
+  function pnFix(titles, s) {
+    s = pnS(s, 140); if (!s) return '';
+    if (titles.indexOf(s) >= 0) return s;
+    var low = s.toLowerCase(), i, tl;
+    for (i = 0; i < titles.length; i++) if (titles[i].toLowerCase() === low) return titles[i];
+    for (i = 0; i < titles.length; i++) { tl = titles[i].toLowerCase(); if (tl.indexOf(low) >= 0 || low.indexOf(tl) >= 0) return titles[i]; }
+    return '';
+  }
+  function pnBody(l) {
+    var order = [], by = {};
+    (l.cards || []).forEach(function (c) { var g = c.g || ''; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(c); });
+    return order.map(function (g) { return '## ' + (g || A().other) + '\n' + by[g].map(function (c) { return '- ' + cText(c); }).join('\n'); }).join('\n\n').slice(0, 45000);
+  }
+  function pnRun(l, kind, more) {
+    var key = l.id + '|pn|' + kind;
+    if (pnBusy[key]) return;
+    if (!GS.gkey) { toast(A().noKey); return; }
+    var lc0 = findLec(l.id) || l;
+    if (!(lc0.cards || []).length) { toast(dt('لا توجد بطاقات في هذه المحاضرة', 'This lecture has no cards')); return; }
+    var titles = pnTitles(lc0), body = pnBody(lc0), p;
+    var tl = titles.length ? 'عناوين الفقرات المتاحة (استعمل أحدها حرفياً كما هو في حقل الربط): ' + titles.map(function (x) { return '«' + x + '»'; }).join(' | ') + '\n\n' : '';
+    if (kind === 'exc') {
+      p = 'أنت مدرّس طب خبير بالحفظ. امسح كامل نص المحاضرة التالية (بطاقاتها مرتبة تحت عناوين الفقرات) واستخرج منها حصراً: (1) كل قاعدة طبية لها استثناء (ما عدا / إلا / Except / لكن / باستثناء) وخذ kind="exc"؛ (2) كل صفة حصرية ومطلقة (الأشيع، الأندر، الوحيد، الأخطر، السبب الأول، المؤشر الذهبي، الأكثر، الأقل، Most common، Pathognomonic ...) وخذ kind="abs". لا تخترع معلومة غير موجودة في النص ولا تُدرج شيئاً خارج هذين النوعين. أعد JSON فقط (مصفوفة) بلا أي شرح ولا علامات ```، كل عنصر بالشكل: {"kind":"exc أو abs","g":"عنوان الفقرة كما ورد حرفياً","t":"للاستثناء: القاعدة العامة بإيجاز؛ للصفة الحصرية: الجملة الحاصرة بإيجاز","x":"للاستثناء: الاستثناء نفسه (ما عدا ...) بوضوح؛ للصفة الحصرية: على ماذا تنطبق ولماذا يجب حفظها","w":"للحصرية فقط: كلمة الصفة (مثل الأشيع)، وللاستثناء اتركها فارغة"}. أبقِ المصطلحات الطبية بالإنجليزية كما وردت.\n\n' + tl + 'نص المحاضرة:\n' + body;
+    } else {
+      var have = (lc0.clin || []).map(function (c) { return c.dx; }).filter(Boolean);
+      p = 'أنت مدرّس طب سريري بارع بأسلوب التفكير العكسي. حلّل أمراض ومواضيع المحاضرة التالية وصُغ الحالات السريرية العكسية الممكنة (من العرض/التحليل ← إلى التشخيص والتدبير) بأسلوب يحفر المعلومة في الذاكرة بقوة. ولّد حتى 10 حالات في هذه الدفعة' + (have.length ? '، وغطِّ أمراضاً/مواضيع لم تُغطَّ بعد ولا تكرر هذه التشخيصات الموجودة: ' + have.join('، ') : '') + '. لا تخترع معلومات طبية تخالف نص المحاضرة. أعد JSON فقط (مصفوفة) بلا شرح ولا علامات ```، كل عنصر بالشكل: {"dx":"التشخيص الصحيح","story":"القصة السريرية: مريض واقعي (العمر، الجنس، الشكوى الرئيسية، موجودات الفحص السريري، نتائج الاستقصاءات المخبرية والشعاعية) دون ذكر اسم المرض إطلاقاً","links":["عناوين الفقرات/الأفكار من المحاضرة التي تجمعها هذه الحالة (تشخيص وعلاج واستقصاءات من فقرات مختلفة إن لزم) حرفياً كما وردت في قائمة العناوين"],"steps":["كل عنصر: كلمة مفتاحية أو موجودة من القصة ← دلالتها السريرية (مثلاً: وجود العرض X مع التحليل Y يستبعد كذا ويؤكد كذا فوراً)"],"next":"الخطوة التالية / التدبير الذهبي","gist":"زبدة المرض من المحاضرة: ملخص مركز لأهم نقاطه بأسطر قصيرة مفصولة بسطر جديد"}. أبقِ المصطلحات الطبية بالإنجليزية كما وردت.\n\n' + tl + 'نص المحاضرة:\n' + body;
+    }
+    pnBusy[key] = new AbortController();
+    if (pnRefresh) pnRefresh(l.id, kind);
+    geminiCall([{ role: 'user', parts: [{ text: p }] }], pnBusy[key], 600000, false).then(function (r) {
+      var arr = pnParse(r.text), lc = findLec(l.id) || l, seen = {}, out = [], keep = (lc[kind] || []);
+      if (kind === 'exc') {
+        keep = keep.filter(function (x) { return x.m; });
+        keep.forEach(function (x) { seen[x.kind + '|' + x.t] = 1; });
+        arr.forEach(function (o) {
+          if (!o || typeof o !== 'object') return;
+          var it = { id: uid(), kind: o.kind === 'abs' ? 'abs' : 'exc', g: pnFix(titles, o.g), t: pnS(o.t, 400), x: pnS(o.x, 1200), w: pnS(o.w, 60) };
+          if (!it.t && !it.x) return;
+          var k = it.kind + '|' + it.t; if (seen[k]) return; seen[k] = 1; out.push(it);
+        });
+        lc.exc = keep.concat(out);
+      } else {
+        keep.forEach(function (x) { seen[x.dx.toLowerCase()] = 1; });
+        arr.forEach(function (o) {
+          if (!o || typeof o !== 'object') return;
+          var lk = [], ls = {};
+          pnArr(o.links, 8, 140).forEach(function (q) { var f = pnFix(titles, q); if (f && !ls[f]) { ls[f] = 1; lk.push(f); } });
+          var it = { id: uid(), dx: pnS(o.dx, 200), story: pnS(o.story, 2500), links: lk, steps: pnArr(o.steps, 14, 500), next: pnS(o.next, 1500), gist: pnS(o.gist, 2500) };
+          if (!it.dx || !it.story) return;
+          var k = it.dx.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(it);
+        });
+        lc.clin = keep.concat(out);
+      }
+      save();
+      toast((kind === 'exc' ? '⚠️ ' : '🩺 ') + dt('تمت الإضافة: ', 'Added: ') + out.length);
+    }).catch(function (e) {
+      toast('⚠️ ' + dt('تعذّر التوليد: ', 'Generation failed: ') + ((e && e.message) || '?'), 4500);
+    }).then(function () { delete pnBusy[key]; if (pnRefresh) pnRefresh(l.id, kind); });
+  }
+  function pe(tag, cls, text) { return h(tag, { class: cls, dir: 'auto', text: text }); }
+  function pnPanel(l, kind, goPara) {
+    var wrap = h('div', { class: 'gn-wrap pn-wrap' }), key = l.id + '|pn|' + kind;
+    wrap._kind = kind;
+    function lcur() { return findLec(l.id) || l; }
+    function rebuild() { gnKeep(wrap, build); }
+    function delItem(it) { var lc = lcur(); lc[kind] = (lc[kind] || []).filter(function (x) { return x.id !== it.id; }); save(); rebuild(); }
+    function editor(card, it, fields, onSave) {
+      card.textContent = ''; card.classList.add('gn-editing');
+      var tas = {};
+      fields.forEach(function (f) {
+        var ta = h('textarea', { class: 'pn-ta', dir: 'auto', rows: String(f.rows || 3), 'aria-label': f.label });
+        ta.value = f.val; tas[f.k] = ta;
+        card.appendChild(pe('div', 'pn-lbl', f.label)); card.appendChild(ta);
+      });
+      var ok = h('button', { class: 'btn gn-b', type: 'button', text: '💾 ' + dt('حفظ', 'Save') });
+      var no = h('button', { class: 'btn gn-b', type: 'button', text: dt('إلغاء', 'Cancel') });
+      ok.addEventListener('click', function (ev) { ev.preventDefault(); var v = {}; fields.forEach(function (f) { v[f.k] = tas[f.k].value; }); onSave(v); it.m = 1; save(); rebuild(); });
+      no.addEventListener('click', function (ev) { ev.preventDefault(); rebuild(); });
+      card.appendChild(h('div', { class: 'ai-acts' }, [ok, no]));
+    }
+    function acts(card, it, fields, onSave) {
+      var ed = h('button', { class: 'btn gn-b', type: 'button', text: '✏️', title: dt('تعديل', 'Edit'), 'aria-label': dt('تعديل', 'Edit') });
+      ed.addEventListener('click', function (ev) { ev.preventDefault(); gnKeep(card, function () { editor(card, it, fields, onSave); }); });
+      var dl = h('button', { class: 'btn gn-b', type: 'button', text: '🗑' });
+      arm(dl, function () { delItem(it); }, X().sure);
+      return h('div', { class: 'ai-acts' }, [ed, dl]);
+    }
+    function srcBtn(g) {
+      var b = h('button', { class: 'pn-chip', type: 'button', dir: 'auto', title: dt('الانتقال إلى الفقرة', 'Go to the paragraph') });
+      b.appendChild(document.createTextNode('📍 ' + g + ' ↗'));
+      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (goPara) goPara(g); });
+      return b;
+    }
+    function sec(label, id, fill) {
+      var open = !!pnOpen[id], body = h('div', { class: 'pn-sec' });
+      var btn = h('button', { class: 'pn-sh', type: 'button', 'aria-expanded': open ? 'true' : 'false', text: label + (open ? '  ▲' : '  ▼') });
+      fill(body); body.hidden = !open;
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        gnKeep(btn, function () {
+          open = !open; pnOpen[id] = open ? 1 : 0; body.hidden = !open;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.textContent = label + (open ? '  ▲' : '  ▼');
+        });
+      });
+      return [btn, body];
+    }
+    function excCard(it) {
+      var abs = it.kind === 'abs', card = h('div', { class: 'pn-card ' + (abs ? 'pn-abs' : 'pn-exc'), 'data-gk': 'exc:' + it.id });
+      var head = h('div', { class: 'pn-head' }, [pe('span', 'pn-badge', abs ? '🔴 ' + dt('صفة حصرية', 'Absolute') + (it.w ? ' · ' + it.w : '') : '⚠️ ' + dt('استثناء', 'Exception')),
+        acts(card, it, abs ? [{ k: 't', label: dt('الصفة الحصرية', 'Statement'), val: it.t, rows: 3 }, { k: 'x', label: dt('التفصيل', 'Detail'), val: it.x, rows: 3 }, { k: 'w', label: dt('كلمة الصفة', 'Keyword'), val: it.w || '', rows: 1 }]
+          : [{ k: 't', label: dt('القاعدة', 'Rule'), val: it.t, rows: 3 }, { k: 'x', label: dt('الاستثناء (ما عدا)', 'Exception'), val: it.x, rows: 3 }],
+          function (v) { it.t = pnS(v.t, 400); it.x = pnS(v.x, 1200); if (abs) it.w = pnS(v.w, 60); })]);
+      card.appendChild(head);
+      card.appendChild(pe('div', 'pn-lbl', abs ? dt('الصفة', 'Statement') : dt('القاعدة', 'Rule')));
+      card.appendChild(pe('div', 'pn-tx pn-strong', it.t));
+      if (it.x) { card.appendChild(pe('div', 'pn-lbl', abs ? dt('التفصيل', 'Detail') : dt('ما عدا / الاستثناء', 'Except')));
+        card.appendChild(pe('div', 'pn-tx', it.x)); }
+      if (it.g) card.appendChild(h('div', { class: 'pn-links' }, [srcBtn(it.g)]));
+      return card;
+    }
+    function clinCard(it, n) {
+      var card = h('div', { class: 'pn-card pn-clin', 'data-gk': 'clin:' + it.id });
+      var head = h('div', { class: 'pn-head' }, [pe('span', 'pn-badge', '🩺 ' + dt('حالة ', 'Case ') + n),
+        acts(card, it, [{ k: 'story', label: dt('القصة السريرية', 'Story'), val: it.story, rows: 6 }, { k: 'links', label: dt('الأفكار المرتبطة (عنوان فقرة في كل سطر)', 'Linked paragraphs (one per line)'), val: (it.links || []).join('\n'), rows: 3 },
+          { k: 'dx', label: dt('التشخيص', 'Diagnosis'), val: it.dx, rows: 1 }, { k: 'steps', label: dt('خطوات التفكيك (خطوة في كل سطر)', 'Steps (one per line)'), val: (it.steps || []).join('\n'), rows: 5 },
+          { k: 'next', label: dt('الخطوة التالية / التدبير', 'Next step / management'), val: it.next || '', rows: 3 }, { k: 'gist', label: dt('زبدة المرض', 'Disease gist'), val: it.gist || '', rows: 5 }],
+          function (v) {
+            var t = titlesNow(), ls = {};
+            it.story = pnS(v.story, 2500); it.dx = pnS(v.dx, 200) || it.dx; it.steps = pnArr(v.steps, 14, 500); it.next = pnS(v.next, 1500); it.gist = pnS(v.gist, 2500);
+            it.links = pnArr(v.links, 8, 140).map(function (q) { return pnFix(t, q); }).filter(function (q) { if (!q || ls[q]) return false; ls[q] = 1; return true; });
+          })]);
+      card.appendChild(head);
+      card.appendChild(pe('div', 'pn-lbl', dt('1) القصة السريرية', '1) Clinical story')));
+      card.appendChild(pe('div', 'pn-tx pn-story', it.story));
+      if ((it.links || []).length) {
+        var lk = h('div', { class: 'pn-links' }, [pe('span', 'pn-lbl', dt('🔗 الأفكار المرتبطة:', '🔗 Linked ideas:'))]);
+        it.links.forEach(function (g) { lk.appendChild(srcBtn(g)); });
+        card.appendChild(lk);
+      }
+      var s1 = sec('🔑 ' + dt('مفتاح التفكيك والحل', 'Key to the solution'), it.id + '|k', function (b) {
+        b.appendChild(pe('div', 'pn-lbl', dt('التشخيص الصحيح', 'Correct diagnosis')));
+        b.appendChild(pe('div', 'pn-dx', it.dx));
+        if ((it.steps || []).length) {
+          b.appendChild(pe('div', 'pn-lbl', dt('كيف تصطاد الجواب من القصة', 'How to catch the answer')));
+          var ul = h('ul', { class: 'pn-ul' }); it.steps.forEach(function (s) { ul.appendChild(pe('li', 'pn-tx', s)); }); b.appendChild(ul);
+        }
+        if (it.next) { b.appendChild(pe('div', 'pn-lbl', dt('الخطوة التالية / التدبير الذهبي', 'Next step / golden management'))); b.appendChild(pe('div', 'pn-tx', it.next)); }
+      });
+      s1.forEach(function (n) { card.appendChild(n); });
+      if (it.gist) { var s2 = sec('📖 ' + dt('زبدة المرض من المحاضرة', 'Disease gist from the lecture'), it.id + '|g', function (b) { b.appendChild(pe('div', 'pn-tx', it.gist)); }); s2.forEach(function (n) { card.appendChild(n); }); }
+      return card;
+    }
+    function titlesNow() { return pnTitles(lcur()); }
+    function build() {
+      var lc = lcur(), arr = lc[kind] || [], busy = !!pnBusy[key];
+      wrap.textContent = '';
+      var ttl = kind === 'exc' ? dt('⚠️ الاستثناءات', '⚠️ Exceptions') : dt('🩺 سريريات', '🩺 Clinical cases');
+      var top = h('div', { class: 'gn-top' }, [h('h2', { text: ttl + ' (' + arr.length + ')' })]);
+      var go = h('button', { class: 'btn gn-b', type: 'button' });
+      go.textContent = busy ? '⏳ ' + dt('جارٍ التحليل…', 'Analysing…') : kind === 'exc' ? '🔍 ' + dt('مسح واستخراج الاستثناءات', 'Scan & extract exceptions') : arr.length ? '➕ ' + dt('توليد المزيد من الحالات', 'Generate more cases') : '🩺 ' + dt('توليد الحالات السريرية للمحاضرة', 'Generate clinical cases');
+      go.disabled = busy;
+      go.addEventListener('click', function (ev) { ev.preventDefault(); pnRun(lcur(), kind, true); });
+      var rs = h('button', { class: 'btn gn-b', type: 'button', text: dt('تصفير التبويب 🔄', 'Reset tab 🔄') });
+      rs.disabled = !arr.length || busy;
+      arm(rs, function () { lcur()[kind] = []; save(); rebuild(); }, X().sure);
+      top.appendChild(h('div', { class: 'ai-acts' }, [go, rs]));
+      wrap.appendChild(top);
+      if (!arr.length) wrap.appendChild(pe('div', 'mz-mini', busy ? dt('يقرأ Gemini بطاقات المحاضرة الآن، يرجى الانتظار…', 'Gemini is reading the lecture cards…') : kind === 'exc'
+        ? dt('اضغط «مسح واستخراج الاستثناءات» ليستخرج Gemini كل قاعدة لها استثناء وكل صفة حصرية (الأشيع، الأندر، الوحيد…) من بطاقات هذه المحاضرة.', 'Tap “Scan & extract exceptions” to pull every rule with an exception and every absolute trait from this lecture.')
+        : dt('اضغط «توليد الحالات السريرية للمحاضرة» ليحوّل Gemini المحاضرة إلى حالات سريرية عكسية مع مفتاح الحل وزبدة المرض.', 'Tap “Generate clinical cases” to turn the lecture into reverse-thinking clinical cases.')));
+      arr.forEach(function (it, i) { wrap.appendChild(kind === 'exc' ? excCard(it) : clinCard(it, i + 1)); });
+      if (!wrap._auto) {
+        wrap._auto = 1;
+        if (!Array.isArray(lc[kind]) && GS.gkey && !busy && (lc.cards || []).length) setTimeout(function () { pnRun(lcur(), kind, false); }, 0);
+      }
+    }
+    wrap._rebuild = function () { if (!wrap.querySelector('.gn-editing')) rebuild(); };
+    build();
+    return wrap;
+  }
   function lecPins(l) {
     var KN = { img: dt('صور 🖼️', 'Images 🖼️'), map: dt('مخططات 🧠', 'Maps 🧠'), exp: dt('شروحات 💡', 'Explanations 💡'), fast: dt('تسهيل حفظ ⚡', 'Quick memo ⚡') };
     var P = (S.pins || []).filter(function (p) { return p.lid ? p.lid === l.id : p.lec === l.name; });
@@ -3969,7 +4190,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     root.appendChild(mapSection(l));
     root.appendChild(scopedChat(sub, l));
 
-    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌']], fbs = {};
+    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['exc', dt('⚠️ الاستثناءات', '⚠️ Exceptions')], ['clin', dt('🩺 سريريات', '🩺 Clinical')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌']], fbs = {};
     var bar = h('div', { class: 'mz-bar', role: 'group', 'aria-label': t.mz });
     fl.forEach(function (f) {
       var b = h('button', { class: 'mz-f', type: 'button', 'aria-pressed': ptFilter === f[0] ? 'true' : 'false' });
@@ -4008,16 +4229,17 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
     var list = h('div', { class: 'mz-list' });
     var empty = h('div', { class: 'mz-empty' });
-    var genEl = null, pinsEl = null;
+    var genEl = null, pinsEl = null, pnEl = null;
     function goPara(title) { pendingPara = title; switchTab('all'); }
     if (ptFilter === 'pins') { list.style.display = 'none'; pinsEl = lecPins(l); root.appendChild(pinsEl); }
     if (ptFilter === 'gen') { list.style.display = 'none'; genEl = lecGen(l, goPara); root.appendChild(genEl); }
+    if (ptFilter === 'exc' || ptFilter === 'clin') { list.style.display = 'none'; pnEl = pnPanel(l, ptFilter, goPara); root.appendChild(pnEl); }
     if (tabPosLec !== l.id) { tabPos = {}; tabPosLec = l.id; }
     root.appendChild(list); root.appendChild(empty);
     /* ---- switching between the filter tabs: only the list area changes (no page re-render, no hash change);
        every tab remembers its own scroll position and gets it back when you return to it ---- */
     function snapPos() {
-      var edge = Math.max(0, hud.getBoundingClientRect().bottom), els = root.querySelectorAll('.mz-pt[data-cid],.gn-card[data-gk]'), p = { y: window.pageYOffset, k: '', id: '', top: 0 };
+      var edge = Math.max(0, hud.getBoundingClientRect().bottom), els = root.querySelectorAll('.mz-pt[data-cid],.gn-card[data-gk],.pn-card[data-gk]'), p = { y: window.pageYOffset, k: '', id: '', top: 0 };
       for (var i = 0; i < els.length; i++) {
         var r = els[i].getBoundingClientRect();
         if (r.height > 0 && r.bottom > edge) { p.k = els[i].hasAttribute('data-cid') ? 'data-cid' : 'data-gk'; p.id = els[i].getAttribute(p.k); p.top = r.top; break; }
@@ -4042,14 +4264,16 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         fl.forEach(function (x) { fbs[x[0]].setAttribute('aria-pressed', x[0] === nf ? 'true' : 'false'); });
         if (pinsEl) { pinsEl.remove(); pinsEl = null; }
         if (genEl) { genEl.remove(); genEl = null; }
-        list.style.display = (nf === 'pins' || nf === 'gen') ? 'none' : '';
+        if (pnEl) { pnEl.remove(); pnEl = null; }
+        list.style.display = (nf === 'pins' || nf === 'gen' || nf === 'exc' || nf === 'clin') ? 'none' : '';
         if (nf === 'pins') { pinsEl = lecPins(l); root.insertBefore(pinsEl, list); }
         else if (nf === 'gen') { genEl = lecGen(l, goPara); root.insertBefore(genEl, list); }
+        else if (nf === 'exc' || nf === 'clin') { pnEl = pnPanel(l, nf, goPara); root.insertBefore(pnEl, list); }
         fillList(); updateLive();
         if (!jumping) {
           if (saved) restorePos(saved);
           else {
-            var head = genEl || pinsEl || list, start = head.getBoundingClientRect().top + window.pageYOffset - hud.offsetHeight - 6;
+            var head = genEl || pinsEl || pnEl || list, start = head.getBoundingClientRect().top + window.pageYOffset - hud.offsetHeight - 6;
             if (window.pageYOffset > start) window.scrollTo(0, Math.max(0, start));
           }
         }
@@ -4061,12 +4285,17 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       updateHud();
       if (ptFilter === 'gen' && genEl && genEl.isConnected && genEl._rebuild) genEl._rebuild();
     };
+    pnRefresh = function (lid, kind) {
+      if (!curLec || curLec.id !== lid || !fbs.gen || !fbs.gen.isConnected) return;
+      updateHud();
+      if (pnEl && pnEl.isConnected && ptFilter === kind && pnEl._kind === kind && pnEl._rebuild) pnEl._rebuild();
+    };
     var mbar = mapBar(l); if (mbar) { root.appendChild(h('div', { class: 'map-sp', style: 'height:78px' })); root.appendChild(mbar); }
 
     function isStarred(c) { return !!c.s || !!(l.pstars && l.pstars[c.g || '']); }
-    function matches(c) { return (ptFilter === 'pins' || ptFilter === 'gen') ? false : ptFilter === 'all' ? true : ptFilter === 'none' ? !c.r : ptFilter === 'star' ? isStarred(c) : ptFilter === 'vh' ? !!c.x : ptFilter === 'num' ? hasNum(c.t) : ptFilter === 'chg' ? !!(c.nw || c.up) : c.r === ptFilter; }
+    function matches(c) { return (ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin') ? false : ptFilter === 'all' ? true : ptFilter === 'none' ? !c.r : ptFilter === 'star' ? isStarred(c) : ptFilter === 'vh' ? !!c.x : ptFilter === 'num' ? hasNum(c.t) : ptFilter === 'chg' ? !!(c.nw || c.up) : c.r === ptFilter; }
     function syncEmpty() {
-      var has = !!list.querySelector('.mz-pt') || ptFilter === 'pins' || ptFilter === 'gen';
+      var has = !!list.querySelector('.mz-pt') || ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin';
       empty.hidden = has; empty.textContent = l.cards.length ? t.noMatch : t.noPts;
     }
     function dropCard(card) {
@@ -4085,7 +4314,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       l.cards.forEach(function (c) { k[c.x ? 'x' : c.r === 'e' ? 'e' : c.r === 'h' ? 'h' : 'n']++; });
       nE.textContent = k.e; nH.textContent = k.h; nX.textContent = k.x; nN.textContent = k.n;
       cDone.textContent = tl.d; cOf.textContent = ' / ' + tl.t; var full = tl.t > 0 && tl.d >= tl.t; cPct.textContent = Math.round(pct) + '%' + (full ? ' 🏆' : ''); doneCard.classList.toggle('gold', full); neon.classList.toggle('gold', full); setTop(pct);
-      var cnt = { all: tl.t, none: tl.t - tl.d, e: tl.e, h: tl.h, star: l.cards.filter(isStarred).length, vh: l.cards.filter(function (c) { return c.x; }).length, num: l.cards.filter(function (c) { return hasNum(c.t); }).length, chg: l.cards.filter(function (c) { return c.nw || c.up; }).length, gen: gnItems(l).length, pins: (S.pins || []).filter(function (q) { return q.lid ? q.lid === l.id : q.lec === l.name; }).length };
+      var cnt = { all: tl.t, none: tl.t - tl.d, e: tl.e, h: tl.h, star: l.cards.filter(isStarred).length, vh: l.cards.filter(function (c) { return c.x; }).length, num: l.cards.filter(function (c) { return hasNum(c.t); }).length, chg: l.cards.filter(function (c) { return c.nw || c.up; }).length, gen: gnItems(l).length, exc: (l.exc || []).length, clin: (l.clin || []).length, pins: (S.pins || []).filter(function (q) { return q.lid ? q.lid === l.id : q.lec === l.name; }).length };
       fl.forEach(function (f) { fbs[f[0]].textContent = f[1] + ' (' + cnt[f[0]] + ')'; });
       da.disabled = !l.cards.length;
     }
