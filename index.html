@@ -6647,8 +6647,6 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         return fetch('https://corsproxy.io?' + encodeURIComponent(targetUrl))
           .then(function (r) { if (!r.ok) throw new Error('p2'); return r.text(); });
       });
-  }));
-}
   }
   var alphaBusy = false, alphaMsg = '', alphaFail = 0;
   function alphaStatText() {
