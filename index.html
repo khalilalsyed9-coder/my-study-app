@@ -1117,9 +1117,14 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       b.style.position = 'fixed'; b.style.top = r.top + 'px'; b.style.left = r.left + 'px'; b.style.width = r.width + 'px';
     }
     function unlock() {
-      var b = document.body, y = lockY; lockY = null;
-      b.style.position = saved.p; b.style.top = saved.t; b.style.left = saved.l; b.style.width = saved.w; document.documentElement.style.overflowY = saved.o;
-      window.scrollTo(0, y);
+      var b = document.body, d = document.documentElement, y = lockY, s = saved || { p: '', t: '', l: '', w: '', o: '' }; lockY = null; saved = null;
+      b.style.position = s.p || ''; b.style.top = s.t || ''; b.style.left = s.l || ''; b.style.width = s.w || '';
+      /* never restore a stale 'hidden' captured while another script was holding the scroll */
+      d.style.overflowY = (s.o === 'hidden') ? '' : (s.o || '');
+      if (d.style.overflow === 'hidden') d.style.overflow = '';
+      if (b.style.overflow === 'hidden') b.style.overflow = '';
+      b.style.position = ''; b.style.top = ''; b.style.overflow = '';
+      window.scrollTo(0, y || 0);
     }
     function sync() { var open = !!document.querySelector(POPUPS); if (open && lockY === null) lock(); else if (!open && lockY !== null) unlock(); }
     document.addEventListener('click', function (e) {
@@ -1133,8 +1138,10 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) tidy(m.addedNodes[i]); }); sync(); }).observe(document.documentElement, { childList: true, subtree: true });
     tidy(document.documentElement);
-    return { locked: function () { return lockY !== null; }, y: function () { return lockY !== null ? lockY : window.pageYOffset; } };
+    return { locked: function () { return lockY !== null; }, y: function () { return lockY !== null ? lockY : window.pageYOffset; }, sync: sync };
   })();
+  /* explicit, synchronous scroll release: call right after a popup is removed (the observer does the same a tick later) */
+  function unlockScroll() { try { SG.sync(); } catch (e) {} }
   var keeping = false;
   function keepPlace(fn) {
     if (keeping || SG.locked()) return fn();
@@ -3066,7 +3073,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     ]);
     var box = h('div', { class: 'tr-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': m.title }, [bar, body]);
     function fit() { setZ(1); var w = root.offsetWidth, c = body.clientWidth; setZ(w > c ? c / w : 1); body.scrollTop = 0; }
-    function shut() { box.remove(); document.removeEventListener('keydown', onKey, true); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
+    function shut() { box.remove(); document.removeEventListener('keydown', onKey, true); unlockScroll(); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
     close.addEventListener('click', shut);
     document.addEventListener('keydown', onKey, true);
@@ -3288,7 +3295,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var a = A(), prev = document.activeElement;
     var close = h('button', { class: 'btn', type: 'button', text: a.close });
     var box = h('div', { class: 'ai-zoom', role: 'dialog', 'aria-label': title }, [close, h('div', { class: 'ai-zoom-in' }, [h('img', { src: svgUrl(svg), alt: title })])]);
-    function shut() { box.remove(); document.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
+    function shut() { box.remove(); document.removeEventListener('keydown', key); unlockScroll(); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function key(e) { if (e.key === 'Escape') shut(); }
     close.addEventListener('click', shut); document.addEventListener('keydown', key);
     document.body.appendChild(box); close.focus({ preventScroll: true });
@@ -3322,7 +3329,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var close = h('button', { class: 'btn', type: 'button', text: A().close });
     var dlg = h('div', { class: 'ai-dlg ' + (cls || ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [h('h3', { text: title, dir: 'auto' }), h('div', { class: 'ai-bd' }, [bodyEl]), h('div', { class: 'ai-acts' }, (acts || []).filter(Boolean).concat([close]))]);
     var box = h('div', { class: 'ai-modal' }, [dlg]);
-    function shut() { box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
+    function shut() { box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); unlockScroll(); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function onKey(e) { if (e.key === 'Escape') shut(); e.stopPropagation(); }
     close.addEventListener('click', function (ev) { ev.preventDefault(); shut(); });
     box.addEventListener('click', function (e) { if (e.target === box) shut(); });
@@ -3356,8 +3363,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var root = document.getElementById('modal-root');
     if (!root) { root = h('div', { id: 'modal-root' }); document.body.appendChild(root); }
     if (root.firstChild) return;
-    var prev = document.activeElement, y = window.pageYOffset, de = document.documentElement, oldOv = de.style.overflow, oldBo = document.body.style.overflow;
-    de.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+    var prev = document.activeElement;
     var lc0 = findLec(l.id) || l, cur = (lc0.notes && lc0.notes[title]) || '';
     var ta = h('textarea', { class: 'gm-in note-ta', dir: 'auto', rows: '8', placeholder: dt('اكتب ملاحظاتك الشخصية لهذه الفقرة…', 'Write your personal notes for this paragraph…'), 'aria-label': dt('الملاحظة', 'Note') });
     ta.value = cur;
@@ -3370,7 +3376,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var box = h('div', { class: 'ai-modal' }, [dlg]);
     function shut() {
       box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut);
-      de.style.overflow = oldOv; document.body.style.overflow = oldBo; window.scrollTo(0, y);
+      unlockScroll();
       if (prev && prev.focus) prev.focus({ preventScroll: true });
     }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
@@ -3524,7 +3530,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       h('div', { class: 'mz-mini', text: a.smartNote }), h('div', { class: 'ai-acts' }, (ctx ? [again, pinBtn(ctx.l, 'exp', ctx.title, function () { return lastText ? { text: lastText } : null; }), close] : [again, close]))
     ]);
     var box = h('div', { class: 'ai-modal' }, [dlg]);
-    function shut() { if (ctl) ctl.abort(); box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
+    function shut() { if (ctl) ctl.abort(); box.remove(); unlockScroll(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut); if (prev && prev.focus) prev.focus({ preventScroll: true }); }
     function onKey(e) { if (e.key === 'Escape') shut(); e.stopPropagation(); }
     function show(text) { lastText = text; ans.innerHTML = esc(text.replace(/^#{1,6}\s*/gm, '').replace(/^(\s*)\* /gm, '$1• ')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
     function load(force) {
@@ -3734,7 +3740,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   function zoomImg(d, title) {
     var close = h('button', { class: 'btn', type: 'button', text: A().close });
     var box = h('div', { class: 'ai-zoom', role: 'dialog', 'aria-label': title }, [close, h('div', { class: 'ai-zoom-in' }, [h('img', { src: d, alt: title })])]);
-    function shut() { box.remove(); document.removeEventListener('keydown', key); }
+    function shut() { box.remove(); document.removeEventListener('keydown', key); unlockScroll(); }
     function key(e) { if (e.key === 'Escape') shut(); }
     close.addEventListener('click', shut); document.addEventListener('keydown', key); document.body.appendChild(box); close.focus({ preventScroll: true });
   }
@@ -4705,7 +4711,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       h('div', { class: 'ai-acts' }, [save1, cancel])]);
     var box = h('div', { class: 'ai-modal' }, [dlg]);
     function shut() {
-      box.remove(); document.removeEventListener('keydown', onKey, true);
+      box.remove(); document.removeEventListener('keydown', onKey, true); unlockScroll();
       if (prev && prev.focus) prev.focus({ preventScroll: true });
     }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
@@ -5957,7 +5963,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var close = h('button', { class: 'btn', type: 'button', text: a.close });
     var box = h('div', { class: 'ai-modal' }, [h('div', { class: 'ai-dlg', role: 'dialog', 'aria-modal': 'true' }, [
       h('h3', { text: title || '💡 Grammatik' }), h('div', { class: 'ai-src', dir: 'auto', text: body.slice(0, 600) }), ans, h('div', { class: 'ai-acts' }, [close])])]);
-    function shut() { ctl.abort(); box.remove(); }
+    function shut() { ctl.abort(); box.remove(); unlockScroll(); }
     close.addEventListener('click', shut); box.addEventListener('click', function (e) { if (e.target === box) shut(); });
     document.body.appendChild(box);
     if (!GS.gkey) { ans.textContent = a.noKey; return; }
@@ -6407,9 +6413,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       h('h3', { text: dt('📥 استيراد جمل جاهزة (' + DE.lv + ')', '📥 Import ready sentences (' + DE.lv + ')') }),
       h('div', { class: 'mz-mini', dir: 'auto', text: dt('كل سطر جملة. الترجمة بعد «— والترجمة:» أو | أو Tab، ويمكن إضافة [المعنى (الأداة، الجمع)]. الدمج يستبعد المكرر ويُبقي بياناتك.', 'One sentence per line. Translation after "— والترجمة:", | or Tab, optional [meaning (article, plural)]. Merge skips duplicates and keeps your data.') }),
       ta, h('div', { class: 'ai-acts' }, [go, rp, close])])]);
-    function finish(n) { box.remove(); deSec = 'sent'; renderGerman(); toast(n ? '✓ ' + dt('أُضيفت ' + n + ' جملة', n + ' sentences added') : dt('لا جمل جديدة', 'No new sentences')); }
-    close.addEventListener('click', function () { box.remove(); });
-    box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
+    function finish(n) { box.remove(); unlockScroll(); deSec = 'sent'; renderGerman(); toast(n ? '✓ ' + dt('أُضيفت ' + n + ' جملة', n + ' sentences added') : dt('لا جمل جديدة', 'No new sentences')); }
+    close.addEventListener('click', function () { box.remove(); unlockScroll(); });
+    box.addEventListener('click', function (e) { if (e.target === box) { box.remove(); unlockScroll(); } });
     go.addEventListener('click', function () { finish(deImportSent(ta.value, false)); });
     arm(rp, function () { finish(deImportSent(ta.value, true)); }, SURE);
     document.body.appendChild(box); ta.focus();
@@ -6490,9 +6496,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     function run(mode) {
       var j; try { j = JSON.parse(ta.value); } catch (e) { j = null; }
       if (!j || !applyRestore(j, mode)) { msg.textContent = '✗ كود غير صالح · Invalid code'; return; }
-      box.remove(); toast(mode === 'merge' ? '✓ تم الدمج · Merged' : '✓ تمت الاستعادة · Restored');
+      box.remove(); unlockScroll(); toast(mode === 'merge' ? '✓ تم الدمج · Merged' : '✓ تمت الاستعادة · Restored');
     }
-    close.addEventListener('click', function () { box.remove(); });
+    close.addEventListener('click', function () { box.remove(); unlockScroll(); });
     go.addEventListener('click', function () { run('merge'); });
     arm(rp, function () { run('replace'); }, SURE);
     document.body.appendChild(box); ta.focus();
@@ -6839,7 +6845,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   function pickLecture(d) {
     var box = h('div', { class: 'ai-modal' }), dlg = h('div', { class: 'ai-dlg c2-pick', role: 'dialog', 'aria-modal': 'true', dir: 'rtl' });
     box.appendChild(dlg);
-    function close() { box.remove(); document.removeEventListener('keydown', onKey, true); }
+    function close() { box.remove(); document.removeEventListener('keydown', onKey, true); unlockScroll(); }
     function onKey(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', onKey, true);
     box.addEventListener('click', function (e) { if (e.target === box) close(); });
@@ -7382,7 +7388,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function closeDrawer(viaPop) {
     var d = document.querySelector('.sb-drawer'); if (!d) return;
-    d.remove(); document.removeEventListener('keydown', drawerKey, true);
+    d.remove(); document.removeEventListener('keydown', drawerKey, true); unlockScroll();
     if (!viaPop && history.state && history.state.dr) { try { history.back(); } catch (e) {} }
   }
   function drawerKey(e) { if (e.key === 'Escape') closeDrawer(false); }
