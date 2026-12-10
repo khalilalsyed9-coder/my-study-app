@@ -829,6 +829,7 @@ html{scroll-behavior:auto!important;overflow-anchor:none}body{overflow-anchor:no
 <div class="view" id="vGerman" hidden></div>
 <div class="view" id="vFin" hidden></div>
 <div class="view" id="vAlpha" hidden></div>
+<div class="view" id="vEco" hidden></div>
 <div id="modal-root"></div>
 <style>
 /* ===== v21: finance tab, study timer, scoped assistant ===== */
@@ -1356,7 +1357,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }) };
   }
 
-  var RESERVED = ['challenge', 'daily', 'overview', 'pins', 'gemini', 'german', 'fin', 'alpha', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
+  var RESERVED = ['challenge', 'daily', 'overview', 'pins', 'gemini', 'german', 'fin', 'alpha', 'eco', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
   function cleanLog(a) {
     if (!Array.isArray(a)) return [];
     return a.slice(0, 500).map(function (e) {
@@ -1525,7 +1526,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   function mirrorNow() {
     clearTimeout(mirrorTimer); mirrorDirty = false;
     var at = Date.now();
-    var snap = { S: S, DE: (typeof DE !== 'undefined' ? DE : null), GS: (typeof GS !== 'undefined' ? GS : null), D: (typeof DAILY !== 'undefined' ? DAILY : null), T3: (typeof T30 !== 'undefined' ? T30 : null), AL: (typeof ALPHA !== 'undefined' ? ALPHA : null), F: (typeof FIN !== 'undefined' ? FIN : null), at: at };
+    var snap = { S: S, DE: (typeof DE !== 'undefined' ? DE : null), GS: (typeof GS !== 'undefined' ? GS : null), D: (typeof DAILY !== 'undefined' ? DAILY : null), T3: (typeof T30 !== 'undefined' ? T30 : null), AL: (typeof ALPHA !== 'undefined' ? ALPHA : null), F: (typeof FIN !== 'undefined' ? FIN : null), E: (typeof ECO !== 'undefined' ? ECO : null), at: at };
     return idbPut('state', snap).then(function () { lastMirrorAt = at; return at; });
   }
   function mirrorLater() {
@@ -1598,6 +1599,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     /* Deep-merge on write: start from what the cloud row already holds, so keys this code version does not know (newer tabs, bot fields) are never dropped */
     var main = Object.assign({}, remoteSnap || {}, { format: 'dwp-challenge40', version: 2, _v: 3, lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, german: DE, settings: gsOut(), daily: DAILY, tasks30: T30, alpha: ALPHA, _at: at });
     if (typeof FIN !== 'undefined' && FIN && FIN.at) main.fin = FIN;   /* the finance block is only written once it has real data, so an untouched device never overwrites the cloud copy */
+    if (typeof ECO !== 'undefined' && ECO && ECO.at) main.eco = ECO;   /* economy tab: written only once it has data */
     delete main.images;
     var keys = Object.keys(imgMem).filter(function (k) { return typeof imgMem[k] === 'string' && imgMem[k]; }).sort();
     var sig = keys.map(function (k) { return k + ':' + imgMem[k].length; }).join('|');
@@ -2232,7 +2234,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   /* ---------- backup ---------- */
   var pendingDe = null, impArmed = false, impTimer = null, pendingState = null, downloads = null;
   function exportJSON() {
-    return JSON.stringify({ format: 'dwp-challenge40', version: 2, exportedAt: new Date().toISOString(), lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, images: imgMem, german: DE, daily: DAILY, tasks30: T30, alpha: ALPHA, fin: FIN }, null, 2);
+    return JSON.stringify({ format: 'dwp-challenge40', version: 2, exportedAt: new Date().toISOString(), lang: S.lang, start: S.start, days: S.days, study: S.study, pins: S.pins, images: imgMem, german: DE, daily: DAILY, tasks30: T30, alpha: ALPHA, fin: FIN, eco: ECO }, null, 2);
   }
   function setMsg(m) { $('bkMsg').textContent = m || ''; }
   function disarm() {
@@ -2371,7 +2373,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     for (var i = 0; i < S.study.subjects.length; i++) if (S.study.subjects[i].id === id) return S.study.subjects[i];
     return null;
   }
-  function tabIds() { return ['challenge', 'daily', 'overview', 'gemini', 'german', 'fin', 'alpha'].concat(S.study.subjects.map(function (s) { return s.id; })); }
+  function tabIds() { return ['challenge', 'daily', 'overview', 'gemini', 'german', 'fin', 'eco', 'alpha'].concat(S.study.subjects.map(function (s) { return s.id; })); }
   function tabFromHash() {
     var x = (location.hash || '').replace(/^#/, '');
     return tabIds().indexOf(x) > -1 ? x : 'challenge';
@@ -2420,7 +2422,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     nav.innerHTML = '';
     nav.setAttribute('aria-label', t.tabsLbl);
     tabIds().forEach(function (id) {
-      var label = id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : id === 'fin' ? '$' : id === 'alpha' ? (S.lang === 'ar' ? 'ألفا 🅰️' : 'Alpha 🅰️') : subById(id).name[S.lang];
+      var label = id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : id === 'fin' ? '$' : id === 'eco' ? 'الاقتصاد' : id === 'alpha' ? (S.lang === 'ar' ? 'ألفا 🅰️' : 'Alpha 🅰️') : subById(id).name[S.lang];
       var b = h('button', { class: 'tab', type: 'button', text: label });
       if (id === tab) { b.setAttribute('aria-current', 'page'); cur = b; }
       b.addEventListener('click', function () { setTab(id); });
@@ -2437,12 +2439,13 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     $('vChallenge').hidden = tab !== 'challenge';
     $('vOverview').hidden = tab !== 'overview';
     $('vPins').hidden = tab !== 'pins';
-    $('vSubject').hidden = (tab === 'challenge' || tab === 'daily' || tab === 'overview' || tab === 'pins' || tab === 'gemini' || tab === 'german' || tab === 'fin' || tab === 'alpha');
+    $('vSubject').hidden = (tab === 'challenge' || tab === 'daily' || tab === 'overview' || tab === 'pins' || tab === 'gemini' || tab === 'german' || tab === 'fin' || tab === 'eco' || tab === 'alpha');
     $('vGerman').hidden = tab !== 'german';
     $('vFin').hidden = tab !== 'fin';
     $('vDaily').hidden = tab !== 'daily';
     $('vGemini').hidden = tab !== 'gemini';
     $('vAlpha').hidden = tab !== 'alpha';
+    $('vEco').hidden = tab !== 'eco';
     if (tab === 'challenge') renderCh2();
     else renderStudyView();
     prevTab = tab;
@@ -2458,6 +2461,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     else if (tab === 'german') renderGerman();
     else if (tab === 'alpha') renderAlpha();
     else if (tab === 'fin') renderFin();
+    else if (tab === 'eco') renderEco();
     else if (tab !== 'challenge') renderSubject(tab);
   }
   function setTab(id) { goTab(id, false); }
@@ -5246,6 +5250,271 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function finStore() { try { localStorage.setItem(LS_FIN, JSON.stringify(FIN)); } catch (e) {} }
   try { FIN = finClean(JSON.parse(localStorage.getItem(LS_FIN) || 'null')); } catch (e) { FIN = finClean(null); }
+
+  /* ===================== الاقتصاد · USD/SYP ===================== */
+  var LS_ECO = 'dwp-eco-v1';
+  var ECO = { hist: [], preds: [], lessons: [], news: '', at: 0 };
+  var ecoBusy = '', ecoMsg = '', ecoOk = true, ecoAuto = false, ecoSel = null;
+  function ecoNum(v) { v = Number(v); return isFinite(v) && v > 0 && v < 1e8 ? Math.round(v * 100) / 100 : null; }
+  function ecoClean(o) {
+    var e = { hist: [], preds: [], lessons: [], news: '', at: 0 };
+    if (!o || typeof o !== 'object') return e;
+    e.at = (+o.at > 0 && isFinite(+o.at)) ? +o.at : 0;
+    e.news = String(o.news == null ? '' : o.news).slice(0, 6000);
+    var hs = {};
+    (Array.isArray(o.hist) ? o.hist : []).forEach(function (p) { if (p && validISO(p.d) && ecoNum(p.v)) hs[p.d] = ecoNum(p.v); });
+    e.hist = Object.keys(hs).sort().slice(-800).map(function (k) { return { d: k, v: hs[k] }; });
+    var seen = {};
+    (Array.isArray(o.preds) ? o.preds : []).slice(-200).forEach(function (p) {
+      if (!p || typeof p !== 'object' || !validISO(p.made)) return;
+      var id = (typeof p.id === 'string' && p.id) ? p.id.slice(0, 40) : uid(); if (seen[id]) return; seen[id] = 1;
+      var fc = []; (Array.isArray(p.fc) ? p.fc : []).slice(0, 120).forEach(function (q) { if (q && validISO(q.d) && ecoNum(q.v)) fc.push({ d: q.d, v: ecoNum(q.v) }); });
+      e.preds.push({ id: id, made: p.made, base: ecoNum(p.base) || 0, conf: Math.max(0, Math.min(100, Math.round(+p.conf || 0))), summary: String(p.summary == null ? '' : p.summary).slice(0, 6000), fc: fc,
+        done: !!p.done, evalD: validISO(p.evalD) ? p.evalD : '', fv: ecoNum(p.fv) || 0, actual: ecoNum(p.actual) || 0, acc: isFinite(+p.acc) ? Math.max(0, Math.min(100, +p.acc)) : null, report: String(p.report == null ? '' : p.report).slice(0, 4000), t: +p.t > 0 ? +p.t : 0 });
+    });
+    var ls = {};
+    (Array.isArray(o.lessons) ? o.lessons : []).slice(-400).forEach(function (l) {
+      if (!l || typeof l !== 'object' || !l.text) return;
+      var id = (typeof l.id === 'string' && l.id) ? l.id.slice(0, 40) : uid(); if (ls[id]) return;
+      ls[id] = { id: id, d: validISO(l.d) ? l.d : '', text: String(l.text).slice(0, 1500) };
+    });
+    e.lessons = Object.keys(ls).map(function (k) { return ls[k]; });
+    return e;
+  }
+  function ecoStore() { try { localStorage.setItem(LS_ECO, JSON.stringify(ECO)); } catch (e) {} }
+  try { ECO = ecoClean(JSON.parse(localStorage.getItem(LS_ECO) || 'null')); } catch (e) { ECO = ecoClean(null); }
+  function ecoSave() { ECO.at = Date.now(); ecoStore(); mirrorLater(); }
+  /* additive merge: history, predictions and lessons are only ever united, never dropped */
+  function ecoMerge(r, mode) {
+    var rm = ecoClean(r);
+    if (!rm.at && !rm.hist.length && !rm.preds.length && !rm.lessons.length) return;
+    var adopt = mode !== 'merge' || rm.at > ECO.at, win = adopt ? rm : ECO, lose = adopt ? ECO : rm;
+    var hs = {}, ps = {}, ls = {};
+    lose.hist.forEach(function (p) { hs[p.d] = p.v; }); win.hist.forEach(function (p) { hs[p.d] = p.v; });
+    lose.preds.forEach(function (p) { ps[p.id] = p; }); win.preds.forEach(function (p) { if (!ps[p.id] || p.done || !ps[p.id].done) ps[p.id] = p; });
+    lose.lessons.forEach(function (l) { ls[l.id] = l; }); win.lessons.forEach(function (l) { ls[l.id] = l; });
+    ECO = ecoClean({ hist: Object.keys(hs).sort().map(function (k) { return { d: k, v: hs[k] }; }), preds: Object.keys(ps).map(function (k) { return ps[k]; }).sort(function (a, b) { return a.made < b.made ? -1 : a.made > b.made ? 1 : 0; }),
+      lessons: Object.keys(ls).map(function (k) { return ls[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), news: win.news || lose.news, at: Math.max(win.at, lose.at) });
+    ecoStore();
+  }
+  function ecoFmt(v) { return v == null ? '—' : Number(v).toLocaleString('en', { maximumFractionDigits: 2 }); }
+  function ecoToday() { return iso(new Date()); }
+  function ecoAddDays(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); }
+  function ecoHistMap() { var m = {}; ECO.hist.forEach(function (p) { m[p.d] = p.v; }); return m; }
+  function ecoLastPred() { return ECO.preds.length ? ECO.preds[ECO.preds.length - 1] : null; }
+  function ecoSet(msg, ok) { ecoMsg = msg || ''; ecoOk = ok !== false; }
+  function ecoRender() { if (tab === 'eco') renderEco(); }
+
+  /* ---- fetching from sp-today.com through free CORS proxies ---- */
+  var ECO_URLS = ['https://sp-today.com/en/currency/us_dollar', 'https://sp-today.com/currency/us_dollar', 'https://sp-today.com/'];
+  function ecoGetPage() {
+    var list = [];
+    ECO_URLS.forEach(function (u) { ALPHA_PROXIES.forEach(function (p) { list.push(p(u)); }); });
+    var i = 0, last = null;
+    function next() {
+      if (i >= list.length) return Promise.reject(last || new Error('fetch failed'));
+      return fetchTxt(list[i++], 15000).then(function (t) { if (!t || t.length < 500) throw new Error('empty page'); return t; }).catch(function (e) { last = e; return next(); });
+    }
+    return next();
+  }
+  function ecoPlain(html) { return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '); }
+  function ecoParseLocal(html) {
+    var txt = ecoPlain(html), pairs = {}, cur = null, m;
+    var re = /(\d{4}-\d{2}-\d{2})[^\d]{1,80}?(\d[\d,]*(?:\.\d+)?)/g;
+    while ((m = re.exec(txt))) { var v = ecoNum(String(m[2]).replace(/,/g, '')); if (v && validISO(m[1])) pairs[m[1]] = v; }
+    var c = /(?:Damascus|دمشق)[^\d]{0,120}?(\d[\d,]*(?:\.\d+)?)/i.exec(txt);
+    if (c) cur = ecoNum(c[1].replace(/,/g, ''));
+    return { cur: cur, pairs: pairs, txt: txt };
+  }
+  function ecoParseAI(txt) {
+    if (!GS.gkey) return Promise.reject(new Error(A().noKey));
+    var p = 'Extract the USD to SYP (Syrian pound) exchange rate data from this page text. Return ONLY JSON: {"current": number (current Damascus/market selling price per 1 USD), "history": [{"d":"YYYY-MM-DD","v":number}]} using any daily history found (up to 60 days). Use numbers as shown on the page. Today is ' + ecoToday() + '.\n\nPAGE TEXT:\n' + txt.slice(0, 40000);
+    return geminiCall([{ role: 'user', parts: [{ text: p }] }], new AbortController(), 60000, true).then(function (r) {
+      var j = deParseObj(r.text), pairs = {};
+      (Array.isArray(j.history) ? j.history : []).forEach(function (q) { if (q && validISO(q.d) && ecoNum(q.v)) pairs[q.d] = ecoNum(q.v); });
+      return { cur: ecoNum(j.current), pairs: pairs };
+    });
+  }
+  function ecoApply(res) {
+    var n = 0, today = ecoToday(), hs = ecoHistMap(), lim = ecoAddDays(today, -400);
+    Object.keys(res.pairs).forEach(function (d) { if (d >= lim && d <= today) { if (hs[d] !== res.pairs[d]) n++; hs[d] = res.pairs[d]; } });
+    if (res.cur) { if (hs[today] !== res.cur) n++; hs[today] = res.cur; }
+    ECO.hist = Object.keys(hs).sort().slice(-800).map(function (k) { return { d: k, v: hs[k] }; });
+    if (n) ecoSave();
+    return n;
+  }
+  function ecoFetch(auto) {
+    if (ecoBusy) return;
+    ecoBusy = 'fetch'; ecoSet(dt('⏳ جارٍ الجلب من الليرة اليوم…', 'Fetching from sp-today…')); ecoRender();
+    ecoGetPage().then(function (html) {
+      var loc = ecoParseLocal(html);
+      if ((loc.cur && Object.keys(loc.pairs).length >= 5) || !GS.gkey) return loc;
+      return ecoParseAI(loc.txt).then(function (ai) { var o = { cur: loc.cur || ai.cur, pairs: Object.assign({}, ai.pairs, loc.pairs) }; return o; }, function () { return loc; });
+    }).then(function (res) {
+      if (!res.cur && !Object.keys(res.pairs).length) throw new Error(dt('لم أجد أسعاراً في الصفحة', 'No prices found on the page'));
+      var n = ecoApply(res);
+      ecoSet('✓ ' + dt('تم الجلب: ', 'Fetched: ') + (res.cur ? ecoFmt(res.cur) + ' · ' : '') + Object.keys(res.pairs).length + dt(' يوم في السجل', ' days of history'));
+      ecoBusy = ''; ecoRender();
+      if (n) ecoCompare(true);
+    }).catch(function (e) {
+      ecoBusy = ''; ecoSet('✗ ' + dt('تعذّر الجلب التلقائي (', 'Auto-fetch failed (') + ((e && e.message) || '?') + dt(') — استخدم الإدخال اليدوي أدناه.', ') — use manual entry below.'), false); ecoRender();
+    });
+  }
+
+  /* ---- Gemini: analysis ---- */
+  function ecoAnalyze() {
+    if (ecoBusy) return;
+    if (!GS.gkey) { ecoSet(A().noKey, false); return ecoRender(); }
+    if (ECO.hist.length < 3) { ecoSet(dt('أضف سجل أسعار أولاً (جلب أو إدخال يدوي).', 'Add price history first (fetch or manual).'), false); return ecoRender(); }
+    ecoBusy = 'ai'; ecoSet(dt('🧠 يحلّل Gemini البيانات والأخبار…', 'Gemini is analysing…')); ecoRender();
+    var today = ecoToday(), hist = ECO.hist.slice(-60), last = hist[hist.length - 1];
+    var lessons = ECO.lessons.slice(-30).map(function (l, i) { return (i + 1) + '. ' + l.text; }).join('\n') || '(none yet)';
+    var p = 'You are a senior economist specialised in the Syrian pound (SYP) and the USD/SYP market. Today is ' + today + '.\n' +
+      'Daily USD/SYP history (date,price):\n' + hist.map(function (x) { return x.d + ',' + x.v; }).join('\n') + '\n\n' +
+      'Latest economic/political news and recommendations provided by the user:\n' + (ECO.news.trim() || '(none)') + '\n\n' +
+      'LESSONS LEARNED from checking my own past forecasts (apply them):\n' + lessons + '\n\n' +
+      'Task: forecast the daily price for the next 60 days starting ' + ecoAddDays(today, 1) + ' (same price unit as the history, last known = ' + last.v + '). ' +
+      'Return ONLY JSON: {"forecast":[{"d":"YYYY-MM-DD","v":number} x60],"confidence":number 0-100,"summary":"detailed analysis in Arabic explaining WHY you expect a rise or fall: factors, indicators, news impact, risks"}.';
+    geminiCall([{ role: 'user', parts: [{ text: p }] }], new AbortController(), 120000, false).then(function (r) {
+      var j = deParseObj(r.text), fc = [];
+      (Array.isArray(j.forecast) ? j.forecast : []).forEach(function (q) { if (q && validISO(q.d) && q.d > today && ecoNum(q.v)) fc.push({ d: q.d, v: ecoNum(q.v) }); });
+      if (fc.length < 10) throw new Error(dt('رد غير مكتمل', 'incomplete reply'));
+      fc.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+      ECO.preds.push({ id: uid(), made: today, base: last.v, conf: Math.max(0, Math.min(100, Math.round(+j.confidence || 0))), summary: String(j.summary || '').slice(0, 6000), fc: fc.slice(0, 60), done: false, evalD: '', fv: 0, actual: 0, acc: null, report: '', t: Date.now() });
+      if (ECO.preds.length > 200) ECO.preds.shift();
+      ecoSave(); ecoBusy = ''; ecoSet('✓ ' + dt('تم تحديث التوقعات', 'Forecast updated')); ecoRender();
+    }).catch(function (e) { ecoBusy = ''; ecoSet('✗ ' + ((e && e.message) || '?'), false); ecoRender(); });
+  }
+
+  /* ---- self-correction: yesterday's forecast vs the real price ---- */
+  function ecoPending() {
+    var hs = ecoHistMap(), out = [];
+    ECO.preds.forEach(function (p) {
+      if (p.done) return;
+      for (var i = 0; i < p.fc.length; i++) { var q = p.fc[i]; if (q.d > p.made && hs[q.d] != null) { out.push({ p: p, f: q, a: hs[q.d] }); return; } }
+    });
+    return out;
+  }
+  function ecoLocalReport(p, f, a, acc) {
+    var upF = f.v >= p.base, upA = a >= p.base;
+    return dt('التوقع ' + ecoFmt(f.v) + ' مقابل الفعلي ' + ecoFmt(a) + ' (دقة ' + acc.toFixed(1) + '%). الاتجاه ' + (upF === upA ? 'أُصيب' : 'أُخطئ') + '.', 'Forecast ' + ecoFmt(f.v) + ' vs actual ' + ecoFmt(a) + ' (accuracy ' + acc.toFixed(1) + '%). Direction ' + (upF === upA ? 'correct' : 'wrong') + '.');
+  }
+  function ecoCompare(auto) {
+    var todo = ecoPending();
+    if (!todo.length) { if (!auto) { ecoSet(dt('لا توجد توقعات سابقة جاهزة للمقارنة بعد (يلزم سعر فعلي ليوم متوقَّع).', 'No past forecast is ready to compare yet.'), false); ecoRender(); } return; }
+    if (ecoBusy) return;
+    ecoBusy = 'cmp'; ecoSet(dt('🔍 مقارنة التوقعات بالأسعار الفعلية…', 'Comparing forecasts with actuals…')); ecoRender();
+    var chain = Promise.resolve(), done = 0;
+    todo.forEach(function (it) {
+      chain = chain.then(function () {
+        var p = it.p, f = it.f, a = it.a, acc = Math.max(0, 100 - Math.abs(f.v - a) / a * 100), rep = '';
+        var ask = GS.gkey ? geminiCall([{ role: 'user', parts: [{ text: 'You are auditing your own USD/SYP forecast. Forecast made ' + p.made + ' (base price ' + p.base + ', confidence ' + p.conf + '%) with this reasoning:\n' + p.summary.slice(0, 2500) +
+          '\n\nFor ' + f.d + ' you predicted ' + f.v + ' but the actual price was ' + a + ' (accuracy ' + acc.toFixed(1) + '%).\nReturn ONLY JSON in Arabic: {"report":"short self-report: why it was right or wrong and which factor was missed","lesson":"one concise reusable lesson for future forecasts"}' }] }], new AbortController(), 60000, true)
+          .then(function (r) { return deParseObj(r.text); }).catch(function () { return null; }) : Promise.resolve(null);
+        return ask.then(function (j) {
+          rep = (j && j.report) ? String(j.report) : ecoLocalReport(p, f, a, acc);
+          var lesson = (j && j.lesson) ? String(j.lesson) : rep;
+          p.done = true; p.evalD = f.d; p.fv = f.v; p.actual = a; p.acc = Math.round(acc * 10) / 10; p.report = rep.slice(0, 4000);
+          ECO.lessons.push({ id: uid(), d: ecoToday(), text: ('[' + f.d + ' · ' + acc.toFixed(0) + '%] ' + lesson).slice(0, 1500) });
+          if (ECO.lessons.length > 400) ECO.lessons.shift();
+          done++;
+        });
+      });
+    });
+    chain.then(function () { ecoSave(); ecoBusy = ''; ecoSet('✓ ' + dt('تمت مقارنة ' + done + ' توقع وأُضيفت الدروس إلى الموسوعة', done + ' forecast(s) compared, lessons added')); ecoRender(); })
+      .catch(function (e) { ecoSave(); ecoBusy = ''; ecoSet('✗ ' + ((e && e.message) || '?'), false); ecoRender(); });
+  }
+
+  /* ---- chart ---- */
+  function ecoDraw(host, tipEl) {
+    host.innerHTML = '';
+    var today = ecoToday(), hs = ecoHistMap(), start = ecoAddDays(today, -60), pts = [], fcs = [], lp = ecoLastPred();
+    for (var i = 0; i <= 60; i++) { var d = ecoAddDays(start, i); if (hs[d] != null) pts.push({ i: i, d: d, v: hs[d] }); }
+    if (lp) lp.fc.forEach(function (q) { var i = Math.round((new Date(q.d + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000); if (i >= 1 && i <= 60) fcs.push({ i: 60 + i, d: q.d, v: q.v }); });
+    if (!pts.length && !fcs.length) { host.appendChild(h('div', { class: 'fin-empty', text: dt('لا بيانات بعد — اضغط «جلب» أو أدخل السعر يدوياً', 'No data yet — fetch or enter a price') })); host.style.minHeight = '150px'; return; }
+    var all = pts.concat(fcs), mn = Math.min.apply(null, all.map(function (p) { return p.v; })), mx = Math.max.apply(null, all.map(function (p) { return p.v; }));
+    if (mx - mn < mx * 0.002) { mn -= mx * 0.01; mx += mx * 0.01; }
+    var pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
+    var W = 720, H = 300, L = 54, R = 12, T = 14, B = 26, NS = 'http://www.w3.org/2000/svg';
+    function px(i) { return L + (W - L - R) * i / 120; }
+    function py(v) { return T + (H - T - B) * (1 - (v - mn) / (mx - mn)); }
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'fin-svg'); svg.style.direction = 'ltr'; svg.style.width = '100%';
+    function el(n, a, txt) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+    for (var g = 0; g <= 4; g++) { var v = mn + (mx - mn) * g / 4; el('line', { x1: L, x2: W - R, y1: py(v), y2: py(v), class: 'fin-grid' }); el('text', { x: L - 6, y: py(v) + 3, 'text-anchor': 'end', class: 'fin-ax' }, ecoFmt(Math.round(v * 10) / 10)); }
+    el('line', { x1: px(60), x2: px(60), y1: T, y2: H - B, stroke: '#9aa4b2', 'stroke-width': 1, 'stroke-dasharray': '3 4' });
+    [0, 30, 60, 90, 120].forEach(function (i) { el('text', { x: px(i), y: H - 8, 'text-anchor': 'middle', class: 'fin-ax' }, ecoAddDays(start, i).slice(5)); });
+    function path(a) { return a.map(function (p, k) { return (k ? 'L' : 'M') + px(p.i).toFixed(1) + ' ' + py(p.v).toFixed(1); }).join(' '); }
+    if (pts.length > 1) el('path', { d: path(pts), fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+    var fl = fcs.slice(); if (fl.length && pts.length) fl.unshift(pts[pts.length - 1]);
+    if (fl.length > 1) el('path', { d: path(fl), fill: 'none', stroke: '#f59e0b', 'stroke-width': 2.6, 'stroke-dasharray': '7 5', 'stroke-linecap': 'round' });
+    function hit(p, kind, col) {
+      var c = el('circle', { cx: px(p.i), cy: py(p.v), r: 9, class: 'fin-hit', tabindex: 0 });
+      var show = function () { tipEl.textContent = (kind === 'f' ? dt('توقع ', 'Forecast ') : dt('فعلي ', 'Actual ')) + p.d + ' · ' + ecoFmt(p.v); tipEl.style.color = col; };
+      c.addEventListener('mouseenter', show); c.addEventListener('focus', show); c.addEventListener('click', show);
+    }
+    pts.forEach(function (p) { hit(p, 'a', '#38bdf8'); }); fcs.forEach(function (p) { hit(p, 'f', '#f59e0b'); });
+    if (pts.length) { var lastp = pts[pts.length - 1]; el('circle', { cx: px(lastp.i), cy: py(lastp.v), r: 4.5, fill: '#fbbf24', stroke: 'var(--surface)', 'stroke-width': 2, 'pointer-events': 'none' }); }
+    host.appendChild(svg);
+  }
+
+  function renderEco() { keepPlace(renderEcoRaw); }
+  function renderEcoRaw() {
+    var root = $('vEco'); root.innerHTML = '';
+    var today = ecoToday(), hs = ecoHistMap(), lp = ecoLastPred(), curV = hs[today] != null ? hs[today] : (ECO.hist.length ? ECO.hist[ECO.hist.length - 1].v : null);
+    root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: dt('الاقتصاد · الدولار مقابل الليرة السورية', 'Economy · USD/SYP') }), h('p', { text: dt('السعر من «الليرة اليوم» + توقعات Gemini وتعلّم ذاتي من الأخطاء', 'Price from sp-today + Gemini forecasts with self-learning') })]));
+    var busy = !!ecoBusy;
+    function btn(txt, cls, fn) { var b = h('button', { class: cls, type: 'button', text: txt }); if (busy) b.disabled = true; b.addEventListener('click', fn); return b; }
+    /* stats */
+    var prev = null; for (var i = ECO.hist.length - 1; i >= 0; i--) { if (ECO.hist[i].d < (hs[today] != null ? today : ECO.hist[ECO.hist.length - 1].d)) { prev = ECO.hist[i].v; break; } }
+    var chg = (curV != null && prev) ? (curV - prev) / prev * 100 : null;
+    var accs = ECO.preds.filter(function (p) { return p.done && p.acc != null; }), avg = accs.length ? accs.reduce(function (s, p) { return s + p.acc; }, 0) / accs.length : null;
+    var stats = h('div', { class: 'fx-stats' }, [
+      h('div', null, [h('b', { class: 'fin-n', text: ecoFmt(curV) }), h('span', { text: dt(' السعر الحالي', ' current') })]),
+      h('div', null, [h('b', { class: 'fin-n', text: chg == null ? '—' : (chg >= 0 ? '▲ ' : '▼ ') + Math.abs(chg).toFixed(2) + '%' }), h('span', { text: dt(' التغيّر', ' change') })]),
+      h('div', null, [h('b', { class: 'fin-n', text: lp ? lp.conf + '%' : '—' }), h('span', { text: dt(' ثقة التوقع', ' confidence') })]),
+      h('div', null, [h('b', { class: 'fin-n', text: avg == null ? '—' : avg.toFixed(1) + '%' }), h('span', { text: dt(' دقة سابقة', ' past accuracy') })])]);
+    var c1 = h('div', { class: 'gm-card' }, [stats]);
+    var acts = h('div', { class: 'gm-row' }, [btn('🔄 ' + dt('جلب السعر والسجل', 'Fetch price & history'), 'pbtn', function () { ecoFetch(false); })]);
+    c1.appendChild(acts);
+    if (ecoMsg) c1.appendChild(h('div', { class: 'gm-msg ' + (ecoOk ? 'ok' : 'err'), role: 'status', text: ecoMsg }));
+    root.appendChild(c1);
+    /* chart */
+    var tip = h('div', { class: 'fin-tip', text: dt('المس نقطة لعرض قيمتها', 'Tap a point') }), host = h('div', { class: 'fin-host' });
+    root.appendChild(h('div', { class: 'gm-card' }, [h('div', { class: 'fin-ch' }, [h('h3', { text: dt('٦٠ يوماً ماضية + ٦٠ يوماً متوقعة', 'Past 60 + forecast 60 days') }),
+      h('span', { class: 'mz-mini', dir: 'auto', text: dt('━ أزرق: فعلي · ┅ برتقالي: توقع AI', 'blue: actual · dashed orange: AI') })]), host, tip]));
+    ecoDraw(host, tip);
+    /* manual entry */
+    var inV = h('input', { class: 'gm-in', type: 'text', inputmode: 'decimal', placeholder: dt('السعر', 'Price'), dir: 'ltr' }), inD = h('input', { class: 'gm-in', type: 'date', dir: 'ltr' });
+    inD.value = today;
+    var add = btn('💾 ' + dt('حفظ يدوي', 'Save manually'), 'btn', function () {
+      var v = ecoNum(finParse(inV.value)), d = inD.value;
+      if (!v || !validISO(d) || d > today) { ecoSet(dt('أدخل سعراً صحيحاً وتاريخاً غير مستقبلي.', 'Enter a valid price and a non-future date.'), false); return ecoRender(); }
+      var m = ecoHistMap(); m[d] = v; ECO.hist = Object.keys(m).sort().slice(-800).map(function (k) { return { d: k, v: m[k] }; });
+      ecoSave(); ecoSet('✓ ' + dt('تم الحفظ', 'Saved')); ecoRender(); ecoCompare(true);
+    });
+    root.appendChild(h('div', { class: 'gm-card' }, [h('h3', { text: dt('إدخال يدوي سريع', 'Quick manual entry') }), h('div', { class: 'gm-row' }, [inV, inD, add])]));
+    /* analysis */
+    var ta = h('textarea', { class: 'gm-in', rows: '4', placeholder: dt('آخر الأخبار والمستجدات الاقتصادية والسياسية والتوصيات المؤثرة…', 'Latest economic/political news and recommendations…'), dir: 'auto' }); ta.value = ECO.news;
+    ta.addEventListener('change', function () { ECO.news = ta.value.slice(0, 6000); ecoSave(); });
+    var an = btn('🧠 ' + dt('تحليل وتحديث التوقعات الاقتصادية', 'Analyse & update forecasts'), 'pbtn', function () { ECO.news = ta.value.slice(0, 6000); ecoSave(); ecoAnalyze(); });
+    var cp = btn('⚖️ ' + dt('مقارنة وتصحيح النموذج', 'Compare & correct model'), 'btn', function () { ecoCompare(false); });
+    root.appendChild(h('div', { class: 'gm-card' }, [h('h3', { text: dt('المحرك التحليلي', 'Analysis engine') }), ta, h('div', { class: 'gm-row' }, [an, cp])]));
+    if (lp) {
+      root.appendChild(h('div', { class: 'gm-card' }, [h('h3', { text: dt('الملخص التحليلي · ', 'Analysis · ') + lp.made + ' · ' + dt('ثقة ', 'confidence ') + lp.conf + '%' }), h('div', { dir: 'auto', style: 'white-space:pre-wrap;line-height:1.7', text: lp.summary })]));
+    }
+    var done = ECO.preds.filter(function (p) { return p.done; }).slice(-8).reverse();
+    if (done.length) {
+      var c = h('div', { class: 'gm-card' }, [h('h3', { text: dt('نتائج المقارنة السابقة', 'Past comparisons') })]);
+      done.forEach(function (p) { c.appendChild(h('div', { class: 'mz-mini', dir: 'auto', style: 'margin:6px 0;white-space:pre-wrap', text: p.made + ' → ' + p.evalD + ' · ' + ecoFmt(p.fv) + ' ↔ ' + ecoFmt(p.actual) + ' · ' + p.acc + '%\n' + p.report })); });
+      root.appendChild(c);
+    }
+    var lc = h('div', { class: 'gm-card' }, [h('h3', { text: dt('📚 موسوعة الدروس المتراكمة (' + ECO.lessons.length + ')', '📚 Lessons encyclopedia (' + ECO.lessons.length + ')') })]);
+    if (!ECO.lessons.length) lc.appendChild(h('div', { class: 'mz-mini', text: dt('ستتراكم الدروس هنا بعد أول مقارنة.', 'Lessons will accumulate after the first comparison.') }));
+    ECO.lessons.slice(-15).reverse().forEach(function (l) { lc.appendChild(h('div', { class: 'mz-mini', dir: 'auto', style: 'margin:5px 0', text: '• ' + l.d + ' — ' + l.text })); });
+    root.appendChild(lc);
+    /* automatic refresh once per session when the tab is opened */
+    if (!ecoAuto && !ecoBusy) { ecoAuto = true; if (hs[today] == null) setTimeout(function () { if (tab === 'eco') ecoFetch(true); }, 300); else ecoCompare(true); }
+  }
   /* cloud/backup -> here. The newer edit stamp (at) wins, so deleted or settled entries never come back; history points are united */
   function finRestore(r, mode) {
     var rm = finClean(r);
@@ -6468,6 +6737,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (j.tasks30) t30Merge(j.tasks30);
     if (j.alpha) alphaMerge(j.alpha);   /* daily points are only ever merged (never replaced or lowered) */
     if (j.fin) finRestore(j.fin, mode);
+    if (j.eco) ecoMerge(j.eco, mode);
     reindexData(); deSave(); save(); keepPlace(function () { build(); if (!keep) centerOn(todayIdx, false); renderTab(); });
     return true;
   }
@@ -7384,7 +7654,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   /* ---------- floating sidebar (☰) ---------- */
   function tabLabel(id) {
     var t = X();
-    return id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : id === 'fin' ? '$' : id === 'alpha' ? (S.lang === 'ar' ? 'ألفا 🅰️' : 'Alpha 🅰️') : (subById(id) ? subById(id).name[S.lang] : id);
+    return id === 'challenge' ? t.tabChallenge : id === 'overview' ? t.tabOverview : id === 'pins' ? 'Overview 📌' : id === 'daily' ? t.tabDaily : id === 'gemini' ? GT().tab : id === 'german' ? (S.lang === 'ar' ? 'الألماني 🇩🇪 (Menschen)' : 'German 🇩🇪 (Menschen)') : id === 'fin' ? '$' : id === 'eco' ? 'الاقتصاد' : id === 'alpha' ? (S.lang === 'ar' ? 'ألفا 🅰️' : 'Alpha 🅰️') : (subById(id) ? subById(id).name[S.lang] : id);
   }
   function closeDrawer(viaPop) {
     var d = document.querySelector('.sb-drawer'); if (!d) return;
@@ -7404,7 +7674,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       return b;
     }
     pan.appendChild(h('div', { class: 'sb-g', text: 'التبويبات الرئيسية' }));
-    ['challenge', 'daily', 'overview', 'alpha', 'gemini', 'german', 'fin'].forEach(function (id) { pan.appendChild(item(id)); });
+    ['challenge', 'daily', 'overview', 'alpha', 'gemini', 'german', 'fin', 'eco'].forEach(function (id) { pan.appendChild(item(id)); });
     pan.appendChild(h('div', { class: 'sb-g', text: 'المواد الدراسية' }));
     S.study.subjects.forEach(function (s) { pan.appendChild(item(s.id)); });
     box.appendChild(back); box.appendChild(pan);
@@ -7531,6 +7801,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (st.D) DAILY = dailyMerge(DAILY, st.D);
     if (st.T3) t30Merge(st.T3); if (st.AL) alphaMerge(st.AL);
     if (st.F) finRestore(st.F, 'merge');
+    if (st.E) ecoMerge(st.E, 'merge');
     todayIdx = calcToday(S.start); save(); deSave(); gsPersist(); dailyStore(); build(); centerOn(todayIdx, false); renderTab();
     toast('♻️ ' + (S.lang === 'en' ? 'Your data was restored from the browser database (IndexedDB)' : 'استُعيدت بياناتك من قاعدة بيانات المتصفح (IndexedDB)'), 5000);
   }).catch(function () {}).then(function () { mirrorOK = true; if (mirrorDirty) mirrorLater(); });
