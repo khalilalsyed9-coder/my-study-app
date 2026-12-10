@@ -139,6 +139,11 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 #modal-root .ai-dlg{max-height:88vh}
 #modal-root .ai-dlg textarea.gm-in{min-height:84px;resize:vertical;font-size:16px}
 #modal-root .ed-err{color:#f0786f;font-weight:700;min-height:1.3em}
+#vSubject .btn.ai-ic.note-on{background:linear-gradient(135deg,#facc15,#f97316)!important;color:#1a1200!important;border:0!important;font-weight:800;box-shadow:0 0 0 2px rgba(250,204,21,.55),0 0 16px rgba(250,204,21,.85),0 0 30px rgba(249,115,22,.55);animation:noteGlow 1.8s ease-in-out infinite}
+@keyframes noteGlow{0%,100%{box-shadow:0 0 0 2px rgba(250,204,21,.55),0 0 14px rgba(250,204,21,.75)}50%{box-shadow:0 0 0 3px rgba(250,204,21,.9),0 0 28px rgba(250,204,21,1),0 0 40px rgba(249,115,22,.6)}}
+@media (prefers-reduced-motion:reduce){#vSubject .btn.ai-ic.note-on{animation:none}}
+#modal-root .note-ta{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;font-size:16px;line-height:1.7}
+.pn-wi{border-inline-start:3px solid #60a5fa;padding-inline-start:8px;margin:6px 0}
 </style><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style id="v30css">
 @property --p{syntax:'<number>';inherits:false;initial-value:0}
 #vChallenge>*:not(#vCh2){display:none!important}
@@ -2714,7 +2719,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
   function aiLink(cls, text, query, label) {
     return h('a', { class: cls, text: text, target: '_blank', rel: 'noopener noreferrer', title: label, 'aria-label': label,
-      href: 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(Array.from(query).slice(0, 900).join('')) });
+      href: 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(Array.from(query).slice(0, 1800).join('')) });
   }
   /* ---- key vault helpers: classify a Gemini error, and switch to the next saved key when the current one is spent ---- */
   var gkStat = {}, gkBusy = false, gkMsg = null;
@@ -3346,6 +3351,50 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (lc && text && inView(l.id)) openIt(lc);
   }
   function failGen(bk, e) { delete genBusy[bk]; toast('⚠️ ' + dt('تعذّر التوليد: ', 'Generation failed: ') + ((e && e.message) || '?'), 5000); paintGen(bk, 'gen', false); }
+  /* ---- personal note per paragraph: stored in l.notes[title] inside admin_main; modal in #modal-root, background frozen, no re-render ---- */
+  function openNoteModal(l, title, name, onDone) {
+    var root = document.getElementById('modal-root');
+    if (!root) { root = h('div', { id: 'modal-root' }); document.body.appendChild(root); }
+    if (root.firstChild) return;
+    var prev = document.activeElement, y = window.pageYOffset, de = document.documentElement, oldOv = de.style.overflow, oldBo = document.body.style.overflow;
+    de.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+    var lc0 = findLec(l.id) || l, cur = (lc0.notes && lc0.notes[title]) || '';
+    var ta = h('textarea', { class: 'gm-in note-ta', dir: 'auto', rows: '8', placeholder: dt('اكتب ملاحظاتك الشخصية لهذه الفقرة…', 'Write your personal notes for this paragraph…'), 'aria-label': dt('الملاحظة', 'Note') });
+    ta.value = cur;
+    var ok = h('button', { class: 'btn', type: 'button', text: '💾 ' + dt('حفظ', 'Save') });
+    var clr = h('button', { class: 'btn', type: 'button', text: '🗑 ' + dt('مسح الملاحظة', 'Clear note') });
+    var cancel = h('button', { class: 'btn', type: 'button', text: dt('إغلاق', 'Close') });
+    clr.disabled = !cur;
+    var dlg = h('div', { class: 'ai-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': dt('ملاحظة', 'Note') }, [
+      h('h3', { dir: 'auto', text: '📝 ' + dt('ملاحظة: ', 'Note: ') + (name || A().other) }), h('div', { class: 'ai-bd' }, [ta]), h('div', { class: 'ai-acts' }, [ok, clr, cancel])]);
+    var box = h('div', { class: 'ai-modal' }, [dlg]);
+    function shut() {
+      box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut);
+      de.style.overflow = oldOv; document.body.style.overflow = oldBo; window.scrollTo(0, y);
+      if (prev && prev.focus) prev.focus({ preventScroll: true });
+    }
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
+    function put(v) {
+      var lc = findLec(l.id) || l; v = String(v || '').replace(/\s+$/, '').slice(0, 20000);
+      if (v) (lc.notes = lc.notes || {})[title] = v; else if (lc.notes) delete lc.notes[title];
+      save(); if (onDone) onDone();
+    }
+    ok.addEventListener('click', function (ev) { ev.preventDefault(); put(ta.value); toast('📝 ' + dt('تم حفظ الملاحظة', 'Note saved')); shut(); });
+    arm(clr, function () { put(''); toast('🗑 ' + dt('تم مسح الملاحظة', 'Note cleared')); shut(); }, X().sure);
+    cancel.addEventListener('click', function (ev) { ev.preventDefault(); shut(); });
+    box.addEventListener('click', function (e) { if (e.target === box) shut(); });
+    document.addEventListener('keydown', onKey, true); window.addEventListener('hashchange', shut);
+    root.appendChild(box); ta.focus({ preventScroll: true });
+  }
+  /* full course-question card verbatim: question + correct + every wrong option + Beta explanation */
+  function cqFull(c) {
+    var q = c.cq; if (!q) return plainTx(c.t);
+    var o = (S.lang === 'ar' ? 'السؤال:\n' : 'Question:\n') + plainTx(cqLines(q.q)) + '\n\n' + (S.lang === 'ar' ? 'الإجابة/الإجابات الصحيحة:\n' : 'Correct answer(s):\n') + q.ok.map(function (x) { return '✅ ' + plainTx(x); }).join('\n');
+    if (q.bad.length) o += '\n\n' + (S.lang === 'ar' ? 'الخيارات الخاطئة:\n' : 'Wrong options:\n') + q.bad.map(function (x) { return '❌ ' + plainTx(x); }).join('\n');
+    if (q.ex) o += '\n\n' + (S.lang === 'ar' ? 'شرح بيتا:\n' : 'Beta explanation:\n') + plainTx(cqLines(q.ex));
+    return o;
+  }
+  function cqAsk(c) { return (S.lang === 'ar' ? 'اشرح سؤال الدورة التالي كاملاً: لماذا الإجابة الصحيحة صحيحة، ولماذا كل خيار من الخيارات الخاطئة خاطئ (خياراً خياراً):\n' : 'Explain this exam question fully: why the correct answer is right and why each wrong option is wrong (one by one):\n') + cqFull(c); }
   function genExp(l, ekey, c, title, cards) {
     var bk = l.id + '|e|' + ekey; if (genBusy[bk]) return;
     if (!GS.gkey) { toast(A().noKey); return; }
@@ -3353,7 +3402,11 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var head = S.lang === 'ar'
       ? 'أنت مدرّس طب. اشرح المعلومة التالية بالعربية شرحاً طبياً مبسطاً وواضحاً (مع إبقاء المصطلحات الإنجليزية)، ثم أعطِ طريقة سهلة لحفظها (ربط أو اختصار أو تشبيه). اختصر. إن وجدت خطأ علمياً فنبّه إليه. دون جداول.'
       : 'You are a medical tutor. Explain the following simply, then give an easy way to memorize it. Be concise. Flag any scientific error. No tables.';
-    var body = c ? (S.lang === 'ar' ? 'نص الفقرة الكاملة (سياق) — العنوان: ' : 'Full paragraph (context) — title: ') + (c.g || '') + '\n' + secCards(l, c.g).map(function (x) { return '- ' + cText(x); }).join('\n').slice(0, 8000) + '\n\n' + (S.lang === 'ar' ? 'البطاقة المطلوب شرحها فقط:\n' : 'The card to explain:\n') + cText(c)
+    if (c && c.cq) head = S.lang === 'ar'
+      ? 'أنت مدرّس طب. أمامك بطاقة سؤال دورة كاملة بالحرف (السؤال، الإجابة الصحيحة، جميع الخيارات الخاطئة، وشرح بيتا إن وُجد). اشرح بالعربية مع إبقاء المصطلحات الإنجليزية: (1) لماذا الإجابة الصحيحة صحيحة؛ (2) لكل خيار خاطئ على حدة: لماذا هو خاطئ، مع ذكر الخيار نفسه بعنوانه؛ (3) طريقة سهلة لتذكّر الجواب. إن وجدت خطأ علمياً في السؤال أو في مفتاح الإجابة فنبّه إليه. دون جداول.'
+      : 'You are a medical tutor. Below is a full exam-question card verbatim (question, correct answer, every wrong option, and the Beta explanation if any). Explain: (1) why the correct answer is right; (2) for each wrong option separately, why it is wrong, naming the option; (3) an easy way to remember it. Flag any scientific error in the question or key. No tables.';
+    var body = c && c.cq ? (S.lang === 'ar' ? 'سياق الفقرة — العنوان: ' : 'Paragraph context — title: ') + (c.g || '') + '\n' + secCards(l, c.g).filter(function (x) { return x.id !== c.id; }).map(function (x) { return '- ' + cText(x); }).join('\n').slice(0, 6000) + '\n\n' + (S.lang === 'ar' ? 'بطاقة سؤال الدورة المطلوب شرحها كاملة:\n' : 'The full course-question card:\n') + cqFull(c)
+      : c ? (S.lang === 'ar' ? 'نص الفقرة الكاملة (سياق) — العنوان: ' : 'Full paragraph (context) — title: ') + (c.g || '') + '\n' + secCards(l, c.g).map(function (x) { return '- ' + cText(x); }).join('\n').slice(0, 8000) + '\n\n' + (S.lang === 'ar' ? 'البطاقة المطلوب شرحها فقط:\n' : 'The card to explain:\n') + cText(c)
       : title + '\n' + cards.map(function (x) { return plainTx(x.t); }).join('\n').slice(0, 8000);
     geminiCall([{ role: 'user', parts: [{ text: head + '\n\n' + body }] }], genBusy[bk], 0, true).then(function (r) {
       finishGen(l, bk, ekey, 'exps', title, r.text + (r.finish === 'MAX_TOKENS' ? ' …' : ''), function (lc) { openExpModal(lc, ekey, c ? (lc.cards.filter(function (x) { return x.id === c.id; })[0] || c) : null, title, cards); });
@@ -3364,7 +3417,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function openExpModal(l, ekey, c, title, cards) {
     var lc = findLec(l.id) || l, text = lc.exps && lc.exps[ekey]; if (!text) return;
-    var src = h('div', { class: 'ai-src', dir: 'auto', text: c ? cText(c) : title }), ans = h('div', { class: 'ai-ans', dir: 'auto' }); fmtAns(ans, text);
+    var src = h('div', { class: 'ai-src', dir: 'auto', text: c ? (c.cq ? cqFull(c) : cText(c)) : title }), ans = h('div', { class: 'ai-ans', dir: 'auto' }); fmtAns(ans, text);
     var m, acts = [];
     var rg = h('button', { class: 'btn', type: 'button', text: '🔄 ' + dt('إعادة التوليد', 'Regenerate') });
     rg.addEventListener('click', function (ev) { ev.preventDefault(); delete lc.exps[ekey]; m.shut(); genExp(l, ekey, c, title, cards); });
@@ -3523,7 +3576,11 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     pick.setAttribute('data-sel', 'map');
     pick.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggleSel(l, title, 'map'); });
     tgen.classList.add('tgen');
-    var acts = [cam, real, exp, smart, fb, tsel, tgen, pick];
+    var nbtn = h('button', { class: 'btn ai-ic note-b', type: 'button' });
+    function paintNote() { var lc = findLec(l.id) || l, has = !!(lc.notes && lc.notes[title]); nbtn.textContent = '📝 ' + dt('ملاحظة', 'Note'); nbtn.classList.toggle('note-on', has); nbtn.setAttribute('aria-pressed', has ? 'true' : 'false'); nbtn.title = has ? dt('لديك ملاحظة لهذه الفقرة', 'You have a note here') : dt('إضافة ملاحظة', 'Add a note'); }
+    paintNote();
+    nbtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openNoteModal(l, title, name, paintNote); });
+    var acts = [cam, real, exp, smart, fb, tsel, tgen, pick, nbtn];
     var nameKey = title || a.other;
     (l.maps || []).filter(function (m) {
       if (m.src) return m.src.indexOf(title) > -1;
@@ -3906,8 +3963,15 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (kind === 'exc') {
       p = 'أنت مدرّس طب خبير بالحفظ. امسح كامل نص المحاضرة التالية (بطاقاتها مرتبة تحت عناوين الفقرات) واستخرج منها حصراً: (1) كل قاعدة طبية لها استثناء (ما عدا / إلا / Except / لكن / باستثناء) وخذ kind="exc"؛ (2) كل صفة حصرية ومطلقة (الأشيع، الأندر، الوحيد، الأخطر، السبب الأول، المؤشر الذهبي، الأكثر، الأقل، Most common، Pathognomonic ...) وخذ kind="abs". لا تخترع معلومة غير موجودة في النص ولا تُدرج شيئاً خارج هذين النوعين. أعد JSON فقط (مصفوفة) بلا أي شرح ولا علامات ```، كل عنصر بالشكل: {"kind":"exc أو abs","g":"عنوان الفقرة كما ورد حرفياً","t":"للاستثناء: القاعدة العامة بإيجاز؛ للصفة الحصرية: الجملة الحاصرة بإيجاز","x":"للاستثناء: الاستثناء نفسه (ما عدا ...) بوضوح؛ للصفة الحصرية: على ماذا تنطبق ولماذا يجب حفظها","w":"للحصرية فقط: كلمة الصفة (مثل الأشيع)، وللاستثناء اتركها فارغة"}. أبقِ المصطلحات الطبية بالإنجليزية كما وردت.\n\n' + tl + 'نص المحاضرة:\n' + body;
     } else {
-      var have = (lc0.clin || []).map(function (c) { return c.dx; }).filter(Boolean);
-      p = 'أنت مدرّس طب سريري بارع بأسلوب التفكير العكسي. حلّل أمراض ومواضيع المحاضرة التالية وصُغ الحالات السريرية العكسية الممكنة (من العرض/التحليل ← إلى التشخيص والتدبير) بأسلوب يحفر المعلومة في الذاكرة بقوة. ولّد حتى 10 حالات في هذه الدفعة' + (have.length ? '، وغطِّ أمراضاً/مواضيع لم تُغطَّ بعد ولا تكرر هذه التشخيصات الموجودة: ' + have.join('، ') : '') + '. لا تخترع معلومات طبية تخالف نص المحاضرة. أعد JSON فقط (مصفوفة) بلا شرح ولا علامات ```، كل عنصر بالشكل: {"dx":"التشخيص الصحيح","story":"القصة السريرية: مريض واقعي (العمر، الجنس، الشكوى الرئيسية، موجودات الفحص السريري، نتائج الاستقصاءات المخبرية والشعاعية) دون ذكر اسم المرض إطلاقاً","links":["عناوين الفقرات/الأفكار من المحاضرة التي تجمعها هذه الحالة (تشخيص وعلاج واستقصاءات من فقرات مختلفة إن لزم) حرفياً كما وردت في قائمة العناوين"],"steps":["كل عنصر: كلمة مفتاحية أو موجودة من القصة ← دلالتها السريرية (مثلاً: وجود العرض X مع التحليل Y يستبعد كذا ويؤكد كذا فوراً)"],"next":"الخطوة التالية / التدبير الذهبي","gist":"زبدة المرض من المحاضرة: ملخص مركز لأهم نقاطه بأسطر قصيرة مفصولة بسطر جديد"}. أبقِ المصطلحات الطبية بالإنجليزية كما وردت.\n\n' + tl + 'نص المحاضرة:\n' + body;
+      var have = (lc0.clin || []).map(function (c) { return c.dx; }).filter(Boolean), cov = {};
+      (lc0.clin || []).forEach(function (c) { (c.links || []).forEach(function (g) { cov[g] = 1; }); });
+      var miss = titles.filter(function (t) { return !cov[t]; });
+      p = 'أنت مدرّس طب سريري بارع بأسلوب التفكير العكسي. امسح نص المحاضرة التالية فقرةً فقرة وفكرةً فكرة بدقة عالية، وصُغ حالات سريرية عكسية (من العرض/التحليل ← إلى التشخيص والتدبير) تغطي شمولياً جميع أفكار وفقرات المحاضرة دون إغفال أي فكرة أو فقرة: كل عنوان فقرة يجب أن يظهر في حقل links لحالة واحدة على الأقل، ويجوز أن تجمع الحالة الواحدة عدة فقرات (تشخيص + استقصاء + علاج). ولّد حتى 15 حالة في هذه الدفعة' +
+        (have.length ? '، ولا تكرر هذه التشخيصات الموجودة: ' + have.join('، ') : '') +
+        (have.length && miss.length ? '، وركّز حصراً على تغطية هذه الفقرات التي لم تُغطَّ بعد: ' + miss.map(function (x) { return '«' + x + '»'; }).join(' | ') : '') +
+        '. لا تخترع معلومات طبية من خارج نص المحاضرة ولا تخالفه. ' +
+        'حقل wi («ماذا لو تغيرت المعطيات؟») شرط صارم وإلزامي: اكتب فيه فقط ما يحدث للتشخيص أو التدبير لو تغيّر رقم أو عرض في القصة، بشرط أن يكون المعطى البديل ونتيجته مذكورين صراحةً في نص المحاضرة الحالية (قيمة مقارنة، عتبة، عرض مميِّز، تشخيص تفريقي وارد فيها). يُمنع منعاً باتاً إضافة أي معلومة أو رقم أو مرض من خارج المحاضرة؛ وإذا لم تحتوِ المحاضرة على معطى بديل لتلك الحالة فاجعل wi مصفوفة فارغة [] ولا تؤلف شيئاً إطلاقاً. ' +
+        'أعد JSON فقط (مصفوفة) بلا شرح ولا علامات ```، كل عنصر بالشكل: {\"dx\":\"التشخيص الصحيح\",\"story\":\"القصة السريرية: مريض واقعي (العمر، الجنس، الشكوى الرئيسية، موجودات الفحص السريري، نتائج الاستقصاءات المخبرية والشعاعية) دون ذكر اسم المرض إطلاقاً\",\"links\":[\"عناوين الفقرات/الأفكار من المحاضرة التي تجمعها هذه الحالة حرفياً كما وردت في قائمة العناوين\"],\"steps\":[\"كل عنصر: كلمة مفتاحية أو موجودة من القصة ← دلالتها السريرية\"],\"next\":\"الخطوة التالية / التدبير الذهبي\",\"gist\":\"زبدة المرض من المحاضرة: ملخص مركز لأهم نقاطه بأسطر قصيرة مفصولة بسطر جديد\",\"wi\":[\"لو تغيّر (المعطى) إلى (القيمة/العرض البديل الوارد في المحاضرة) ← يصبح التشخيص/التدبير كذا (كما في المحاضرة)\"]}. أبقِ المصطلحات الطبية بالإنجليزية كما وردت.\n\n' + tl + 'نص المحاضرة:\n' + body;
     }
     pnBusy[key] = new AbortController();
     if (pnRefresh) pnRefresh(l.id, kind);
@@ -3929,7 +3993,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
           if (!o || typeof o !== 'object') return;
           var lk = [], ls = {};
           pnArr(o.links, 8, 140).forEach(function (q) { var f = pnFix(titles, q); if (f && !ls[f]) { ls[f] = 1; lk.push(f); } });
-          var it = { id: uid(), dx: pnS(o.dx, 200), story: pnS(o.story, 2500), links: lk, steps: pnArr(o.steps, 14, 500), next: pnS(o.next, 1500), gist: pnS(o.gist, 2500) };
+          var it = { id: uid(), dx: pnS(o.dx, 200), story: pnS(o.story, 2500), links: lk, steps: pnArr(o.steps, 14, 500), next: pnS(o.next, 1500), gist: pnS(o.gist, 2500), wi: pnArr(o.wi, 8, 600) };
           if (!it.dx || !it.story) return;
           var k = it.dx.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(it);
         });
@@ -4007,10 +4071,11 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       var head = h('div', { class: 'pn-head' }, [pe('span', 'pn-badge', '🩺 ' + dt('حالة ', 'Case ') + n),
         acts(card, it, [{ k: 'story', label: dt('القصة السريرية', 'Story'), val: it.story, rows: 6 }, { k: 'links', label: dt('الأفكار المرتبطة (عنوان فقرة في كل سطر)', 'Linked paragraphs (one per line)'), val: (it.links || []).join('\n'), rows: 3 },
           { k: 'dx', label: dt('التشخيص', 'Diagnosis'), val: it.dx, rows: 1 }, { k: 'steps', label: dt('خطوات التفكيك (خطوة في كل سطر)', 'Steps (one per line)'), val: (it.steps || []).join('\n'), rows: 5 },
-          { k: 'next', label: dt('الخطوة التالية / التدبير', 'Next step / management'), val: it.next || '', rows: 3 }, { k: 'gist', label: dt('زبدة المرض', 'Disease gist'), val: it.gist || '', rows: 5 }],
+          { k: 'next', label: dt('الخطوة التالية / التدبير', 'Next step / management'), val: it.next || '', rows: 3 }, { k: 'gist', label: dt('زبدة المرض', 'Disease gist'), val: it.gist || '', rows: 5 },
+          { k: 'wi', label: dt('ماذا لو تغيرت المعطيات؟ (سطر لكل احتمال، من المحاضرة فقط)', 'What if the data changed? (one per line, lecture only)'), val: (it.wi || []).join('\n'), rows: 4 }],
           function (v) {
             var t = titlesNow(), ls = {};
-            it.story = pnS(v.story, 2500); it.dx = pnS(v.dx, 200) || it.dx; it.steps = pnArr(v.steps, 14, 500); it.next = pnS(v.next, 1500); it.gist = pnS(v.gist, 2500);
+            it.story = pnS(v.story, 2500); it.dx = pnS(v.dx, 200) || it.dx; it.steps = pnArr(v.steps, 14, 500); it.next = pnS(v.next, 1500); it.gist = pnS(v.gist, 2500); it.wi = pnArr(v.wi, 8, 600);
             it.links = pnArr(v.links, 8, 140).map(function (q) { return pnFix(t, q); }).filter(function (q) { if (!q || ls[q]) return false; ls[q] = 1; return true; });
           })]);
       card.appendChild(head);
@@ -4032,6 +4097,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       });
       s1.forEach(function (n) { card.appendChild(n); });
       if (it.gist) { var s2 = sec('📖 ' + dt('زبدة المرض من المحاضرة', 'Disease gist from the lecture'), it.id + '|g', function (b) { b.appendChild(pe('div', 'pn-tx', it.gist)); }); s2.forEach(function (n) { card.appendChild(n); }); }
+      if ((it.wi || []).length) { var s3 = sec('🔄 ' + dt('ماذا لو تغيرت المعطيات؟', 'What if the data changed?'), it.id + '|w', function (b) { it.wi.forEach(function (w) { b.appendChild(pe('div', 'pn-tx pn-wi', w)); }); }); s3.forEach(function (n) { card.appendChild(n); }); }
       return card;
     }
     function titlesNow() { return pnTitles(lcur()); }
@@ -4430,7 +4496,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       });
       card.appendChild(txt);
       var exw = cqEx(c);
-      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), exw ? exw._btn : null, c.cq ? null : star, fire, aiLink('ib ai-s', '\uD83D\uDD0D', A().qCard + plainTx(c.t), A().search), expBtn(l, c), editCardBtn(l, c, function () { repaintCardEl(card, c); updateHud(); if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); } }), del]));
+      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), exw ? exw._btn : null, c.cq ? null : star, fire, aiLink('ib ai-s', '\uD83D\uDD0D', c.cq ? cqAsk(c) : A().qCard + plainTx(c.t), A().search), expBtn(l, c), editCardBtn(l, c, function () { repaintCardEl(card, c); updateHud(); if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); } }), del]));
       if (exw) card.appendChild(exw);
       paint(card, c); paintStar(); paintX();
       return card;
@@ -4586,7 +4652,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       }
     } else {
       var sl = card.querySelector('a.ai-s');
-      if (sl) sl.href = 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(Array.from(A().qCard + plainTx(c.t)).slice(0, 900).join(''));
+      if (sl) sl.href = 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(Array.from(c.cq ? cqAsk(c) : A().qCard + plainTx(c.t)).slice(0, 1800).join(''));
     }
   }
   function openCardEditor(l, c, after) {
