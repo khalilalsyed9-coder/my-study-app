@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!DOCTYPE html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .qb{font-weight:700; border-color:var(--accent)}
 .de-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .de-row .btn[aria-pressed="true"]{background:var(--accent); color:#fff}
@@ -222,6 +222,32 @@ body:has(.map-bar) .sb-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 </style>
 <style>
 /* v31: «📖 ملخص عام» reading page */
+/* v32: paragraph number badge + golden path tab */
+.para-num{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:22px;padding:0 9px;border-radius:99px;font-size:.72rem;font-weight:800;line-height:1;color:#f2c14e;background:rgba(242,193,78,.13);border:1px solid rgba(242,193,78,.45);font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.gn-go .para-num,.pn-chip .para-num,.sm-link .para-num{margin-inline-end:6px}
+.sm-link .para-num{min-height:18px;padding:0 6px;font-size:.66rem;vertical-align:middle}
+.gp-wrap{margin:10px 0}
+.gp-card{border:1px solid rgba(242,193,78,.35);border-inline-start:5px solid #d9b45a;border-radius:16px;background:linear-gradient(180deg,rgba(242,193,78,.07),transparent 150px),var(--surface);padding:12px;display:grid;gap:10px;min-width:0}
+.gp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gp-go{flex:1 1 180px;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;font-weight:800;font-size:1.05rem;text-align:start;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
+.gp-go:active{transform:scale(.99)}
+.gp-tt{min-width:0;overflow-wrap:anywhere;text-decoration:underline dotted;text-underline-offset:5px}
+.gp-arr{color:#d9b45a;flex:none}
+.gp-st{border-radius:12px;padding:10px 12px;display:grid;gap:6px;min-width:0;border:1px solid var(--line)}
+.gp-lbl{font-size:.8rem;font-weight:800}
+.gp-story{background:rgba(95,196,168,.07);border-color:rgba(95,196,168,.28)}
+.gp-story>.gp-lbl{color:#7fd8c0}
+.gp-case{background:rgba(94,160,232,.07);border-color:rgba(94,160,232,.28)}
+.gp-case>.gp-lbl{color:#8fbdf0}
+.gp-key{margin-top:4px;padding:8px 10px;border-radius:10px;background:rgba(242,193,78,.08);border:1px dashed rgba(242,193,78,.45);display:grid;gap:4px}
+.gp-key>.gp-lbl{color:#f2c14e}
+.gp-pts{background:rgba(242,193,78,.08);border-color:rgba(242,193,78,.4)}
+.gp-pts>.gp-lbl{color:#f2c14e}
+.gp-p{margin:0 0 8px;line-height:1.95;font-size:1rem;overflow-wrap:anywhere}
+.gp-p:last-child{margin-bottom:0}
+.gp-p b,.gp-ul b{color:#f2c14e;font-weight:800}
+.gp-ul{margin:0;padding-inline-start:20px;display:grid;gap:7px;line-height:1.85;overflow-wrap:anywhere}
+.gp-ul li::marker{color:#d9b45a}
 .sm-wrap{margin:10px 0}
 .sm-read{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 14px 10px;display:grid;gap:12px;min-width:0}
 .sm-h{margin:8px 0 0;font-size:1.08rem;font-weight:800;color:#5fc4a8;border-bottom:1px dashed var(--line);padding-bottom:4px;overflow-wrap:anywhere}
@@ -1431,6 +1457,18 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   function cleanExc(a) { if (!Array.isArray(a)) return undefined; return a.slice(0, 400).map(function (o) { if (!o || typeof o !== 'object') return null; var t = pnS(o.t, 400), x = pnS(o.x, 1200); if (!t && !x) return null; return { id: (typeof o.id === 'string' && o.id) ? o.id.slice(0, 40) : uid(), kind: o.kind === 'abs' ? 'abs' : 'exc', g: pnS(o.g, 140), t: t, x: x, w: pnS(o.w, 60), m: o.m ? 1 : 0 }; }).filter(Boolean); }
   function cleanClin(a) { if (!Array.isArray(a)) return undefined; return a.slice(0, 300).map(function (o) { if (!o || typeof o !== 'object') return null; var dx = pnS(o.dx, 200), st = pnS(o.story, 2500); if (!dx || !st) return null; return { id: (typeof o.id === 'string' && o.id) ? o.id.slice(0, 40) : uid(), dx: dx, story: st, links: pnArr(o.links, 8, 140), steps: pnArr(o.steps, 14, 500), next: pnS(o.next, 1500), gist: pnS(o.gist, 2500), wi: pnArr(o.wi, 8, 600), root: pnS(o.root, 1200), vals: pnArr(o.vals, 20, 300), rule: pnS(o.rule, 1500), m: o.m ? 1 : 0 }; }).filter(Boolean); }
   function cleanGsum(o) { if (!o || typeof o !== 'object' || typeof o.text !== 'string') return undefined; var t = o.text.replace(/\r/g, '').slice(0, 80000); if (!t.trim()) return undefined; var at = Number(o.at), n = Math.round(Number(o.n)); return { text: t, at: (isFinite(at) && at > 0) ? at : 0, n: (isFinite(n) && n > 0) ? n : 0, m: o.m ? 1 : 0 }; }
+  function cleanGoldenPath(o) {
+    if (!o || typeof o !== 'object' || !Array.isArray(o.items)) return undefined;
+    var items = o.items.slice(0, 400).map(function (x) {
+      if (!x || typeof x !== 'object') return null;
+      var story = pnS(x.story, 6000), cs = pnS(x.cs, 3000), key = pnS(x.key, 3000), pts = pnArr(x.pts, 8, 600);
+      if (!story && !cs && !key && !pts.length) return null;
+      return { id: (typeof x.id === 'string' && x.id) ? x.id.slice(0, 40) : uid(), g: pnS(x.g, 140), story: story, cs: cs, key: key, pts: pts, m: x.m ? 1 : 0 };
+    }).filter(Boolean);
+    if (!items.length) return undefined;
+    var at = Number(o.at), n = Math.round(Number(o.n));
+    return { items: items, at: (isFinite(at) && at > 0) ? at : 0, n: (isFinite(n) && n > 0) ? n : 0 };
+  }
   function cleanLecture(l) {
     if (!l || typeof l !== 'object' || typeof l.name !== 'string' || !l.name.trim()) return null;
     var pg = Math.round(Number(l.pages));
@@ -1454,6 +1492,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       exc: cleanExc(l.exc),
       clin: cleanClin(l.clin),
       gsum: cleanGsum(l.gsum),
+      goldenPath: cleanGoldenPath(l.goldenPath),
       lr: (typeof l.lr === 'string' && l.lr) ? l.lr.slice(0, 40) : '',
       tsec: (function (n) { n = Math.round(Number(n)); return (isFinite(n) && n > 0) ? Math.min(n, 360000000) : 0; })(l.tsec),
       pdfUrl: (typeof l.pdfUrl === 'string' && /^(https:\/\/|pdfs:)/.test(l.pdfUrl)) ? l.pdfUrl.slice(0, 500) : ''
@@ -2726,7 +2765,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
   function aiLink(cls, text, query, label) {
     return h('a', { class: cls, text: text, target: '_blank', rel: 'noopener noreferrer', title: label, 'aria-label': label,
-      href: 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(Array.from(query).slice(0, 1800).join('')) });
+      href: 'https://www.google.com/search?q=' + encodeURIComponent(Array.from(query).slice(0, 1800).join('')) });
   }
   /* ---- key vault helpers: classify a Gemini error, and switch to the next saved key when the current one is spent ---- */
   var gkStat = {}, gkBusy = false, gkMsg = null;
@@ -3606,7 +3645,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       nvb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); goPara(l, title); });
       h3.appendChild(nvb);
     } else h3.textContent = name;
-    var kids = [h('div', { class: 'ai-head' }, [h('div', { class: 'ps-title' }, [psb, h3]), h('div', { class: 'ai-acts' }, acts)])];
+    var kids = [h('div', { class: 'ai-head' }, [h('div', { class: 'ps-title' }, [psb, paraBadge(paraNo(l, title)), h3]), h('div', { class: 'ai-acts' }, acts)])];
     if (figErr[key]) kids.push(h('div', { class: 'gm-msg err', role: 'status', text: figErr[key] }));
     var svg = l.figs && l.figs[title];
     if (svg) {
@@ -3834,8 +3873,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
   }
   /* the paragraph name is a button: it jumps to the paragraph in the «الكل» tab */
-  function gnTitle(it, goPara) {
+  function gnTitle(it, goPara, no) {
     var b = h('button', { class: 'gn-ttl gn-go', type: 'button', dir: 'auto', title: dt('الانتقال إلى الفقرة', 'Go to the paragraph'), 'aria-label': dt('الانتقال إلى الفقرة: ', 'Go to paragraph: ') + it.title });
+    var nb = paraBadge(no); if (nb) b.appendChild(nb);
     b.appendChild(document.createTextNode(it.title)); b.appendChild(h('span', { class: 'gn-arr', text: ' ↗' }));
     b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (goPara) goPara(it.g); });
     return b;
@@ -3846,7 +3886,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var card = h('section', { class: 'gn-card gn-' + it.type, 'data-gk': it.key });
     var ed = h('button', { class: 'btn gn-b', type: 'button', text: '✏️', title: dt('تعديل', 'Edit'), 'aria-label': dt('تعديل', 'Edit') });
     var tg = h('button', { class: 'btn gn-b', type: 'button' });
-    card.appendChild(h('div', { class: 'gn-head' }, [h('span', { class: 'gn-badge', text: META[it.type] }), gnTitle(it, goPara), ed, tg]));
+    card.appendChild(h('div', { class: 'gn-head' }, [h('span', { class: 'gn-badge', text: META[it.type] }), gnTitle(it, goPara, paraNo(live(), it.g)), ed, tg]));
     var body = h('div', { class: 'gn-txt', dir: 'auto' });
     card.appendChild(body);
     function curText() { var lc = live(); return (lc[it.store] && lc[it.store][it.skey]) || it.text; }
@@ -4048,7 +4088,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     function srcBtn(g) {
       var b = h('button', { class: 'pn-chip', type: 'button', dir: 'auto', title: dt('الانتقال إلى الفقرة', 'Go to the paragraph') });
-      b.appendChild(document.createTextNode('📍 ' + g + ' ↗'));
+      b.appendChild(document.createTextNode('📍 ')); var pcb = paraBadge(paraNo(lcur(), g)); if (pcb) b.appendChild(pcb); b.appendChild(document.createTextNode(g + ' ↗'));
       b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (goPara) goPara(g); });
       return b;
     }
@@ -4204,7 +4244,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }).then(function () { delete smBusy[key]; if (smRefresh) smRefresh(l.id); });
   }
   /* text -> safe DOM (never innerHTML): **bold**, ((mental hook)), {{paragraph name}} = tap target that opens that paragraph in «الكل» */
-  function smInline(text, titles, goPara) {
+  function smInline(text, titles, goPara, numFn) {
     var frag = document.createDocumentFragment(), s = String(text), i = 0, pairs = [['{{', '}}'], ['((', '))'], ['**', '**']];
     function plain(t) { if (t) frag.appendChild(document.createTextNode(t)); }
     while (i < s.length) {
@@ -4216,16 +4256,16 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       plain(s.slice(i, bi));
       var inner = s.slice(bi + 2, e);
       if (best[0] === '**') {
-        var b = document.createElement('b'); b.appendChild(smInline(inner, titles, goPara)); frag.appendChild(b);
+        var b = document.createElement('b'); b.appendChild(smInline(inner, titles, goPara, numFn)); frag.appendChild(b);
       } else if (best[0] === '((') {
         var hk = h('span', { class: 'sm-hook' });
-        hk.appendChild(document.createTextNode('( ')); hk.appendChild(smInline(inner, titles, goPara)); hk.appendChild(document.createTextNode(' )'));
+        hk.appendChild(document.createTextNode('( ')); hk.appendChild(smInline(inner, titles, goPara, numFn)); hk.appendChild(document.createTextNode(' )'));
         frag.appendChild(hk);
       } else {
         var g = pnFix(titles, inner);
         if (g) {
           var lk = h('button', { class: 'sm-link', type: 'button', dir: 'auto', title: dt('الانتقال إلى الفقرة', 'Go to the paragraph'), 'aria-label': dt('الانتقال إلى الفقرة: ', 'Go to paragraph: ') + g });
-          lk.appendChild(document.createTextNode(g)); lk.appendChild(h('span', { text: ' ↗' }));
+          var pnb = numFn ? paraBadge(numFn(g)) : null; if (pnb) lk.appendChild(pnb); lk.appendChild(document.createTextNode(g)); lk.appendChild(h('span', { text: ' ↗' }));
           lk.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (goPara) goPara(g); });
           frag.appendChild(lk);
         } else frag.appendChild(h('span', { class: 'sm-link dead', text: inner }));
@@ -4234,19 +4274,19 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     return frag;
   }
-  function smRender(text, titles, goPara, host) {
+  function smRender(text, titles, goPara, host, numFn) {
     var para = [], idx = 0;
     function flush() {
       if (!para.length) return;
       var p = h('p', { class: 'sm-p sm-blk', dir: 'auto', 'data-gk': 'sum:' + (idx++) });
-      para.forEach(function (ln, k) { if (k) p.appendChild(document.createElement('br')); p.appendChild(smInline(ln, titles, goPara)); });
+      para.forEach(function (ln, k) { if (k) p.appendChild(document.createElement('br')); p.appendChild(smInline(ln, titles, goPara, numFn)); });
       host.appendChild(p); para = [];
     }
     String(text).replace(/\r/g, '').split('\n').forEach(function (raw) {
       var ln = raw.trim();
       if (!ln) { flush(); return; }
       var m = /^#{1,4}\s*(.+)$/.exec(ln);
-      if (m) { flush(); var hd = h('h3', { class: 'sm-h sm-blk', dir: 'auto', 'data-gk': 'sum:' + (idx++) }); hd.appendChild(smInline(m[1], titles, goPara)); host.appendChild(hd); return; }
+      if (m) { flush(); var hd = h('h3', { class: 'sm-h sm-blk', dir: 'auto', 'data-gk': 'sum:' + (idx++) }); hd.appendChild(smInline(m[1], titles, goPara, numFn)); host.appendChild(hd); return; }
       para.push(ln);
     });
     flush();
@@ -4296,7 +4336,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         if (gs.n && gs.n !== cnow) meta += ' · ⚠️ ' + dt('تغيّر عدد البطاقات (' + gs.n + ' ← ' + cnow + '): أعد التوليد لتحديث الملخص', 'card count changed (' + gs.n + ' → ' + cnow + '): regenerate to refresh');
         wrap.appendChild(pe('div', 'sm-meta', meta));
         var read = h('div', { class: 'sm-read' });
-        smRender(gs.text, pnTitles(lc), goPara, read);
+        smRender(gs.text, pnTitles(lc), goPara, read, function (g) { return paraNo(lcur(), g); });
         wrap.appendChild(read);
       }
       if (!wrap._auto) {
@@ -4305,6 +4345,250 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       }
     }
     wrap._rebuild = function () { if (!wrap.querySelector('.sm-ta')) rebuild(); };
+    build();
+    return wrap;
+  }
+
+  /* ======== v32: paragraph numbering (same number everywhere) + «💎 المسار الذهبي» tab (stored in l.goldenPath inside admin_main) ======== */
+  var gpBusy = {}, gpProg = {}, gpRefresh = null;
+  /* the number of a paragraph = its position among the distinct paragraph titles of ALL the lecture's cards (never depends on the active filter) */
+  function paraInfo(l) {
+    var order = [], idx = new Map();
+    (l.cards || []).forEach(function (c) { var g = c.g || ''; if (!idx.has(g)) { idx.set(g, order.length); order.push(g); } });
+    return { order: order, idx: idx };
+  }
+  function paraNo(l, g) { var p = paraInfo(l), k = g || ''; return p.idx.has(k) ? { n: p.idx.get(k) + 1, total: p.order.length } : null; }
+  function paraBadge(no) { return no ? h('span', { class: 'para-num', dir: 'ltr', title: dt('رقم الفكرة في المحاضرة', 'Idea number in the lecture'), text: no.n + ' / ' + no.total }) : null; }
+
+  function gpBlock(l, po, i) {
+    var g = po[i], arr = (l.cards || []).filter(function (c) { return (c.g || '') === g; });
+    return '### [' + (i + 1) + '] ' + (g || A().other) + '\n' + arr.map(function (c) { return '- ' + cText(c); }).join('\n');
+  }
+  function gpBatches(l, po, idxs, maxN) {
+    var out = [], cur = [], size = 0;
+    idxs.forEach(function (i) {
+      var b = gpBlock(l, po, i).slice(0, 14000);
+      if (cur.length && (cur.length >= maxN || size + b.length > 10000)) { out.push(cur); cur = []; size = 0; }
+      cur.push({ i: i, text: b }); size += b.length;
+    });
+    if (cur.length) out.push(cur);
+    return out;
+  }
+  function gpPrompt(po, batch) {
+    var outline = po.map(function (g, i) { return (i + 1) + '. ' + (g || A().other); }).join('\n');
+    return 'أنت مدرّس طب خبير بفنون الفهم العميق والحفظ طويل الأمد. ستجد أدناه فهرس محاضرة (فقراتها مرقّمة بترتيبها الفعلي) ثم النص الكامل للفقرات المطلوب معالجتها الآن. اصنع لكل فقرة مطلوبة «فصلاً ذهبياً» من أربعة أقسام، وفق القواعد الصارمة التالية:\n' +
+      '1) القسم @@STORY = «القصة التأصيلية والفهم العميق»: شرح سردي مترابط يبدأ من الأصل الفيزيولوجي الطبيعي كما يرد في بطاقات الفقرة (مع ذكر القيم الطبيعية إن وردت فيها)، ثم ينتقل إلى المرض أو الاضطراب بالمنطق السببي خطوة بخطوة مستعملاً الأسهم ⬅️ (سبب ونتيجة) و⬆️ (ارتفاع) و⬇️ (انخفاض). اكتبه بفقرات قصيرة (من سطرين إلى أربعة أسطر) يفصل بينها سطر فارغ، واكتب المصطلحات والأرقام المفتاحية بخط عريض بالشكل **نص**. وبعد كل فكرة معقدة أو مجموعة أرقام أو أسباب ضع رابطاً تسهيلياً قوياً بين قوسين مزدوجين بالشكل ((تذكّر: ...)) يثبّت المعلومة فوراً (ربط ذهني أو تشبيه قصير)، ولا تضع داخله قوسين مزدوجين آخرين.\n' +
+      '2) القسم @@CASE = «التطبيق السريري»: سيناريو حالة سريرية واقعية قصيرة (من 4 إلى 7 أسطر: العمر والجنس والشكوى وموجودات الفحص والاستقصاءات بأرقامها) يطبّق هذه الفقرة تحديداً، دون ذكر اسم التشخيص في القصة.\n' +
+      '3) القسم @@KEY = «مفتاح التفكيك»: يأتي مباشرة تحت الحالة ويشرح كيف يصطاد الطالب التشخيص والتدبير من كلمات القصة نفسها؛ كل خطوة في سطر بالشكل: «كلمة أو رقم من القصة ⬅️ دلالته»، ثم سطر أخير يبدأ بـ «التشخيص والتدبير: ».\n' +
+      '4) القسم @@PTS = «نقاط الحفظ الذهبية»: من 3 إلى 4 نقاط مركّزة جداً، كل نقطة في سطر يبدأ بـ «- »، تضم أهم الأرقام والاستثناءات والصفات الحصرية (الأشيع / الوحيد / الأخطر ...) الواردة في هذه الفقرة، للحفظ السريع.\n' +
+      'الحصر التام بالمحاضرة: ممنوع منعاً باتاً إضافة أي معلومة طبية (أعراض، أرقام، آليات، استقصاءات، علاجات، أمراض) من خارج بطاقات الفقرة المعروضة ولا مخالفة نصها. يُسمح فقط بالمعطيات الشكلية للحالة (العمر والجنس) وبالتشبيهات الذهنية غير الطبية داخل ((تذكّر: ...)). إن كانت الفقرة تعريفية بحتة ولا تحتمل حالة سريرية دون الاستعانة بمعلومات من خارجها فاترك القسمين @@CASE و@@KEY فارغين. أبقِ المصطلحات الطبية بالإنجليزية والأرقام كما وردت.\n' +
+      'صيغة الإخراج: نص عادي فقط بلا JSON وبلا علامات الكود وبلا مقدمة أو خاتمة. كرّر القالب التالي لكل فقرة مطلوبة، بالترتيب نفسه وبالرقم نفسه المعروض بجانب عنوانها:\n' +
+      '@@P 3\n@@STORY\n(نص القصة)\n@@CASE\n(نص الحالة)\n@@KEY\n(مفتاح التفكيك)\n@@PTS\n- نقطة\n- نقطة\n\n' +
+      'فهرس المحاضرة:\n' + outline + '\n\nالفقرات المطلوب معالجتها الآن:\n\n' + batch.map(function (b) { return b.text; }).join('\n\n');
+  }
+  function gpClean(arr) { return (arr || []).join('\n').replace(/\n{3,}/g, '\n\n').trim(); }
+  function gpParse(text) {
+    var out = [], cur = null, sec = '', buf = null;
+    function close() {
+      if (!cur) return;
+      cur.story = gpClean(buf.STORY); cur.cs = gpClean(buf.CASE); cur.key = gpClean(buf.KEY); cur.pts = [];
+      buf.PTS.forEach(function (ln) {
+        var m = /^\s*(?:[-*\u2022]|\d+[.)])\s+(.*)$/.exec(ln);
+        if (m) { if (m[1].trim()) cur.pts.push(m[1].trim()); }
+        else if (ln.trim()) { if (cur.pts.length) cur.pts[cur.pts.length - 1] += ' ' + ln.trim(); else cur.pts.push(ln.trim()); }
+      });
+    }
+    String(text || '').replace(/\r/g, '').split('\n').forEach(function (raw) {
+      var ln = raw.replace(/^\s*```[a-z]*\s*$/i, ''), m = /^\s*@@P\s*(\d+)/i.exec(ln);
+      if (m) { close(); cur = { n: +m[1] }; out.push(cur); sec = ''; buf = { STORY: [], CASE: [], KEY: [], PTS: [] }; return; }
+      if (!cur) return;
+      var s = /^\s*@@(STORY|CASE|KEY|PTS)\b[:：]?\s*(.*)$/i.exec(ln);
+      if (s) { sec = s[1].toUpperCase(); if (s[2]) buf[sec].push(s[2]); return; }
+      if (sec) buf[sec].push(ln);
+    });
+    close();
+    return out;
+  }
+  function gpPut(lc, g, o) {
+    var gp = lc.goldenPath;
+    if (!gp || !Array.isArray(gp.items)) gp = lc.goldenPath = { items: [], at: 0, n: 0 };
+    var item = { id: uid(), g: g, story: pnS(o.story, 6000), cs: pnS(o.cs, 3000), key: pnS(o.key, 3000), pts: pnArr(o.pts, 8, 600), m: 0 }, put = false;
+    gp.items = gp.items.map(function (x) { if (x.g === g) { put = true; return item; } return x; });
+    if (!put) gp.items.push(item);
+    var idx = paraInfo(lc).idx;
+    gp.items.sort(function (a, b) { return (idx.has(a.g) ? idx.get(a.g) : 1e9) - (idx.has(b.g) ? idx.get(b.g) : 1e9); });
+    gp.at = Date.now(); gp.n = (lc.cards || []).length;
+  }
+  /* silent background generation: paragraph batches in the real order of the lecture; every batch is saved at once, the screen is never frozen */
+  function gpRun(l, mode) {
+    var key = l.id + '|gp';
+    if (gpBusy[key]) return;
+    if (!GS.gkey) { toast(A().noKey); return; }
+    var lc0 = findLec(l.id) || l;
+    if (!(lc0.cards || []).length) { toast(dt('لا توجد بطاقات في هذه المحاضرة', 'This lecture has no cards')); return; }
+    var po = paraInfo(lc0).order, have = {}, todo = [];
+    if (mode === 'missing' && lc0.goldenPath) (lc0.goldenPath.items || []).forEach(function (x) { have[x.g] = 1; });
+    po.forEach(function (g, i) { if (mode !== 'missing' || !have[g]) todo.push(i); });
+    if (!todo.length) { toast('💎 ' + dt('كل الفقرات مغطاة', 'All paragraphs are covered')); return; }
+    var st = { stop: false, ctl: null, retried: false }, done = 0, ok = 0, failed = [], queue = gpBatches(lc0, po, todo, 4);
+    gpBusy[key] = st; gpProg[key] = { d: 0, t: todo.length };
+    if (gpRefresh) gpRefresh(l.id);
+    function step() {
+      if (st.stop) return Promise.resolve();
+      var b = queue.shift();
+      if (!b) return Promise.resolve();
+      st.ctl = new AbortController();
+      var ns = {}; b.forEach(function (x) { ns[x.i + 1] = x.i; });
+      return geminiCall([{ role: 'user', parts: [{ text: gpPrompt(po, b) }] }], st.ctl, 600000, false).then(function (r) {
+        var lc = findLec(l.id) || l, saved = 0;
+        gpParse(r.text).forEach(function (o) {
+          if (!Object.prototype.hasOwnProperty.call(ns, o.n) || !o.story || !o.pts.length) return;
+          gpPut(lc, po[ns[o.n]], o); delete ns[o.n]; saved++;
+        });
+        Object.keys(ns).forEach(function (k) { failed.push(ns[k]); });
+        ok += saved;
+        if (!st.retried) done += b.length;
+        gpProg[key] = { d: Math.min(done, todo.length), t: todo.length };
+        if (saved) save();
+        if (gpRefresh) gpRefresh(l.id);
+      }).then(step);
+    }
+    step().then(function () {
+      if (st.stop || !failed.length || st.retried) return;
+      st.retried = true;
+      queue = gpBatches(lc0, po, failed.slice(), 2); failed = [];
+      return step();
+    }).then(function () {
+      if (st.stop) toast('⏹ ' + dt('تم الإيقاف، ما وُلّد حتى الآن محفوظ', 'Stopped, what was generated so far is saved'), 3500);
+      else toast('💎 ' + dt('المسار الذهبي: ', 'Golden path: ') + ok + ' / ' + todo.length + (ok < todo.length ? ' · ' + dt('استعمل «إكمال الناقص»', 'use “Complete missing”') : ''), 4000);
+    }).catch(function (e) {
+      if (st.stop) toast('⏹ ' + dt('تم الإيقاف، ما وُلّد حتى الآن محفوظ', 'Stopped, what was generated so far is saved'), 3500);
+      else toast('⚠️ ' + dt('تعذّر التوليد: ', 'Generation failed: ') + ((e && e.message) || '?') + (ok ? ' · ' + dt('ما وُلّد حتى الآن محفوظ', 'what was generated so far is saved') : ''), 5000);
+    }).then(function () {
+      delete gpBusy[key]; delete gpProg[key];
+      try { saveNow(); } catch (e2) { save(); }
+      if (gpRefresh) gpRefresh(l.id);
+    });
+  }
+  /* rebuilds the panel without moving what the reader is looking at (anchored on the first visible chapter) */
+  function gpKeepView(wrap, fn) {
+    var hud = document.querySelector('.mz-hud'), edge = hud ? Math.max(0, hud.getBoundingClientRect().bottom) : 0, y = window.pageYOffset, a = null, top = 0, els = wrap.querySelectorAll('.gp-card[data-gk]'), i, r;
+    for (i = 0; i < els.length; i++) { r = els[i].getBoundingClientRect(); if (r.height > 0 && r.bottom > edge) { a = els[i].getAttribute('data-gk'); top = r.top; break; } }
+    document.body.style.minHeight = document.documentElement.scrollHeight + 'px';
+    try { fn(); }
+    finally {
+      var d = 0;
+      if (a !== null) {
+        var el = [].filter.call(wrap.querySelectorAll('.gp-card[data-gk]'), function (e) { return e.getAttribute('data-gk') === a; })[0];
+        if (el) d = el.getBoundingClientRect().top - top;
+      }
+      window.scrollTo(0, Math.max(0, y + d));
+      document.body.style.minHeight = '';
+    }
+  }
+  function gpText(host, text, titles, goPara, numFn) {
+    String(text || '').replace(/\r/g, '').split(/\n\s*\n/).forEach(function (blk) {
+      var lines = blk.split('\n').map(function (s) { return s.trim().replace(/^#{1,6}\s*/, ''); }).filter(Boolean);
+      if (!lines.length) return;
+      var p = h('p', { class: 'gp-p', dir: 'auto' });
+      lines.forEach(function (ln, k) { if (k) p.appendChild(document.createElement('br')); p.appendChild(smInline(ln, titles, goPara, numFn)); });
+      host.appendChild(p);
+    });
+  }
+  function gpPanel(l, goPara) {
+    var wrap = h('div', { class: 'gn-wrap gp-wrap' }), key = l.id + '|gp';
+    function lcur() { return findLec(l.id) || l; }
+    function rebuild() { gpKeepView(wrap, build); }
+    function numFn(g) { return paraNo(lcur(), g); }
+    function editCard(card, it) {
+      card.textContent = ''; card.classList.add('gn-editing');
+      var F = [['story', '📖 ' + dt('القصة التأصيلية والفهم العميق', 'Story'), it.story, 10], ['cs', '🩺 ' + dt('التطبيق السريري (الحالة)', 'Clinical case'), it.cs, 5], ['key', '🔑 ' + dt('مفتاح التفكيك', 'Decoding key'), it.key, 5], ['pts', '🎯 ' + dt('نقاط الحفظ الذهبية (نقطة في كل سطر)', 'Golden points (one per line)'), (it.pts || []).join('\n'), 5]], tas = {};
+      card.appendChild(pe('div', 'mz-mini', dt('الصيغة: «**غامق**» و«((تذكّر: ...))» ربط ذهني ملوّن، وسطر فارغ يفصل بين الفقرات.', 'Format: “**bold**”, “((hook))” coloured mental hook, blank line between paragraphs.')));
+      F.forEach(function (f) {
+        var ta = h('textarea', { class: 'pn-ta', dir: 'auto', rows: String(f[3]), 'aria-label': f[1] });
+        ta.value = f[2] || ''; tas[f[0]] = ta;
+        card.appendChild(pe('div', 'pn-lbl', f[1])); card.appendChild(ta);
+      });
+      var ok = h('button', { class: 'btn gn-b', type: 'button', text: '💾 ' + dt('حفظ', 'Save') });
+      var no = h('button', { class: 'btn gn-b', type: 'button', text: dt('إلغاء', 'Cancel') });
+      ok.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var gp = lcur().goldenPath, tg = null;
+        if (gp && gp.items) gp.items.forEach(function (x) { if (x.id === it.id) tg = x; });
+        if (tg) { tg.story = pnS(tas.story.value, 6000); tg.cs = pnS(tas.cs.value, 3000); tg.key = pnS(tas.key.value, 3000); tg.pts = pnArr(tas.pts.value, 8, 600); tg.m = 1; gp.at = Date.now(); }
+        saveNow(); rebuild();
+      });
+      no.addEventListener('click', function (ev) { ev.preventDefault(); rebuild(); });
+      card.appendChild(h('div', { class: 'ai-acts' }, [ok, no]));
+    }
+    function itemCard(it, lc, titles) {
+      var no = paraNo(lc, it.g), card = h('section', { class: 'gp-card', 'data-gk': 'gp:' + (it.g || '#') });
+      var go = h('button', { class: 'gp-go', type: 'button', dir: 'auto', title: dt('الانتقال إلى هذه الفقرة في تبويب «الكل»', 'Open this paragraph in the “All” tab'), 'aria-label': dt('الانتقال إلى الفقرة: ', 'Go to paragraph: ') + (it.g || A().other) });
+      go.appendChild(paraBadge(no) || h('span', { class: 'para-num', text: '—' }));
+      go.appendChild(h('span', { class: 'gp-tt', text: it.g || A().other }));
+      go.appendChild(h('span', { class: 'gp-arr', text: '↗' }));
+      go.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (goPara) goPara(it.g); });
+      var ed = h('button', { class: 'btn gn-b', type: 'button', text: '✏️', title: dt('تعديل يدوي', 'Edit by hand'), 'aria-label': dt('تعديل يدوي', 'Edit by hand') });
+      ed.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); gnKeep(card, function () { editCard(card, it); }); });
+      card.appendChild(h('div', { class: 'gp-head' }, [go, ed]));
+      function station(cls, label, fill) {
+        var s = h('div', { class: 'gp-st ' + cls }, [h('div', { class: 'gp-lbl', text: label })]);
+        fill(s); card.appendChild(s);
+      }
+      if (it.story) station('gp-story', '📖 ' + dt('القصة التأصيلية والفهم العميق', 'Root story & deep understanding'), function (s) { gpText(s, it.story, titles, goPara, numFn); });
+      if (it.cs || it.key) station('gp-case', '🩺 ' + dt('التطبيق السريري', 'Clinical application'), function (s) {
+        if (it.cs) gpText(s, it.cs, titles, goPara, numFn);
+        if (it.key) {
+          var k = h('div', { class: 'gp-key' }, [h('div', { class: 'gp-lbl', text: '🔑 ' + dt('مفتاح التفكيك', 'Decoding key') })]);
+          gpText(k, it.key, titles, goPara, numFn); s.appendChild(k);
+        }
+      });
+      if ((it.pts || []).length) station('gp-pts', '🎯 ' + dt('نقاط الحفظ الذهبية', 'Golden memory points'), function (s) {
+        var ul = h('ul', { class: 'gp-ul', dir: 'auto' });
+        it.pts.forEach(function (p) { var li = h('li', { dir: 'auto' }); li.appendChild(smInline(p, titles, goPara, numFn)); ul.appendChild(li); });
+        s.appendChild(ul);
+      });
+      return card;
+    }
+    function build() {
+      var lc = lcur(), gp = lc.goldenPath, busy = !!gpBusy[key], pr = gpProg[key] || { d: 0, t: 0 };
+      var info = paraInfo(lc), items = ((gp && gp.items) || []).slice().sort(function (a, b) { return (info.idx.has(a.g) ? info.idx.get(a.g) : 1e9) - (info.idx.has(b.g) ? info.idx.get(b.g) : 1e9); });
+      var have = {}, missing = 0;
+      items.forEach(function (x) { have[x.g] = 1; });
+      info.order.forEach(function (g) { if (!have[g]) missing++; });
+      wrap.textContent = '';
+      var top = h('div', { class: 'gn-top' }, [h('h2', { text: dt('💎 المسار الذهبي', '💎 Golden path') + ' (' + items.length + ')' })]);
+      var acts = h('div', { class: 'ai-acts' });
+      var go = h('button', { class: 'btn gn-b', type: 'button' });
+      go.textContent = busy ? '⏳ ' + dt('جارٍ التوليد…', 'Generating…') + ' ' + pr.d + ' / ' + pr.t : items.length ? '🔄 ' + dt('إعادة التوليد', 'Regenerate') : '✨ ' + dt('توليد المسار الذهبي للمحاضرة', 'Generate the golden path');
+      go.disabled = busy;
+      if (!busy && items.some(function (x) { return x.m; })) arm(go, function () { gpRun(lcur(), 'all'); }, X().sure);
+      else go.addEventListener('click', function (ev) { ev.preventDefault(); gpRun(lcur(), 'all'); });
+      acts.appendChild(go);
+      if (busy) {
+        var sp = h('button', { class: 'btn gn-b', type: 'button', text: '⏹ ' + dt('إيقاف', 'Stop') });
+        sp.addEventListener('click', function (ev) { ev.preventDefault(); var st = gpBusy[key]; if (st) { st.stop = true; try { if (st.ctl) st.ctl.abort(); } catch (e) {} } });
+        acts.appendChild(sp);
+      } else if (items.length && missing > 0) {
+        var ms = h('button', { class: 'btn gn-b', type: 'button', text: '➕ ' + dt('إكمال الناقص', 'Complete missing') + ' (' + missing + ')' });
+        ms.addEventListener('click', function (ev) { ev.preventDefault(); gpRun(lcur(), 'missing'); });
+        acts.appendChild(ms);
+      }
+      top.appendChild(acts);
+      wrap.appendChild(top);
+      if (!items.length) {
+        wrap.appendChild(pe('div', 'mz-mini', busy ? dt('يقرأ Gemini بطاقات المحاضرة بالترتيب ويصوغ كل فقرة الآن، يمكنك متابعة التصفح أثناء ذلك…', 'Gemini is reading the cards in order and writing each chapter; keep browsing meanwhile…')
+          : !GS.gkey ? A().noKey
+          : dt('اضغط «توليد المسار الذهبي للمحاضرة» ليقرأ Gemini بطاقات المحاضرة بالترتيب ويصوغ لكل فقرة فصلاً من 4 محطات: العنوان، القصة التأصيلية، التطبيق السريري ومفتاح التفكيك، ونقاط الحفظ الذهبية. يُحفظ المحتوى بشكل دائم.', 'Tap “Generate the golden path” and Gemini will write, for every paragraph in order, a chapter with 4 stations: title, root story, clinical application with decoding key, and golden memory points. It is saved permanently.')));
+        return;
+      }
+      var cnow = (lc.cards || []).length, meta = dt('آخر تحديث: ', 'Updated: ') + new Date(gp.at || Date.now()).toLocaleString() + ' · ' + dt('الفقرات المغطاة: ', 'Covered: ') + (info.order.length - missing) + ' / ' + info.order.length;
+      if (gp.n && gp.n !== cnow) meta += ' · ⚠️ ' + dt('تغيّر عدد البطاقات (' + gp.n + ' ← ' + cnow + '): أعد التوليد أو أكمل الناقص', 'card count changed (' + gp.n + ' → ' + cnow + '): regenerate or complete missing');
+      wrap.appendChild(pe('div', 'sm-meta', meta));
+      var titles = pnTitles(lc);
+      items.forEach(function (it) { wrap.appendChild(itemCard(it, lc, titles)); });
+    }
+    wrap._rebuild = function () { if (!wrap.querySelector('.gn-editing')) rebuild(); };
     build();
     return wrap;
   }
@@ -4436,7 +4720,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     root.appendChild(mapSection(l));
     root.appendChild(scopedChat(sub, l));
 
-    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['exc', dt('⚠️ الاستثناءات', '⚠️ Exceptions')], ['clin', dt('🩺 سريريات', '🩺 Clinical')], ['sum', dt('📖 ملخص عام', '📖 General summary')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌']], fbs = {};
+    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['exc', dt('⚠️ الاستثناءات', '⚠️ Exceptions')], ['clin', dt('🩺 سريريات', '🩺 Clinical')], ['sum', dt('📖 ملخص عام', '📖 General summary')], ['gp', dt('💎 المسار الذهبي', '💎 Golden path')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌']], fbs = {};
     var bar = h('div', { class: 'mz-bar', role: 'group', 'aria-label': t.mz });
     fl.forEach(function (f) {
       var b = h('button', { class: 'mz-f', type: 'button', 'aria-pressed': ptFilter === f[0] ? 'true' : 'false' });
@@ -4475,18 +4759,19 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
     var list = h('div', { class: 'mz-list' });
     var empty = h('div', { class: 'mz-empty' });
-    var genEl = null, pinsEl = null, pnEl = null, smEl = null;
+    var genEl = null, pinsEl = null, pnEl = null, smEl = null, gpEl = null;
     function goPara(title) { pendingPara = title; switchTab('all'); }
     if (ptFilter === 'pins') { list.style.display = 'none'; pinsEl = lecPins(l); root.appendChild(pinsEl); }
     if (ptFilter === 'gen') { list.style.display = 'none'; genEl = lecGen(l, goPara); root.appendChild(genEl); }
     if (ptFilter === 'exc' || ptFilter === 'clin') { list.style.display = 'none'; pnEl = pnPanel(l, ptFilter, goPara); root.appendChild(pnEl); }
     if (ptFilter === 'sum') { list.style.display = 'none'; smEl = smPanel(l, goPara); root.appendChild(smEl); }
+    if (ptFilter === 'gp') { list.style.display = 'none'; gpEl = gpPanel(l, goPara); root.appendChild(gpEl); }
     if (tabPosLec !== l.id) { tabPos = {}; tabPosLec = l.id; }
     root.appendChild(list); root.appendChild(empty);
     /* ---- switching between the filter tabs: only the list area changes (no page re-render, no hash change);
        every tab remembers its own scroll position and gets it back when you return to it ---- */
     function snapPos() {
-      var edge = Math.max(0, hud.getBoundingClientRect().bottom), els = root.querySelectorAll('.mz-pt[data-cid],.gn-card[data-gk],.pn-card[data-gk],.sm-blk[data-gk]'), p = { y: window.pageYOffset, k: '', id: '', top: 0 };
+      var edge = Math.max(0, hud.getBoundingClientRect().bottom), els = root.querySelectorAll('.mz-pt[data-cid],.gn-card[data-gk],.pn-card[data-gk],.sm-blk[data-gk],.gp-card[data-gk]'), p = { y: window.pageYOffset, k: '', id: '', top: 0 };
       for (var i = 0; i < els.length; i++) {
         var r = els[i].getBoundingClientRect();
         if (r.height > 0 && r.bottom > edge) { p.k = els[i].hasAttribute('data-cid') ? 'data-cid' : 'data-gk'; p.id = els[i].getAttribute(p.k); p.top = r.top; break; }
@@ -4513,16 +4798,18 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         if (genEl) { genEl.remove(); genEl = null; }
         if (pnEl) { pnEl.remove(); pnEl = null; }
         if (smEl) { smEl.remove(); smEl = null; }
-        list.style.display = (nf === 'pins' || nf === 'gen' || nf === 'exc' || nf === 'clin' || nf === 'sum') ? 'none' : '';
+        if (gpEl) { gpEl.remove(); gpEl = null; }
+        list.style.display = (nf === 'pins' || nf === 'gen' || nf === 'exc' || nf === 'clin' || nf === 'sum' || nf === 'gp') ? 'none' : '';
         if (nf === 'pins') { pinsEl = lecPins(l); root.insertBefore(pinsEl, list); }
         else if (nf === 'gen') { genEl = lecGen(l, goPara); root.insertBefore(genEl, list); }
         else if (nf === 'exc' || nf === 'clin') { pnEl = pnPanel(l, nf, goPara); root.insertBefore(pnEl, list); }
         else if (nf === 'sum') { smEl = smPanel(l, goPara); root.insertBefore(smEl, list); }
+        else if (nf === 'gp') { gpEl = gpPanel(l, goPara); root.insertBefore(gpEl, list); }
         fillList(); updateLive();
         if (!jumping) {
           if (saved) restorePos(saved);
           else {
-            var head = genEl || pinsEl || pnEl || smEl || list, start = head.getBoundingClientRect().top + window.pageYOffset - hud.offsetHeight - 6;
+            var head = genEl || pinsEl || pnEl || smEl || gpEl || list, start = head.getBoundingClientRect().top + window.pageYOffset - hud.offsetHeight - 6;
             if (window.pageYOffset > start) window.scrollTo(0, Math.max(0, start));
           }
         }
@@ -4544,12 +4831,17 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       updateHud();
       if (ptFilter === 'sum' && smEl && smEl.isConnected && smEl._rebuild) smEl._rebuild();
     };
+    gpRefresh = function (lid) {
+      if (!curLec || curLec.id !== lid || lid !== l.id || !fbs.gen || !fbs.gen.isConnected) return;
+      updateHud();
+      if (ptFilter === 'gp' && gpEl && gpEl.isConnected && gpEl._rebuild) gpEl._rebuild();
+    };
     var mbar = mapBar(l); if (mbar) { root.appendChild(h('div', { class: 'map-sp', style: 'height:78px' })); root.appendChild(mbar); }
 
     function isStarred(c) { return !!c.s || !!(l.pstars && l.pstars[c.g || '']); }
-    function matches(c) { return (ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin' || ptFilter === 'sum') ? false : ptFilter === 'all' ? true : ptFilter === 'none' ? !c.r : ptFilter === 'star' ? isStarred(c) : ptFilter === 'vh' ? !!c.x : ptFilter === 'num' ? hasNum(c.t) : ptFilter === 'chg' ? !!(c.nw || c.up) : c.r === ptFilter; }
+    function matches(c) { return (ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin' || ptFilter === 'sum' || ptFilter === 'gp') ? false : ptFilter === 'all' ? true : ptFilter === 'none' ? !c.r : ptFilter === 'star' ? isStarred(c) : ptFilter === 'vh' ? !!c.x : ptFilter === 'num' ? hasNum(c.t) : ptFilter === 'chg' ? !!(c.nw || c.up) : c.r === ptFilter; }
     function syncEmpty() {
-      var has = !!list.querySelector('.mz-pt') || ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin' || ptFilter === 'sum';
+      var has = !!list.querySelector('.mz-pt') || ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin' || ptFilter === 'sum' || ptFilter === 'gp';
       empty.hidden = has; empty.textContent = l.cards.length ? t.noMatch : t.noPts;
     }
     function dropCard(card) {
@@ -4568,7 +4860,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       l.cards.forEach(function (c) { k[c.x ? 'x' : c.r === 'e' ? 'e' : c.r === 'h' ? 'h' : 'n']++; });
       nE.textContent = k.e; nH.textContent = k.h; nX.textContent = k.x; nN.textContent = k.n;
       cDone.textContent = tl.d; cOf.textContent = ' / ' + tl.t; var full = tl.t > 0 && tl.d >= tl.t; cPct.textContent = Math.round(pct) + '%' + (full ? ' 🏆' : ''); doneCard.classList.toggle('gold', full); neon.classList.toggle('gold', full); setTop(pct);
-      var cnt = { all: tl.t, none: tl.t - tl.d, e: tl.e, h: tl.h, star: l.cards.filter(isStarred).length, vh: l.cards.filter(function (c) { return c.x; }).length, num: l.cards.filter(function (c) { return hasNum(c.t); }).length, chg: l.cards.filter(function (c) { return c.nw || c.up; }).length, gen: gnItems(l).length, exc: (l.exc || []).length, clin: (l.clin || []).length, sum: (l.gsum && l.gsum.text) ? 1 : 0, pins: (S.pins || []).filter(function (q) { return q.lid ? q.lid === l.id : q.lec === l.name; }).length };
+      var cnt = { all: tl.t, none: tl.t - tl.d, e: tl.e, h: tl.h, star: l.cards.filter(isStarred).length, vh: l.cards.filter(function (c) { return c.x; }).length, num: l.cards.filter(function (c) { return hasNum(c.t); }).length, chg: l.cards.filter(function (c) { return c.nw || c.up; }).length, gen: gnItems(l).length, exc: (l.exc || []).length, clin: (l.clin || []).length, sum: (l.gsum && l.gsum.text) ? 1 : 0, gp: (l.goldenPath && l.goldenPath.items) ? l.goldenPath.items.length : 0, pins: (S.pins || []).filter(function (q) { return q.lid ? q.lid === l.id : q.lec === l.name; }).length };
       fl.forEach(function (f) { fbs[f[0]].textContent = f[1] + ' (' + cnt[f[0]] + ')'; });
       da.disabled = !l.cards.length;
     }
@@ -4840,7 +5132,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       }
     } else {
       var sl = card.querySelector('a.ai-s');
-      if (sl) sl.href = 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(Array.from(c.cq ? cqAsk(c) : A().qCard + plainTx(c.t)).slice(0, 1800).join(''));
+      if (sl) sl.href = 'https://www.google.com/search?q=' + encodeURIComponent(Array.from(c.cq ? cqAsk(c) : A().qCard + plainTx(c.t)).slice(0, 1800).join(''));
     }
   }
   function openCardEditor(l, c, after) {
@@ -4935,7 +5227,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (tab !== s0.id) { tab = s0.id; edit = null; renderTab(); } else renderStudyView();
   }
   function paraBtn(l, g) {
-    var b = h('button', { class: 'mz-open', type: 'button', dir: 'auto', text: '📍 ' + (g || A().other), title: dt('الانتقال إلى الفقرة كاملة داخل المحاضرة', 'Open the full paragraph in the lecture') });
+    var b = h('button', { class: 'mz-open', type: 'button', dir: 'auto', text: '📍 ' + (function (q) { return q ? q.n + '. ' : ''; })(paraNo(l, g)) + (g || A().other), title: dt('الانتقال إلى الفقرة كاملة داخل المحاضرة', 'Open the full paragraph in the lecture') });
     b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); goPara(l, g); });
     return b;
   }
@@ -6645,6 +6937,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         mergeLecList(cl, 'clin', nl.clin, ['story', 'links', 'steps', 'next', 'gist', 'wi', 'root', 'vals', 'rule']);
         mergeLecList(cl, 'exc', nl.exc, ['t', 'x', 'w', 'g']);
         if (nl.gsum && nl.gsum.text && (!cl.gsum || !cl.gsum.text || (nl.gsum.at || 0) > (cl.gsum.at || 0))) cl.gsum = nl.gsum;
+        if (nl.goldenPath && nl.goldenPath.items && nl.goldenPath.items.length && (!cl.goldenPath || !cl.goldenPath.items || !cl.goldenPath.items.length || (nl.goldenPath.at || 0) > (cl.goldenPath.at || 0))) cl.goldenPath = nl.goldenPath;
         ['fast', 'notes'].forEach(function (fk) { Object.keys(nl[fk] || {}).forEach(function (k) { if (!cl[fk]) cl[fk] = {}; if (!cl[fk][k] && nl[fk][k]) cl[fk][k] = nl[fk][k]; }); });
         Object.keys(nl.pstars || {}).forEach(function (k) { if (!cl.pstars) cl.pstars = {}; cl.pstars[k] = 1; });
         Object.keys(nl.lv || {}).forEach(function (k) { if (!cl.lv) cl.lv = {}; if (!(cl.lv[k] >= 1)) cl.lv[k] = nl.lv[k]; });
