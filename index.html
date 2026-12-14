@@ -1037,6 +1037,28 @@ u .mz-n,u .mz-num{text-decoration:underline;text-decoration-thickness:2px;text-u
   .c2-grid3{grid-template-columns:1fr}
   .c2-grid3 .c2-today{order:1}.c2-grid3 .c2-next{order:2}.c2-grid3 .c2-prev{order:3}
 }
+
+/* v33: lecture status squares, live counters, inline voice notes */
+.lec.st-done{border-color:#34d399!important;background:rgba(52,211,153,.13)!important}
+.lec.st-part{border-color:#fbbf24!important;background:rgba(251,191,36,.14)!important}
+.lec-st{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.stb{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:9px;padding:6px 10px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;min-height:36px;transition:background .15s,border-color .15s,box-shadow .15s}
+.stb[aria-pressed="true"]{font-weight:800}
+.stb-done[aria-pressed="true"]{background:#16a34a;border-color:#16a34a;color:#fff}
+.stb-part[aria-pressed="true"]{background:#f59e0b;border-color:#f59e0b;color:#1a1200}
+.stb-cs[aria-pressed="true"]{background:linear-gradient(135deg,#facc15,#f59e0b);border-color:#facc15;color:#1a1200;box-shadow:0 0 12px rgba(250,204,21,.7)}
+.lec-star{font-size:1.2em;margin-inline-end:6px;filter:drop-shadow(0 0 5px rgba(250,204,21,.9))}
+.lec-star[hidden]{display:none}
+.grp .gbar,.sum-card .gbar{flex:1 1 100%;height:6px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:4px}
+.grp .gbar i,.sum-card .gbar i{display:block;height:100%;width:0;background:#34d399;border-radius:99px;transition:width .25s}
+.sum-card{background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid #34d399;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.sum-card .sum-tx{font-weight:800;line-height:1.7;font-variant-numeric:tabular-nums}
+.aud{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+.aud-t{font-weight:800;font-variant-numeric:tabular-nums;padding:0 4px}
+.aud-live{color:#f0786f}
+.btn.ai-ic.aud-rec{border-color:rgba(240,120,111,.6)}
+.btn.ai-ic.aud-save{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}
+.btn.ai-ic.aud-play{background:rgba(95,196,168,.16)!important;color:#7fd8c0!important;border-color:rgba(95,196,168,.6)!important}
 </style>
 <script>
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
@@ -1469,6 +1491,16 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var at = Number(o.at), n = Math.round(Number(o.n));
     return { items: items, at: (isFinite(at) && at > 0) ? at : 0, n: (isFinite(n) && n > 0) ? n : 0 };
   }
+  function cleanAudio(o) {
+    var r = {};
+    if (o && typeof o === 'object') Object.keys(o).slice(0, 500).forEach(function (k) {
+      var a = o[k]; if (!a || typeof a !== 'object') return;
+      var u = (typeof a.audioUrl === 'string' && /^(https:\/\/|pdfs:)/.test(a.audioUrl)) ? a.audioUrl.slice(0, 700) : ''; if (!u) return;
+      var p = typeof a.path === 'string' ? a.path.slice(0, 300) : '', s = Math.round(Number(a.sec)), at = Math.round(Number(a.at));
+      r[k.slice(0, 140)] = { audioUrl: u, path: p, sec: (isFinite(s) && s > 0) ? Math.min(s, 36000) : 0, at: (isFinite(at) && at > 0) ? at : 0 };
+    });
+    return r;
+  }
   function cleanLecture(l) {
     if (!l || typeof l !== 'object' || typeof l.name !== 'string' || !l.name.trim()) return null;
     var pg = Math.round(Number(l.pages));
@@ -1493,6 +1525,10 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       clin: cleanClin(l.clin),
       gsum: cleanGsum(l.gsum),
       goldenPath: cleanGoldenPath(l.goldenPath),
+      st: (l.st === 'done' || l.st === 'part') ? l.st : '',
+      cs: l.cs ? 1 : 0,
+      notes: cleanStrMap(l.notes, 20000),
+      audio: cleanAudio(l.audio),
       lr: (typeof l.lr === 'string' && l.lr) ? l.lr.slice(0, 40) : '',
       tsec: (function (n) { n = Math.round(Number(n)); return (isFinite(n) && n > 0) ? Math.min(n, 360000000) : 0; })(l.tsec),
       pdfUrl: (typeof l.pdfUrl === 'string' && /^(https:\/\/|pdfs:)/.test(l.pdfUrl)) ? l.pdfUrl.slice(0, 500) : ''
@@ -3601,6 +3637,145 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var lat = String(name).replace(/[^A-Za-z0-9\s\-\/]/g, ' ').replace(/\s+/g, ' ').trim();
     return (lat || name) + ' anatomy';
   }
+  /* ===== v33: inline voice note per paragraph (record / save / play / delete in the toolbar itself: no modal, no re-render) ===== */
+  var AUD = { rec: null, play: null, tick: null, widgets: {} };
+  function audKey(l, title) { return l.id + '|' + (title || ''); }
+  function audMime() {
+    var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    try { if (window.MediaRecorder) for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {}
+    return '';
+  }
+  function audFmt(s) { s = Math.max(0, Math.floor(s)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+  function audRepaint(key) {
+    var ws = AUD.widgets[key]; if (!ws) return;
+    AUD.widgets[key] = ws = ws.filter(function (w) { return document.body.contains(w.el); });
+    ws.forEach(function (w) { w.paint(); });
+  }
+  function audElapsed(r) { return r.mr && r.mr.state === 'recording' ? (Date.now() - r.t0) / 1000 : r.sec; }
+  function audTickStart() {
+    if (AUD.tick) return;
+    AUD.tick = setInterval(function () {
+      var r = AUD.rec;
+      if (!r || !r.mr || r.mr.state !== 'recording') { clearInterval(AUD.tick); AUD.tick = null; return; }
+      var s = audElapsed(r);
+      (AUD.widgets[r.key] || []).forEach(function (w) { var e = w.el.querySelector('[data-aud-t]'); if (e) e.textContent = '🔴 ' + audFmt(s); });
+      if (s >= 600) { r.sec = s; try { r.mr.stop(); } catch (e) {} toast('🎙️ ' + dt('بلغ التسجيل 10 دقائق وتوقف تلقائياً: اضغط حفظ', 'Recording hit 10 min and stopped: press Save'), 4000); }
+    }, 400);
+  }
+  function audStopTracks(r) { try { r.stream.getTracks().forEach(function (x) { x.stop(); }); } catch (e) {} }
+  function audStart(l, title) {
+    var key = audKey(l, title);
+    if (AUD.rec) { toast('🎙️ ' + dt('أنهِ التسجيل الحالي أولاً', 'Finish the current recording first')); return; }
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.MediaRecorder) { toast('⚠️ ' + dt('متصفحك لا يدعم التسجيل الصوتي', 'This browser cannot record audio'), 4000); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var mime = audMime(), mr;
+      try { mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 20000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 20000 }); }
+      catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { stream.getTracks().forEach(function (x) { x.stop(); }); toast('⚠️ ' + dt('تعذّر بدء التسجيل', 'Could not start recording')); return; } }
+      var r = { key: key, l: l, title: title || '', mr: mr, stream: stream, chunks: [], mime: mr.mimeType || mime || 'audio/webm', t0: Date.now(), sec: 0, blob: null, saving: false, wantSave: false };
+      mr.addEventListener('dataavailable', function (ev) { if (ev.data && ev.data.size) r.chunks.push(ev.data); });
+      mr.addEventListener('stop', function () {
+        r.sec = Math.max(1, Math.round((Date.now() - r.t0) / 1000)); audStopTracks(r);
+        r.blob = new Blob(r.chunks, { type: r.mime });
+        if (AUD.rec !== r) return;   /* cancelled */
+        if (r.wantSave) audUpload(r); else audRepaint(r.key);
+      });
+      AUD.rec = r; mr.start(1000); audTickStart(); audRepaint(key);
+    }).catch(function () { toast('⚠️ ' + dt('لم يُسمح باستخدام الميكروفون', 'Microphone permission was denied'), 4000); });
+  }
+  function audCancel() {
+    var r = AUD.rec; if (!r) return;
+    AUD.rec = null; try { if (r.mr.state !== 'inactive') r.mr.stop(); } catch (e) {} audStopTracks(r); audRepaint(r.key);
+  }
+  function audSave() {
+    var r = AUD.rec; if (!r || r.saving) return;
+    r.wantSave = true;
+    if (r.mr.state === 'recording') { r.sec = audElapsed(r); try { r.mr.stop(); } catch (e) {} audRepaint(r.key); }
+    else if (r.blob) audUpload(r);
+  }
+  function audUpload(r) {
+    if (!sb || !cloudUid) { r.wantSave = false; toast('⚠️ ' + dt('الرفع يحتاج اتصالاً بـ Supabase', 'Upload needs a Supabase connection'), 5000); audRepaint(r.key); return; }
+    r.saving = true; audRepaint(r.key);
+    var ext = /mp4/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm';
+    var path = 'audio_notes/' + String(r.l.id).replace(/[^A-Za-z0-9_-]/g, '_') + '_' + Date.now().toString(36) + '.' + ext;
+    sb.storage.from('pdfs').upload(path, r.blob, { upsert: true, contentType: String(r.mime || 'audio/webm').split(';')[0] }).then(function (res) {
+      if (res.error) throw res.error;
+      var url = sb.storage.from('pdfs').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+      var lc = findLec(r.l.id) || r.l; if (!lc.audio) lc.audio = {};
+      lc.audio[r.title] = { audioUrl: url, path: path, sec: r.sec, at: Date.now() };
+      AUD.rec = null; save(); flushSave();
+      toast('🎙️ ' + dt('تم حفظ التسجيل', 'Recording saved'));
+    }).catch(function (e) {
+      r.saving = false; r.wantSave = false;
+      toast('☁️ ' + dt('تعذّر رفع التسجيل: ', 'Audio upload failed: ') + cloudWhy(e), 7000);
+    }).then(function () { audRepaint(r.key); });
+  }
+  function audStopPlay() {
+    var p = AUD.play; if (!p) return;
+    AUD.play = null; try { p.el.pause(); p.el.removeAttribute('src'); p.el.load(); } catch (e) {}
+    if (p.obj) { try { URL.revokeObjectURL(p.obj); } catch (e) {} }
+    audRepaint(p.key);
+  }
+  function audPlay(l, title) {
+    var key = audKey(l, title), lc = findLec(l.id) || l, a = lc.audio && lc.audio[title || ''];
+    if (!a) return;
+    if (AUD.play && AUD.play.key === key) { audStopPlay(); return; }
+    audStopPlay();
+    var el = new Audio(), p = { key: key, el: el, obj: '' }, tried = false;
+    function viaStorage() {
+      var path = a.path || (/^pdfs:/.test(a.audioUrl) ? a.audioUrl.slice(5).split('?')[0] : '');
+      if (tried || !sb || !path) { if (AUD.play === p) audStopPlay(); toast('⚠️ ' + dt('تعذّر تشغيل الصوت', 'Could not play the audio')); return; }
+      tried = true;
+      sb.storage.from('pdfs').download(path).then(function (r) {
+        if (r.error) throw r.error;
+        if (AUD.play !== p) return;
+        p.obj = URL.createObjectURL(r.data); el.src = p.obj; return el.play();
+      }).catch(function () { if (AUD.play === p) audStopPlay(); toast('⚠️ ' + dt('تعذّر تشغيل الصوت', 'Could not play the audio')); });
+    }
+    el.addEventListener('ended', function () { if (AUD.play === p) audStopPlay(); });
+    el.addEventListener('error', viaStorage);
+    AUD.play = p; audRepaint(key);
+    if (/^pdfs:/.test(a.audioUrl)) viaStorage();
+    else { el.src = a.audioUrl; var pr = el.play(); if (pr && pr.catch) pr.catch(function () { viaStorage(); }); }
+  }
+  function audDelete(l, title) {
+    var key = audKey(l, title), lc = findLec(l.id) || l, a = lc.audio && lc.audio[title || ''];
+    if (!a) return;
+    if (AUD.play && AUD.play.key === key) audStopPlay();
+    var path = a.path || '';
+    delete lc.audio[title || '']; save(); flushSave(); audRepaint(key);
+    toast('🗑 ' + dt('تم حذف التسجيل', 'Recording deleted'));
+    if (path && sb) { try { sb.storage.from('pdfs').remove([path]).then(function () {}, function () {}); } catch (e) {} }
+  }
+  function audioWidget(l, title) {
+    var key = audKey(l, title), wrap = h('span', { class: 'aud' });
+    function mk(txt, cls, fn, tip) {
+      var b = h('button', { class: 'btn ai-ic aud-b ' + (cls || ''), type: 'button', text: txt });
+      if (tip) { b.title = tip; b.setAttribute('aria-label', tip); }
+      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); fn(); });
+      return b;
+    }
+    function paint() {
+      wrap.innerHTML = '';
+      var lc = findLec(l.id) || l, a = lc.audio && lc.audio[title || ''], r = AUD.rec;
+      if (r && r.key === key) {
+        if (r.saving) { wrap.appendChild(h('span', { class: 'aud-t', text: '⏳ ' + dt('جارٍ الرفع…', 'Uploading…') })); return; }
+        var live = r.mr && r.mr.state === 'recording';
+        wrap.appendChild(h('span', { class: 'aud-t' + (live ? ' aud-live' : ''), 'data-aud-t': '1', dir: 'ltr', text: (live ? '🔴 ' : '⏹ ') + audFmt(audElapsed(r)) }));
+        wrap.appendChild(mk('💾 ' + dt('حفظ', 'Save'), 'aud-save', audSave));
+        wrap.appendChild(mk('✖️', 'aud-x', audCancel, dt('إلغاء التسجيل', 'Cancel recording')));
+      } else if (a) {
+        var playing = !!(AUD.play && AUD.play.key === key);
+        wrap.appendChild(mk(playing ? '⏸️ ' + dt('إيقاف', 'Stop') : '▶️ ' + dt('استماع', 'Play'), 'aud-play', function () { audPlay(l, title); }));
+        wrap.appendChild(mk('🗑️ ' + dt('حذف', 'Delete'), 'aud-del', function () { audDelete(l, title); }, dt('حذف التسجيل لإعادة التسجيل', 'Delete to record again')));
+      } else {
+        wrap.appendChild(mk('🎙️ ' + dt('تسجيل صوت', 'Record voice'), 'aud-rec', function () { audStart(l, title); }));
+      }
+    }
+    (AUD.widgets[key] = AUD.widgets[key] || []).push({ el: wrap, paint: paint });
+    paint();
+    return wrap;
+  }
+
   function topicBox(l, title, cards, lvl) {
     var a = A(), key = l.id + '|' + title, name = title || a.other;
     lvl = lvl >= 1 && lvl <= 3 ? lvl : 1;
@@ -3625,7 +3800,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     function paintNote() { var lc = findLec(l.id) || l, has = !!(lc.notes && lc.notes[title]); nbtn.textContent = '📝 ' + dt('ملاحظة', 'Note'); nbtn.classList.toggle('note-on', has); nbtn.setAttribute('aria-pressed', has ? 'true' : 'false'); nbtn.title = has ? dt('لديك ملاحظة لهذه الفقرة', 'You have a note here') : dt('إضافة ملاحظة', 'Add a note'); }
     paintNote();
     nbtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openNoteModal(l, title, name, paintNote); });
-    var acts = [cam, real, exp, smart, fb, tsel, tgen, pick, nbtn];
+    var acts = [cam, real, exp, smart, fb, tsel, tgen, pick, nbtn, audioWidget(l, title)];
     var nameKey = title || a.other;
     (l.maps || []).filter(function (m) {
       if (m.src) return m.src.indexOf(title) > -1;
@@ -5034,51 +5209,80 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (focusId) { var f = $(focusId); if (f) f.focus({ preventScroll: true }); focusId = null; }
   }
 
+  /* ===== v33: smart status squares (done / partial / course questions) + live counters (DOM only, no re-render) ===== */
+  function lecCounts(ls) {
+    var o = { n: ls.length, d: 0, p: 0, c: 0 };
+    ls.forEach(function (x) { if (x.st === 'done') o.d++; else if (x.st === 'part') o.p++; if (x.cs) o.c++; });
+    return o;
+  }
+  function paintGrp(g, k) {
+    var gs = g.querySelector('.gs'), bar = g.querySelector('.gbar i'), pc = k.n ? Math.round(k.d / k.n * 100) : 0;
+    if (gs) gs.textContent = dt('تم إنجاز ' + k.d + ' من ' + k.n + ' محاضرات', k.d + ' of ' + k.n + ' lectures done') + (k.p ? ' · ⏳ ' + k.p : '');
+    if (bar) bar.style.width = pc + '%';
+  }
+  function paintSum(el, k) {
+    var pc = k.n ? Math.round(k.d / k.n * 100) : 0, tx = el.querySelector('.sum-tx'), bar = el.querySelector('.gbar i');
+    if (tx) tx.textContent = dt('إنجاز المقرر: ' + k.d + ' من ' + k.n + ' محاضرة (' + pc + '%) | الدورات المنجزة: ' + k.c + ' من ' + k.n,
+      'Course progress: ' + k.d + ' of ' + k.n + ' lectures (' + pc + '%) | Course-question sets done: ' + k.c + ' of ' + k.n) + (k.p ? dt(' | ⏳ جزئي: ' + k.p, ' | ⏳ partial: ' + k.p) : '');
+    if (bar) bar.style.width = pc + '%';
+  }
+  function sumCard(sub) {
+    var el = h('div', { class: 'sum-card', id: 'subSum', role: 'status' }, [h('div', { class: 'sum-tx', dir: 'auto' }), h('div', { class: 'gbar' }, [h('i')])]);
+    paintSum(el, lecCounts(sub.lectures));
+    return el;
+  }
+  function repaintCounters(sub) {
+    var root = $('vSubject'); if (!root) return;
+    var map = Object.create(null);
+    sub.lectures.forEach(function (x) { var k = x.doc || ''; (map[k] = map[k] || []).push(x); });
+    [].forEach.call(root.querySelectorAll('.grp[data-g]'), function (g) { var ls = map[g.getAttribute('data-g')]; if (ls) paintGrp(g, lecCounts(ls)); });
+    var sc = $('subSum'); if (sc) paintSum(sc, lecCounts(sub.lectures));
+  }
+
   function lectureRow(sub, l, dtFmt) {
-    var t = X(), d = lecDone(l), rem = l.pages - d, key = 'la-' + l.id;
-    var row = h('div', { class: 'lec' + (rem === 0 ? ' fin' : '') });
+    var t = X(), row = h('div', { class: 'lec' });
 
     var opn = h('button', { class: 'mz-open', type: 'button', text: l.name, dir: 'auto', title: X().mz });
     opn.addEventListener('click', function () { curLec = { sid: sub.id, id: l.id }; mzReset(); tabPos = {}; ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
-    var nm = h('div', { class: 'lec-name' }, [opn]);
+    var star = h('span', { class: 'lec-star', text: '⭐', title: dt('أُنجزت أسئلة دورات هذه المحاضرة', 'Course questions done') });
+    var nm = h('div', { class: 'lec-name' }, [star, opn]);
     if (l.url) {
       var link = h('a', { class: 'ext', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t.openLec, title: t.openLec });
       link.innerHTML = EXT; nm.appendChild(link);
     }
-    var nums = h('div', { class: 'lec-nums' });
-    nums.innerHTML = t.done + ' <b>' + d + '</b> · ' + t.rem + ' <b>' + rem + '</b> · ' + t.of + ' <b>' + l.pages + '</b> ' + t.pgs;
-    if (l.tsec) nums.innerHTML += ' · ⏱️ <b dir="ltr">' + fmtHMS(l.tsec * 1000) + '</b>';
-    var pt = ptTally(sub, l), mzl = null;
-    if (pt.t) { mzl = h('div', { class: 'mz-mini' }); mzl.innerHTML = t.mz + ': <b>' + pt.d + '</b> / <b>' + pt.t + '</b> (' + Math.round(pt.d / pt.t * 100) + '%)'; }
-    row.appendChild(h('div', { class: 'lec-main' }, mzl ? [nm, nums, mzl] : [nm, nums]));
-    row.appendChild(ring(l.pages ? d / l.pages * 100 : 0, 48, C_PG, false));
+    var kids = [nm];
+    if (l.tsec) { var nums = h('div', { class: 'lec-nums' }); nums.innerHTML = '⏱️ <b dir="ltr">' + fmtHMS(l.tsec * 1000) + '</b>'; kids.push(nums); }
+    var pt = ptTally(sub, l);
+    if (pt.t) { var mzl = h('div', { class: 'mz-mini' }); mzl.innerHTML = t.mz + ': <b>' + pt.d + '</b> / <b>' + pt.t + '</b> (' + Math.round(pt.d / pt.t * 100) + '%)'; kids.push(mzl); }
+    row.appendChild(h('div', { class: 'lec-main' }, kids));
 
-    var inp = h('input', { type: 'number', id: key, min: '1', step: '1', inputmode: 'numeric', placeholder: t.addPages, 'aria-label': t.addPages + ': ' + l.name });
-    var btn = h('button', { type: 'submit', text: t.addBtn });
-    var form = h('form', { class: 'addf' }, [inp, btn]);
-    if (rem <= 0) { inp.disabled = true; btn.disabled = true; }
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var n = Math.round(Number(inp.value)), r = l.pages - lecDone(l), msg = null;
-      if (!(n >= 1) || r <= 0) { flash = { id: l.id, text: t.invalid }; focusId = key; renderStudyView(); return; }
-      if (n > r) { n = r; msg = t.capped(r); }
-      l.log.push({ id: uid(), n: n, t: Date.now() });
-      save(); flash = msg ? { id: l.id, text: msg } : null; focusId = key; renderStudyView();
-    });
-    row.appendChild(form);
+    var sd = h('button', { class: 'stb stb-done', type: 'button', text: '✅ ' + dt('مُنجزة', 'Done') });
+    var sp = h('button', { class: 'stb stb-part', type: 'button', text: '⏳ ' + dt('جزئي', 'Partial') });
+    var sc = h('button', { class: 'stb stb-cs', type: 'button', text: '⭐ ' + dt('دورات المحاضرة', 'Course Qs') });
+    function paint() {
+      row.classList.toggle('st-done', l.st === 'done');
+      row.classList.toggle('st-part', l.st === 'part');
+      row.classList.toggle('cs-on', !!l.cs);
+      sd.setAttribute('aria-pressed', l.st === 'done' ? 'true' : 'false');
+      sp.setAttribute('aria-pressed', l.st === 'part' ? 'true' : 'false');
+      sc.setAttribute('aria-pressed', l.cs ? 'true' : 'false');
+      star.hidden = !l.cs;
+    }
+    function commit() { paint(); repaintCounters(sub); save(); flushSave(); }
+    sd.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); l.st = l.st === 'done' ? '' : 'done'; commit(); });
+    sp.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); l.st = l.st === 'part' ? '' : 'part'; commit(); });
+    sc.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); l.cs = l.cs ? 0 : 1; commit(); });
+    paint();
+    row.appendChild(h('div', { class: 'lec-st', role: 'group', 'aria-label': dt('حالة المحاضرة', 'Lecture status') }, [sd, sp, sc]));
 
-    var lk = l.id;
-    var lb = h('button', { class: 'btn mini', type: 'button', 'aria-expanded': openLog[lk] ? 'true' : 'false', text: t.log + ' (' + l.log.length + ')' });
-    lb.addEventListener('click', function () { openLog[lk] = !openLog[lk]; renderStudyView(); });
     var be = ibtn(PENCIL, t.edit);
     be.addEventListener('click', function () { edit = { type: 'lec', id: l.id }; focusId = 'en-' + l.id; renderStudyView(); });
     var bd = ibtn(TRASH, t.del);
     arm(bd, function () { sub.lectures = sub.lectures.filter(function (x) { return x.id !== l.id; }); save(); renderStudyView(); });
-    row.appendChild(h('div', { class: 'acts' }, [lb, be, bd]));
+    row.appendChild(h('div', { class: 'acts' }, [be, bd]));
 
     if (flash && flash.id === l.id) row.appendChild(h('div', { class: 'msg', role: 'status', text: flash.text }));
     if (edit && edit.type === 'lec' && edit.id === l.id) row.appendChild(editPanel(sub, l));
-    if (openLog[lk]) row.appendChild(logList(l.log, l.pages, dtFmt));
     return row;
   }
 
@@ -5303,6 +5507,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var a = tally([sub]);
     var dtFmt = new Intl.DateTimeFormat(L().loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     root.appendChild(h('div', { class: 'vh' }, [h('h2', { text: sub.name[S.lang] }), h('p', { text: t.subLine(sub.lectures.length, a.pt, a.qt) })]));
+    root.appendChild(sumCard(sub));
 
     var cards = h('div', { class: 'cards' });
     cards.appendChild(statCard(t.pages, a.pp, C_PG, [[t.done, a.pd], [t.rem, a.pt - a.pd], [t.total, a.pt]]));
@@ -5324,12 +5529,10 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       map[k].push(l);
     });
     order.forEach(function (k) {
-      var ls = map[k], gt = 0, gd = 0;
-      ls.forEach(function (l) { gt += l.pages; gd += lecDone(l); });
-      root.appendChild(h('div', { class: 'grp' }, [
-        h('span', { class: 'gn', text: k || t.extra }),
-        h('span', { class: 'gs', text: gd + ' / ' + gt + ' ' + t.pgs + ' · ' + Math.round(gt ? gd / gt * 100 : 0) + '%' })
-      ]));
+      var ls = map[k];
+      var gEl = h('div', { class: 'grp', 'data-g': k }, [h('span', { class: 'gn', text: k || t.extra }), h('span', { class: 'gs' }), h('div', { class: 'gbar' }, [h('i')])]);
+      paintGrp(gEl, lecCounts(ls));
+      root.appendChild(gEl);
       ls.forEach(function (l) { root.appendChild(lectureRow(sub, l, dtFmt)); });
     });
     root.appendChild(addLectureForm(sub, docsOf(sub)));
@@ -6940,6 +7143,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         if (nl.goldenPath && nl.goldenPath.items && nl.goldenPath.items.length && (!cl.goldenPath || !cl.goldenPath.items || !cl.goldenPath.items.length || (nl.goldenPath.at || 0) > (cl.goldenPath.at || 0))) cl.goldenPath = nl.goldenPath;
         ['fast', 'notes'].forEach(function (fk) { Object.keys(nl[fk] || {}).forEach(function (k) { if (!cl[fk]) cl[fk] = {}; if (!cl[fk][k] && nl[fk][k]) cl[fk][k] = nl[fk][k]; }); });
         Object.keys(nl.pstars || {}).forEach(function (k) { if (!cl.pstars) cl.pstars = {}; cl.pstars[k] = 1; });
+        if (!cl.st && nl.st) cl.st = nl.st;
+        if (nl.cs) cl.cs = 1;
+        Object.keys(nl.audio || {}).forEach(function (k) { if (!cl.audio) cl.audio = {}; if (!cl.audio[k] && nl.audio[k]) cl.audio[k] = nl.audio[k]; });
         Object.keys(nl.lv || {}).forEach(function (k) { if (!cl.lv) cl.lv = {}; if (!(cl.lv[k] >= 1)) cl.lv[k] = nl.lv[k]; });
       });
     });
