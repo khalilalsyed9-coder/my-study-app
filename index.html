@@ -143,6 +143,17 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 @keyframes noteGlow{0%,100%{box-shadow:0 0 0 2px rgba(250,204,21,.55),0 0 14px rgba(250,204,21,.75)}50%{box-shadow:0 0 0 3px rgba(250,204,21,.9),0 0 28px rgba(250,204,21,1),0 0 40px rgba(249,115,22,.6)}}
 @media (prefers-reduced-motion:reduce){#vSubject .btn.ai-ic.note-on{animation:none}}
 #modal-root .note-ta{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;font-size:16px;line-height:1.7}
+.cq-dlg{max-width:680px}
+#modal-root .cq-ta{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font-size:16px;line-height:1.6}
+#modal-root .cq-in{width:100%;box-sizing:border-box;font-size:16px;direction:ltr;text-align:left}
+.cq-row{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px}
+.cq-row.on{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.35)}
+.cq-row .cq-rad{width:24px;height:24px;min-height:0;flex:none;margin:6px 0 0;accent-color:#22c55e}
+.cq-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cq-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cq-cnt{font-size:12px;opacity:.7}.cq-cnt.over{color:#f0786f;opacity:1;font-weight:700}
+.cq-lbl{font-weight:700;margin-top:4px}
+.cq-hint{font-size:12px;opacity:.75}
 .pn-wi{border-inline-start:3px solid #60a5fa;padding-inline-start:8px;margin:6px 0}
 </style><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style id="v30css">
 @property --p{syntax:'<number>';inherits:false;initial-value:0}
@@ -3433,6 +3444,185 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (lc && text && inView(l.id)) openIt(lc);
   }
   function failGen(bk, e) { delete genBusy[bk]; toast('⚠️ ' + dt('تعذّر التوليد: ', 'Generation failed: ') + ((e && e.message) || '?'), 5000); paintGen(bk, 'gen', false); }
+  /* ---- 📤 channel quiz: turn the hard cards of one paragraph into a Telegram MCQ; modal in #modal-root, background frozen, no re-render, no change to stored lecture data ---- */
+  var CQ_HEAD_A = 'كل مما يلي صحيح ما عدا:', CQ_HEAD_B = 'اختر العبارة الصحيحة:';
+  var CQ_TAIL = /\s*(?:كل مما يلي صحيح ما عدا|اختر العبارة الصحيحة|اختر الخطأ|اختر الصحيح|ما عدا)\s*[:：]?\s*$/;
+  var CQ_LIM = { q: 300, o: 100, e: 200 };   /* Telegram quiz-poll limits */
+  function cqText(s) { return plainTx(s).replace(/\s+/g, ' ').trim(); }
+  function cqClean(t) { return String(t || '').replace(/```[a-z]*/gi, '').replace(/```/g, '').replace(/^\s*["«“]+|["»”]+\s*$/g, '').replace(/\s+/g, ' ').trim(); }
+  function cqCut(t, n) { t = String(t || ''); if (t.length <= n) return t; var c = t.slice(0, n - 1), i = c.lastIndexOf(' '); return (i > n * 0.6 ? c.slice(0, i) : c).replace(/[\s،,.:؛]+$/, '') + '…'; }
+  function cqCtx(l, title, name, cards) {
+    var s = subOf(l);
+    return 'المادة: ' + (s && s.name ? s.name.ar : '') + '\nالمحاضرة (اسم المرض/الموضوع): ' + l.name + '\nعنوان الفقرة: ' + name + '\nنقاط الفقرة من المحاضرة:\n' +
+      cards.filter(function (c) { return c && c.t; }).slice(0, 40).map(function (c) { return '- ' + cqText(c.t); }).join('\n').slice(0, 6000);
+  }
+  function openChanQuizModal(l, title, name, cards) {
+    var root = document.getElementById('modal-root');
+    if (!root) { root = h('div', { id: 'modal-root' }); document.body.appendChild(root); }
+    if (root.firstChild) return;
+    var pool = (cards || []).filter(function (c) { return c && !c.cq && c.t && cqText(c.t); });
+    if (!pool.length) { toast('📤 ' + dt('لا توجد بطاقات في هذه الفقرة', 'No cards in this paragraph')); return; }
+    var prev = document.activeElement;
+    var hard = pool.filter(function (c) { return c.x || c.r === 'h'; }).sort(function (a, b) { return (b.x ? 1 : 0) - (a.x ? 1 : 0); });
+    var orig = (hard.length ? hard : pool).slice(0, 4).map(function (c) { return cqText(c.t); });   /* originals kept only in this window's memory */
+    while (orig.length < 4) orig.push('');
+    var ctx = cqCtx(l, title, name, pool);
+    var mode = 'except', sel = -1, headDirty = false, sending = false, ctls = [], gone = false;
+
+    var headTa = h('textarea', { class: 'gm-in cq-ta', dir: 'auto', rows: '3', 'aria-label': dt('رأس السؤال', 'Question stem') });
+    var headCnt = h('span', { class: 'cq-cnt' });
+    var tog = h('button', { class: 'btn mini', type: 'button' });
+    var rows = [], tas = [], rads = [], cnts = [];
+    var expTa = h('textarea', { class: 'gm-in cq-ta', dir: 'auto', rows: '4', placeholder: dt('شرح الإجابة (يظهر بعد الإجابة في تيليجرام، حتى 200 حرف)', 'Answer explanation (max 200 chars)'), 'aria-label': dt('الشرح', 'Explanation') });
+    var expCnt = h('span', { class: 'cq-cnt' });
+    var expBtn = h('button', { class: 'btn mini', type: 'button', text: '✨ ' + dt('توليد الشرح تلقائياً', 'Auto-generate explanation') });
+    var chIn = h('input', { class: 'gm-in cq-in', type: 'text', dir: 'ltr', autocomplete: 'off', spellcheck: 'false', placeholder: '@channel_username  /  -100…', 'aria-label': dt('معرّف القناة', 'Channel id') });
+    chIn.value = GS.gchan || '';
+    var err = h('div', { class: 'ed-err', role: 'status' });
+    var send = h('button', { class: 'btn', type: 'button', text: '🚀 ' + dt('إرسال للقناة', 'Send to channel') });
+    var cancel = h('button', { class: 'btn', type: 'button', text: dt('إغلاق', 'Close') });
+
+    function chOk(v) { return /^@[A-Za-z][A-Za-z0-9_]{3,}$/.test(v) || /^-100\d{5,}$/.test(v); }
+    function cnt(el, n, max) { el.textContent = n + ' / ' + max; el.classList.toggle('over', n > max); }
+    function paint() {
+      cnt(headCnt, headTa.value.trim().length, CQ_LIM.q);
+      tas.forEach(function (t, i) { cnt(cnts[i], t.value.replace(/\s+/g, ' ').trim().length, CQ_LIM.o); rows[i].classList.toggle('on', sel === i); });
+      cnt(expCnt, expTa.value.trim().length, CQ_LIM.e);
+      tog.textContent = '🔁 ' + (mode === 'except' ? dt('تبديل إلى «اختر العبارة الصحيحة»', 'Switch to “pick the correct statement”') : dt('تبديل إلى «كل مما يلي صحيح ما عدا»', 'Switch to “all true except”'));
+    }
+    function setErr(m) { err.textContent = m || ''; }
+    function newCtl() { var c = new AbortController(); ctls.push(c); return c; }
+    function setHead(v, dirty) { headTa.value = v; if (dirty) headDirty = true; paint(); }
+    tog.addEventListener('click', function (ev) {
+      ev.preventDefault(); mode = mode === 'except' ? 'correct' : 'except';
+      var v = headTa.value.replace(CQ_TAIL, '').replace(/[\s،,]+$/, '');
+      setHead((v ? v + '، ' : '') + (mode === 'except' ? CQ_HEAD_A : CQ_HEAD_B), true);
+    });
+    headTa.addEventListener('input', function () { headDirty = true; paint(); });
+    expTa.addEventListener('input', paint);
+
+    var optBox = h('div', { class: 'ai-bd', style: 'gap:8px;overflow:visible' });
+    function mkOpt(i) {
+      var rad = h('input', { type: 'radio', name: 'cq-ans', class: 'cq-rad', 'aria-label': dt('الخيار المطلوب اختياره في تيليجرام ', 'Answer to select in Telegram ') + (i + 1) });
+      var ta = h('textarea', { class: 'gm-in cq-ta', dir: 'auto', rows: '3', 'aria-label': dt('الخيار ', 'Option ') + (i + 1) });
+      ta.value = orig[i];
+      var cn = h('span', { class: 'cq-cnt' });
+      var tam = h('button', { class: 'btn mini', type: 'button', text: '😈 ' + dt('تمويه', 'Disguise') });
+      var og = h('button', { class: 'btn mini', type: 'button', text: '🔄 ' + dt('الأصلي', 'Original') });
+      var row = h('div', { class: 'cq-row' }, [rad, h('div', { class: 'cq-main' }, [ta, h('div', { class: 'cq-tools' }, [tam, og, cn])])]);
+      rad.addEventListener('change', function () { if (rad.checked) { sel = i; paint(); } });
+      ta.addEventListener('input', paint);
+      og.addEventListener('click', function (ev) { ev.preventDefault(); ta.value = orig[i]; paint(); });
+      tam.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var base = ta.value.replace(/\s+/g, ' ').trim();
+        if (!base) { setErr(dt('الخيار فارغ.', 'This option is empty.')); return; }
+        setErr(''); tam.disabled = true; tam.textContent = '⏳';
+        var ctl = newCtl();
+        var p = 'أنت واضع أسئلة امتحانية ماكر لطلاب الطب. اعتمد على سياق الفقرة التالي فقط:\n' + ctx + '\n\nالخيار الأصلي (صحيح علمياً حسب المحاضرة):\n«' + base + '»\n\n' +
+          'حرّف هذا الخيار تحريفاً امتحانياً ذكياً ليصبح خياراً خاطئاً لكنه مقنع: غيّر رقماً أو نسبة، أو اعكس آلية أو اتجاهاً، أو استبدل دواءً أو عرضاً أو عضواً أو خلية بآخر قريب منه في الشكل. ' +
+          'الشروط: نفس أسلوب الصياغة وطول قريب من الأصل ولا يزيد عن 100 حرف، ويجب أن يختلف في المعنى العلمي فعلاً ويكون خاطئاً وفق المحاضرة، دون أي إشارة إلى أنه مموَّه. أعد نص الخيار الجديد فقط دون شرح ودون علامات اقتباس.';
+        geminiCall([{ role: 'user', parts: [{ text: p }] }], ctl, 90000, true).then(function (r) {
+          if (gone) return; var v = cqClean(r.text); if (!v) throw new Error('empty');
+          ta.value = v; if (mode === 'except') { sel = i; rad.checked = true; } paint();
+          toast('😈 ' + dt('تم التمويه', 'Disguised'));
+        }).catch(function (e) { if (gone || (e && e.name === 'AbortError')) return; setErr('😈 ' + (e && e.message ? e.message : e)); })
+          .then(function () { if (gone) return; tam.disabled = false; tam.textContent = '😈 ' + dt('تمويه', 'Disguise'); });
+      });
+      rows.push(row); tas.push(ta); rads.push(rad); cnts.push(cn); optBox.appendChild(row);
+    }
+    for (var oi = 0; oi < 4; oi++) mkOpt(oi);
+
+    expBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var q = headTa.value.trim(), vals = tas.map(function (t) { return t.value.replace(/\s+/g, ' ').trim(); });
+      if (!q) { setErr(dt('اكتب رأس السؤال أولاً.', 'Write the stem first.')); return; }
+      if (sel < 0 || !vals[sel]) { setErr(dt('حدّد الخيار المطلوب (الدائرة) أولاً.', 'Select the answer circle first.')); return; }
+      if (vals.filter(Boolean).length < 2) { setErr(dt('أدخل خيارين على الأقل.', 'Enter at least two options.')); return; }
+      setErr(''); expBtn.disabled = true; expBtn.textContent = '⏳';
+      var ctl = newCtl(), L = ['أ', 'ب', 'ج', 'د'];
+      var p = 'أنت مدرّس طب يشرح إجابات الأسئلة الامتحانية. اعتمد على سياق المحاضرة فقط:\n' + ctx + '\n\nالسؤال: ' + q + '\nالخيارات:\n' + vals.map(function (v, i) { return L[i] + ') ' + (v || '—'); }).join('\n') +
+        '\nالخيار المحدد: ' + L[sel] + ') ' + vals[sel] + '\nنوع السؤال: ' + (mode === 'except' ? 'اختر الخطأ (ما عدا): الخيار المحدد هو العبارة الخاطئة.' : 'اختر الصحيح: الخيار المحدد هو العبارة الصحيحة.') + '\n\n' +
+        'اكتب شرحاً علمياً مركزاً بالعربية في جملتين على الأكثر وبحد أقصى 190 حرفاً، يوضح لماذا هذا الخيار هو ' + (mode === 'except' ? 'الخطأ' : 'الصحيح') + ' وما المعلومة الدقيقة من المحاضرة. أعد الشرح فقط دون مقدمة.';
+      geminiCall([{ role: 'user', parts: [{ text: p }] }], ctl, 90000, true).then(function (r) {
+        if (gone) return; var v = cqClean(r.text); if (!v) throw new Error('empty');
+        expTa.value = cqCut(v, CQ_LIM.e); paint();
+      }).catch(function (e) { if (gone || (e && e.name === 'AbortError')) return; setErr('✨ ' + (e && e.message ? e.message : e)); })
+        .then(function () { if (gone) return; expBtn.disabled = false; expBtn.textContent = '✨ ' + dt('توليد الشرح تلقائياً', 'Auto-generate explanation'); });
+    });
+
+    function keepChan() { var v = chIn.value.trim(); if (chOk(v) && v !== GS.gchan) { GS.gchan = v; gsSave(); } }
+    chIn.addEventListener('change', keepChan);
+
+    function doSend() {
+      if (sending) return;
+      var q = headTa.value.trim(), opts = [], corr = -1, ch = chIn.value.trim();
+      tas.forEach(function (t, i) { var v = t.value.replace(/\s+/g, ' ').trim(); if (!v) return; if (i === sel) corr = opts.length; opts.push(v); });
+      var ex = expTa.value.trim();
+      if (!q) return setErr(dt('رأس السؤال فارغ.', 'The stem is empty.'));
+      if (q.length > CQ_LIM.q) return setErr(dt('رأس السؤال أطول من 300 حرف (حد تيليجرام).', 'Stem exceeds 300 chars (Telegram limit).'));
+      if (opts.length < 2) return setErr(dt('أدخل خيارين على الأقل.', 'Enter at least two options.'));
+      if (opts.some(function (o) { return o.length > CQ_LIM.o; })) return setErr(dt('أحد الخيارات أطول من 100 حرف (حد تيليجرام): اختصره.', 'An option exceeds 100 chars (Telegram limit): shorten it.'));
+      if (corr < 0) return setErr(dt('حدّد الخيار المطلوب بالدائرة.', 'Select the answer with the circle.'));
+      if (ex.length > CQ_LIM.e) return setErr(dt('الشرح أطول من 200 حرف (حد تيليجرام).', 'Explanation exceeds 200 chars (Telegram limit).'));
+      if (!chOk(ch)) return setErr(dt('معرّف القناة غير صالح: استخدم @username أو -100…', 'Invalid channel id: use @username or -100…'));
+      setErr(''); keepChan(); sending = true; send.disabled = true; send.textContent = '⏳ ' + dt('جارٍ الإرسال…', 'Sending…');
+      var ctl = newCtl();
+      fetch(String(cloudCfg.url).replace(/\/+$/, '') + '/functions/v1/telegram_bot', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', 'apikey': cloudCfg.key, 'Authorization': 'Bearer ' + cloudCfg.key },
+        body: JSON.stringify({ action: 'send_channel_quiz', chatId: ch, question: q, options: opts, correctIndex: corr, explanation: ex })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || (j && (j.ok === false || j.error))) throw new Error(String((j && (j.error || j.description || j.message)) || 'HTTP ' + r.status).slice(0, 200));
+          return j;
+        });
+      }).then(function () {
+        if (gone) return; toast('🚀 ' + dt('تم إرسال السؤال إلى القناة', 'Quiz sent to the channel'), 3000); shut();
+      }).catch(function (e) {
+        if (gone || (e && e.name === 'AbortError')) return;
+        sending = false; send.disabled = false; send.textContent = '🚀 ' + dt('إرسال للقناة', 'Send to channel'); setErr('🚀 ' + (e && e.message ? e.message : e));
+      });
+    }
+    send.addEventListener('click', function (ev) { ev.preventDefault(); doSend(); });
+
+    var dlg = h('div', { class: 'ai-dlg cq-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': dt('سؤال للقناة', 'Channel quiz') }, [
+      h('h3', { dir: 'auto', text: '📤 ' + dt('سؤال للقناة: ', 'Channel quiz: ') + name }),
+      h('div', { class: 'ai-bd' }, [
+        h('div', { class: 'cq-lbl', text: dt('رأس السؤال التأصيلي', 'Question stem') }), headTa,
+        h('div', { class: 'cq-tools' }, [tog, headCnt]),
+        h('div', { class: 'cq-lbl', text: dt('الخيارات', 'Options') }),
+        h('div', { class: 'cq-hint', dir: 'auto', text: dt('الدائرة = الخيار الذي سيُحدَّد إجابةً صحيحة في تيليجرام. 😈 تمويه يحوّل الخيار إلى خطأ مقنع ويحدّده تلقائياً.', 'The circle marks the correct answer in Telegram. 😈 turns an option into a convincing wrong one and selects it.') }),
+        optBox,
+        h('div', { class: 'cq-lbl', text: dt('شرح الإجابة', 'Explanation') }), expTa,
+        h('div', { class: 'cq-tools' }, [expBtn, expCnt]),
+        h('div', { class: 'cq-lbl', text: dt('معرّف القناة', 'Channel id') }), chIn,
+        err
+      ]),
+      h('div', { class: 'ai-acts' }, [send, cancel])]);
+    var box = h('div', { class: 'ai-modal' }, [dlg]);
+    function shut() {
+      gone = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} });
+      box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', shut);
+      unlockScroll();
+      if (prev && prev.focus) prev.focus({ preventScroll: true });
+    }
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
+    cancel.addEventListener('click', function (ev) { ev.preventDefault(); shut(); });
+    document.addEventListener('keydown', onKey, true); window.addEventListener('hashchange', shut);
+    setHead('في سياق «' + name + '» (' + l.name + ')، ' + CQ_HEAD_A, false);
+    root.appendChild(box); headTa.focus({ preventScroll: true });
+
+    /* Gemini drafts the stem in the background; it never overwrites something the person already typed */
+    var hctl = newCtl();
+    var hp = 'أنت واضع أسئلة امتحانية لطلاب الطب. اعتمد على سياق الفقرة التالي:\n' + ctx + '\n\n' +
+      'صغ رأس سؤال تأصيلي واضح بصيغة «اختر الخطأ (ما عدا)» يذكر اسم المرض/الموضوع من اسم المحاضرة ويحدد الجانب المسؤول عنه عنوان الفقرة. مثال: بدلاً من «التدبير» اكتب «في سياق تدبير [اسم المرض]، كل مما يلي صحيح ما عدا:». ' +
+      'اجعله جملة واحدة واضحة بحد أقصى 200 حرف وتنتهي بعبارة «كل مما يلي صحيح ما عدا:». أعد الجملة فقط.';
+    geminiCall([{ role: 'user', parts: [{ text: hp }] }], hctl, 60000, true).then(function (r) {
+      if (gone || headDirty) return; var v = cqClean(r.text); if (!v) return;
+      v = v.replace(CQ_TAIL, '').replace(/[\s،,]+$/, ''); setHead((v ? v + '، ' : '') + CQ_HEAD_A, false);
+    }).catch(function (e) { if (gone || (e && e.name === 'AbortError')) return; setErr('⚠️ ' + dt('تعذّر توليد رأس السؤال تلقائياً (استُخدم رأس افتراضي): ', 'Auto stem failed (default used): ') + (e && e.message ? e.message : e)); });
+  }
   /* ---- personal note per paragraph: stored in l.notes[title] inside admin_main; modal in #modal-root, background frozen, no re-render ---- */
   function openNoteModal(l, title, name, onDone) {
     var root = document.getElementById('modal-root');
@@ -3800,7 +3990,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     function paintNote() { var lc = findLec(l.id) || l, has = !!(lc.notes && lc.notes[title]); nbtn.textContent = '📝 ' + dt('ملاحظة', 'Note'); nbtn.classList.toggle('note-on', has); nbtn.setAttribute('aria-pressed', has ? 'true' : 'false'); nbtn.title = has ? dt('لديك ملاحظة لهذه الفقرة', 'You have a note here') : dt('إضافة ملاحظة', 'Add a note'); }
     paintNote();
     nbtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openNoteModal(l, title, name, paintNote); });
-    var acts = [cam, real, exp, smart, fb, tsel, tgen, pick, nbtn, audioWidget(l, title)];
+    var qbtn = h('button', { class: 'btn ai-ic', type: 'button', text: '📤 ' + dt('سؤال للقناة', 'Channel quiz'), title: dt('إنشاء سؤال MCQ للقناة من بطاقات هذه الفقرة', 'Build a channel MCQ from this paragraph') });
+    qbtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openChanQuizModal(l, title, name, cards); });
+    var acts = [cam, real, exp, smart, fb, tsel, tgen, pick, nbtn, qbtn, audioWidget(l, title)];
     var nameKey = title || a.other;
     (l.maps || []).filter(function (m) {
       if (m.src) return m.src.indexOf(title) > -1;
@@ -6271,7 +6463,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
   /* ----- Gemini: API key vault, model name, and direct PDF upload + analysis ----- */
   var LS_GM = 'dwp-gemini-v1', LS_GM_OLD = 'dwp-telegram-v1';   /* LS_GM_OLD is only read once, so Gemini keys saved by earlier versions are never lost */
-  var GS = { gkey: '', gmodel: '', gkeys: [], gact: '', del: [], sat: 0 };
+  var GS = { gkey: '', gmodel: '', gkeys: [], gact: '', del: [], sat: 0, gchan: '' };
   var GEMINI_DEF = 'gemini-3-flash-preview';
   /* one cleaner for every source: this browser, IndexedDB, and the cloud row */
   function gsLoad(o) {
@@ -6291,9 +6483,10 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     GS.gact = act ? act.id : ''; GS.gkey = act ? act.key : '';
     GS.del = (Array.isArray(o.del) ? o.del : []).filter(function (x) { return typeof x === 'string'; }).slice(-80);
     GS.sat = +o.sat || 0;
+    GS.gchan = typeof o.gchan === 'string' ? o.gchan.trim().slice(0, 80) : '';
   }
   function gsOut() {
-    return { v: 2, gmodel: GS.gmodel, gkeys: GS.gkeys.map(function (k) { return { id: k.id, name: k.name, key: k.key }; }), gact: GS.gact, del: GS.del.slice(), sat: GS.sat };
+    return { v: 2, gmodel: GS.gmodel, gkeys: GS.gkeys.map(function (k) { return { id: k.id, name: k.name, key: k.key }; }), gact: GS.gact, del: GS.del.slice(), sat: GS.sat, gchan: GS.gchan };
   }
   function gsHas() { return !!GS.gkeys.length; }
   function gsPersist() { try { localStorage.setItem(LS_GM, JSON.stringify(gsOut())); } catch (e) {} }
@@ -6306,7 +6499,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var adopt = mode !== 'merge' || rem.sat >= loc.sat;
     var base = adopt ? rem : loc, other = adopt ? loc : rem;
     var dels = base.del.concat(other.del).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(-80);
-    var out = { gmodel: base.gmodel, gact: base.gact, gkeys: base.gkeys.slice(), del: dels, sat: Math.max(base.sat, other.sat) };
+    var out = { gmodel: base.gmodel, gact: base.gact, gkeys: base.gkeys.slice(), del: dels, sat: Math.max(base.sat, other.sat), gchan: base.gchan || other.gchan || '' };
     other.gkeys.forEach(function (k) { if (dels.indexOf(k.id) < 0 && !out.gkeys.some(function (x) { return x.id === k.id || x.key === k.key; })) out.gkeys.push(k); });
     gsLoad(out); gsPersist();
   }
