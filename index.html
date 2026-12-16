@@ -3477,8 +3477,10 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (!pool.length) { toast('📤 ' + dt('لا توجد بطاقات في هذه الفقرة', 'No cards in this paragraph')); return; }
     var prev = document.activeElement;
     var hard = pool.filter(function (c) { return c.x || c.r === 'h'; }).sort(function (a, b) { return (b.x ? 1 : 0) - (a.x ? 1 : 0); });
-    var orig = (hard.length ? hard : pool).slice(0, 4).map(function (c) { return cqText(c.t); });   /* originals kept only in this window's memory */
-    while (orig.length < 4) orig.push('');
+    var src = (hard.length ? hard : pool).map(function (c) { return cqText(c.t); }), nHard = src.length;   /* every hard card; originals kept only in this window's memory */
+    var G = Math.max(1, Math.ceil(nHard / 4)), gi = 0, rnd = false, orig = [];
+    function setGroup(arr) { orig.length = 0; arr.forEach(function (x) { orig.push(x); }); while (orig.length < 4) orig.push(''); }
+    setGroup(src.slice(0, 4));
     var ctxV = null; function getCtx() { if (ctxV === null) ctxV = cqCtx(l, title, name, pool); return ctxV; }
     var mode = 'except', sel = 0, headDirty = false, sending = false, ctls = [], gone = false;
 
@@ -3548,13 +3550,37 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     for (var oi = 0; oi < 4; oi++) mkOpt(oi);
 
+    var navPrev = h('button', { class: 'btn mini', type: 'button', text: '◀️ ' + dt('السابق', 'Prev') });
+    var navNext = h('button', { class: 'btn mini', type: 'button', text: dt('التالي', 'Next') + ' ▶️' });
+    var navLbl = h('span', { class: 'cq-cnt', dir: 'auto', style: 'font-weight:700' });
+    var navRnd = h('button', { class: 'btn mini', type: 'button', text: '🎲 ' + dt('خيارات عشوائية أخرى', 'Another random set') });
+    var nav = h('div', { class: 'cq-tools cq-nav' }, [navPrev, navLbl, navNext, navRnd]);
+    if (nHard <= 4) nav.style.display = 'none';
+    function paintNav() {
+      navLbl.textContent = (rnd ? '🎲 ' + dt('عشوائية', 'Random') : dt('المجموعة ', 'Group ') + (gi + 1) + dt(' من ', ' of ') + G) + ' (' + nHard + ' ' + (hard.length ? dt('صعبين', 'hard') : dt('بطاقة', 'cards')) + ')';
+      navPrev.disabled = gi <= 0; navNext.disabled = gi >= G - 1;
+    }
+    /* swap the 4 options (and the explanation) without touching the stem, channel or scroll */
+    function loadGroup(arr) {
+      setGroup(arr); sel = 0; setErr('');
+      tas.forEach(function (t, i) { t.value = orig[i]; rads[i].checked = (i === 0); });
+      expTa.value = ''; fillExp(); paintNav(); paint();
+    }
+    function goGroup(n) { if (n < 0 || n >= G) return; gi = n; rnd = false; loadGroup(src.slice(n * 4, n * 4 + 4)); }
+    navPrev.addEventListener('click', function (ev) { ev.preventDefault(); goGroup(gi - 1); });
+    navNext.addEventListener('click', function (ev) { ev.preventDefault(); goGroup(gi + 1); });
+    navRnd.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var a = src.slice(); for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = a[k]; a[k] = a[j]; a[j] = t; }
+      rnd = true; loadGroup(a.slice(0, 4));
+    });
+
     expBtn.addEventListener('click', function (ev) { ev.preventDefault(); fillExp(); });
 
     function keepChan() { var v = chIn.value.trim(); if (chOk(v) && v !== GS.gchan) { GS.gchan = v; gsSave(); } }
     chIn.addEventListener('change', keepChan);
 
-    function doSend() {
-      if (sending) return;
+    function doSend(goNext) {
       var q = headTa.value.trim(), opts = [], corr = -1, ch = chIn.value.trim();
       tas.forEach(function (t, i) { var v = t.value.replace(/\s+/g, ' ').trim(); if (!v) return; if (i === sel) corr = opts.length; opts.push(v); });
       var ex = expTa.value.trim();
@@ -3565,11 +3591,12 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       if (corr < 0) return setErr(dt('حدّد الخيار المطلوب بالدائرة.', 'Select the answer with the circle.'));
       if (ex.length > CQ_LIM.e) return setErr(dt('الشرح أطول من 200 حرف (حد تيليجرام).', 'Explanation exceeds 200 chars (Telegram limit).'));
       if (!chOk(ch)) return setErr(dt('معرّف القناة غير صالح: استخدم @username أو -100…', 'Invalid channel id: use @username or -100…'));
-      keepChan(); sending = true;
+      keepChan();
       var url = String(cloudCfg.url).replace(/\/+$/, '') + '/functions/v1/telegram_bot', key = cloudCfg.key;
       var payload = JSON.stringify({ action: 'send_channel_quiz', chatId: ch, question: q, options: opts, correctIndex: corr, explanation: ex });
-      shut();   /* close at once + unlock scroll; the request continues silently in the background */
-      toast('📤 ' + dt('جارٍ الإرسال للقناة…', 'Sending to the channel…'), 1500);
+      var more = goNext && gi < G - 1;
+      if (more) { goGroup(gi + 1); toast('⏭️ ' + dt('جارٍ الإرسال… المجموعة ', 'Sending… group ') + (gi + 1) + dt(' من ', ' of ') + G, 1500); }
+      else { shut(); toast('📤 ' + dt('جارٍ الإرسال للقناة…', 'Sending to the channel…'), 1500); }   /* close at once + unlock scroll; request continues silently */
       fetch(url, {
         method: 'POST', keepalive: payload.length < 60000,
         headers: { 'Content-Type': 'application/json', 'apikey': key, 'Authorization': 'Bearer ' + key },
@@ -3585,11 +3612,15 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         toast('⚠️ ' + dt('فشل الإرسال للقناة: ', 'Channel send failed: ') + (e && e.message ? e.message : e), 5000);
       });
     }
-    send.addEventListener('click', function (ev) { ev.preventDefault(); doSend(); });
+    send.addEventListener('click', function (ev) { ev.preventDefault(); doSend(false); });
+    var sendNext = h('button', { class: 'btn', type: 'button', text: '🚀 ' + dt('إرسال والتالي ⏭️', 'Send & next ⏭️') });
+    sendNext.addEventListener('click', function (ev) { ev.preventDefault(); doSend(true); });
+    if (nHard <= 4) sendNext.style.display = 'none';
 
     var dlg = h('div', { class: 'ai-dlg cq-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': dt('سؤال للقناة', 'Channel quiz') }, [
       h('h3', { dir: 'auto', text: '📤 ' + dt('سؤال للقناة: ', 'Channel quiz: ') + name }),
       h('div', { class: 'cq-body' }, [
+        nav,
         h('div', { class: 'cq-sec' }, [
           h('div', { class: 'cq-lbl', text: dt('1) رأس السؤال التأصيلي', '1) Question stem') }), headTa,
           h('div', { class: 'cq-tools' }, [tog, headCnt])]),
@@ -3603,7 +3634,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         h('div', { class: 'cq-sec' }, [
           h('div', { class: 'cq-lbl', text: dt('4) معرّف القناة', '4) Channel id') }), chIn, err])
       ]),
-      h('div', { class: 'cq-foot' }, [send, cancel])]);
+      h('div', { class: 'cq-foot' }, [send, sendNext, cancel])]);
     var box = h('div', { class: 'ai-modal' }, [dlg]);
     function shut() {
       gone = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} });
@@ -3615,7 +3646,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     cancel.addEventListener('click', function (ev) { ev.preventDefault(); shut(); });
     document.addEventListener('keydown', onKey, true); window.addEventListener('hashchange', shut);
     setHead('في سياق «' + name + '» (' + l.name + ')، ' + CQ_HEAD_A, false);
-    rads[0].checked = true; fillExp();
+    rads[0].checked = true; fillExp(); paintNav();
     root.appendChild(box); headTa.focus({ preventScroll: true });
 
     /* Gemini drafts the stem in the background; it never overwrites something the person already typed */
