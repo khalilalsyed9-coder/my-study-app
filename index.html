@@ -3479,8 +3479,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var hard = pool.filter(function (c) { return c.x || c.r === 'h'; }).sort(function (a, b) { return (b.x ? 1 : 0) - (a.x ? 1 : 0); });
     var orig = (hard.length ? hard : pool).slice(0, 4).map(function (c) { return cqText(c.t); });   /* originals kept only in this window's memory */
     while (orig.length < 4) orig.push('');
-    var ctx = cqCtx(l, title, name, pool);
-    var mode = 'except', sel = -1, headDirty = false, sending = false, ctls = [], gone = false;
+    var ctxV = null; function getCtx() { if (ctxV === null) ctxV = cqCtx(l, title, name, pool); return ctxV; }
+    var mode = 'except', sel = 0, headDirty = false, sending = false, ctls = [], gone = false;
 
     var headTa = h('textarea', { class: 'gm-in cq-ta', dir: 'auto', rows: '3', 'aria-label': dt('رأس السؤال', 'Question stem') });
     var headCnt = h('span', { class: 'cq-cnt' });
@@ -3488,7 +3488,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var rows = [], tas = [], rads = [], cnts = [];
     var expTa = h('textarea', { class: 'gm-in cq-ta', dir: 'auto', rows: '4', placeholder: dt('شرح الإجابة (يظهر بعد الإجابة في تيليجرام، حتى 200 حرف)', 'Answer explanation (max 200 chars)'), 'aria-label': dt('الشرح', 'Explanation') });
     var expCnt = h('span', { class: 'cq-cnt' });
-    var expBtn = h('button', { class: 'btn mini', type: 'button', text: '✨ ' + dt('توليد الشرح تلقائياً', 'Auto-generate explanation') });
+    var expBtn = h('button', { class: 'btn mini', type: 'button', text: '🔄 ' + dt('الجملة الأصلية', 'Original sentence') });
     var chIn = h('input', { class: 'gm-in cq-in', type: 'text', dir: 'ltr', autocomplete: 'off', spellcheck: 'false', placeholder: '@channel_username  /  -100…', 'aria-label': dt('معرّف القناة', 'Channel id') });
     chIn.value = GS.gchan || '';
     var err = h('div', { class: 'ed-err', role: 'status' });
@@ -3504,6 +3504,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       tog.textContent = '🔁 ' + (mode === 'except' ? dt('تبديل إلى «اختر العبارة الصحيحة»', 'Switch to “pick the correct statement”') : dt('تبديل إلى «كل مما يلي صحيح ما عدا»', 'Switch to “all true except”'));
     }
     function setErr(m) { err.textContent = m || ''; }
+    /* explanation field = the original card sentence of the selected option (still editable by hand) */
+    function fillExp() { var o = sel >= 0 ? orig[sel] : ''; if (!o) return; expTa.value = cqCut(o, CQ_LIM.e); paint(); }
     function newCtl() { var c = new AbortController(); ctls.push(c); return c; }
     function setHead(v, dirty) { headTa.value = v; if (dirty) headDirty = true; paint(); }
     tog.addEventListener('click', function (ev) {
@@ -3523,21 +3525,21 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       var tam = h('button', { class: 'btn mini', type: 'button', text: '😈 ' + dt('تمويه', 'Disguise') });
       var og = h('button', { class: 'btn mini', type: 'button', text: '🔄 ' + dt('الأصلي', 'Original') });
       var row = h('div', { class: 'cq-row' }, [rad, h('div', { class: 'cq-main' }, [ta, h('div', { class: 'cq-tools' }, [tam, og, cn])])]);
-      rad.addEventListener('change', function () { if (rad.checked) { sel = i; paint(); } });
+      rad.addEventListener('change', function () { if (rad.checked) { sel = i; fillExp(); paint(); } });
       ta.addEventListener('input', paint);
-      og.addEventListener('click', function (ev) { ev.preventDefault(); ta.value = orig[i]; paint(); });
+      og.addEventListener('click', function (ev) { ev.preventDefault(); ta.value = orig[i]; fillExp(); paint(); });
       tam.addEventListener('click', function (ev) {
         ev.preventDefault();
         var base = ta.value.replace(/\s+/g, ' ').trim();
         if (!base) { setErr(dt('الخيار فارغ.', 'This option is empty.')); return; }
         setErr(''); tam.disabled = true; tam.textContent = '⏳';
         var ctl = newCtl();
-        var p = 'أنت واضع أسئلة امتحانية ماكر لطلاب الطب. اعتمد على سياق الفقرة التالي فقط:\n' + ctx + '\n\nالخيار الأصلي (صحيح علمياً حسب المحاضرة):\n«' + base + '»\n\n' +
+        var p = 'أنت واضع أسئلة امتحانية ماكر لطلاب الطب. اعتمد على سياق الفقرة التالي فقط:\n' + getCtx() + '\n\nالخيار الأصلي (صحيح علمياً حسب المحاضرة):\n«' + base + '»\n\n' +
           'حرّف هذا الخيار تحريفاً امتحانياً ذكياً ليصبح خياراً خاطئاً لكنه مقنع: غيّر رقماً أو نسبة، أو اعكس آلية أو اتجاهاً، أو استبدل دواءً أو عرضاً أو عضواً أو خلية بآخر قريب منه في الشكل. ' +
           'الشروط: نفس أسلوب الصياغة وطول قريب من الأصل ولا يزيد عن 100 حرف، ويجب أن يختلف في المعنى العلمي فعلاً ويكون خاطئاً وفق المحاضرة، دون أي إشارة إلى أنه مموَّه. أعد نص الخيار الجديد فقط دون شرح ودون علامات اقتباس.';
         geminiCall([{ role: 'user', parts: [{ text: p }] }], ctl, 90000, true).then(function (r) {
           if (gone) return; var v = cqClean(r.text); if (!v) throw new Error('empty');
-          ta.value = v; if (mode === 'except') { sel = i; rad.checked = true; } paint();
+          ta.value = v; if (mode === 'except') { sel = i; rad.checked = true; fillExp(); } paint();
           toast('😈 ' + dt('تم التمويه', 'Disguised'));
         }).catch(function (e) { if (gone || (e && e.name === 'AbortError')) return; setErr('😈 ' + (e && e.message ? e.message : e)); })
           .then(function () { if (gone) return; tam.disabled = false; tam.textContent = '😈 ' + dt('تمويه', 'Disguise'); });
@@ -3546,23 +3548,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     for (var oi = 0; oi < 4; oi++) mkOpt(oi);
 
-    expBtn.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      var q = headTa.value.trim(), vals = tas.map(function (t) { return t.value.replace(/\s+/g, ' ').trim(); });
-      if (!q) { setErr(dt('اكتب رأس السؤال أولاً.', 'Write the stem first.')); return; }
-      if (sel < 0 || !vals[sel]) { setErr(dt('حدّد الخيار المطلوب (الدائرة) أولاً.', 'Select the answer circle first.')); return; }
-      if (vals.filter(Boolean).length < 2) { setErr(dt('أدخل خيارين على الأقل.', 'Enter at least two options.')); return; }
-      setErr(''); expBtn.disabled = true; expBtn.textContent = '⏳';
-      var ctl = newCtl(), L = ['أ', 'ب', 'ج', 'د'];
-      var p = 'أنت مدرّس طب يشرح إجابات الأسئلة الامتحانية. اعتمد على سياق المحاضرة فقط:\n' + ctx + '\n\nالسؤال: ' + q + '\nالخيارات:\n' + vals.map(function (v, i) { return L[i] + ') ' + (v || '—'); }).join('\n') +
-        '\nالخيار المحدد: ' + L[sel] + ') ' + vals[sel] + '\nنوع السؤال: ' + (mode === 'except' ? 'اختر الخطأ (ما عدا): الخيار المحدد هو العبارة الخاطئة.' : 'اختر الصحيح: الخيار المحدد هو العبارة الصحيحة.') + '\n\n' +
-        'اكتب شرحاً علمياً مركزاً بالعربية في جملتين على الأكثر وبحد أقصى 190 حرفاً، يوضح لماذا هذا الخيار هو ' + (mode === 'except' ? 'الخطأ' : 'الصحيح') + ' وما المعلومة الدقيقة من المحاضرة. أعد الشرح فقط دون مقدمة.';
-      geminiCall([{ role: 'user', parts: [{ text: p }] }], ctl, 90000, true).then(function (r) {
-        if (gone) return; var v = cqClean(r.text); if (!v) throw new Error('empty');
-        expTa.value = cqCut(v, CQ_LIM.e); paint();
-      }).catch(function (e) { if (gone || (e && e.name === 'AbortError')) return; setErr('✨ ' + (e && e.message ? e.message : e)); })
-        .then(function () { if (gone) return; expBtn.disabled = false; expBtn.textContent = '✨ ' + dt('توليد الشرح تلقائياً', 'Auto-generate explanation'); });
-    });
+    expBtn.addEventListener('click', function (ev) { ev.preventDefault(); fillExp(); });
 
     function keepChan() { var v = chIn.value.trim(); if (chOk(v) && v !== GS.gchan) { GS.gchan = v; gsSave(); } }
     chIn.addEventListener('change', keepChan);
@@ -3579,22 +3565,24 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       if (corr < 0) return setErr(dt('حدّد الخيار المطلوب بالدائرة.', 'Select the answer with the circle.'));
       if (ex.length > CQ_LIM.e) return setErr(dt('الشرح أطول من 200 حرف (حد تيليجرام).', 'Explanation exceeds 200 chars (Telegram limit).'));
       if (!chOk(ch)) return setErr(dt('معرّف القناة غير صالح: استخدم @username أو -100…', 'Invalid channel id: use @username or -100…'));
-      setErr(''); keepChan(); sending = true; send.disabled = true; send.textContent = '⏳ ' + dt('جارٍ الإرسال…', 'Sending…');
-      var ctl = newCtl();
-      fetch(String(cloudCfg.url).replace(/\/+$/, '') + '/functions/v1/telegram_bot', {
-        method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', 'apikey': cloudCfg.key, 'Authorization': 'Bearer ' + cloudCfg.key },
-        body: JSON.stringify({ action: 'send_channel_quiz', chatId: ch, question: q, options: opts, correctIndex: corr, explanation: ex })
+      keepChan(); sending = true;
+      var url = String(cloudCfg.url).replace(/\/+$/, '') + '/functions/v1/telegram_bot', key = cloudCfg.key;
+      var payload = JSON.stringify({ action: 'send_channel_quiz', chatId: ch, question: q, options: opts, correctIndex: corr, explanation: ex });
+      shut();   /* close at once + unlock scroll; the request continues silently in the background */
+      toast('📤 ' + dt('جارٍ الإرسال للقناة…', 'Sending to the channel…'), 1500);
+      fetch(url, {
+        method: 'POST', keepalive: payload.length < 60000,
+        headers: { 'Content-Type': 'application/json', 'apikey': key, 'Authorization': 'Bearer ' + key },
+        body: payload
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok || (j && (j.ok === false || j.error))) throw new Error(String((j && (j.error || j.description || j.message)) || 'HTTP ' + r.status).slice(0, 200));
           return j;
         });
       }).then(function () {
-        if (gone) return; toast('🚀 ' + dt('تم إرسال السؤال إلى القناة', 'Quiz sent to the channel'), 3000); shut();
+        toast('🚀 ' + dt('تم إرسال السؤال إلى القناة', 'Quiz sent to the channel'), 3000);
       }).catch(function (e) {
-        if (gone || (e && e.name === 'AbortError')) return;
-        sending = false; send.disabled = false; send.textContent = '🚀 ' + dt('إرسال للقناة', 'Send to channel'); setErr('🚀 ' + (e && e.message ? e.message : e));
+        toast('⚠️ ' + dt('فشل الإرسال للقناة: ', 'Channel send failed: ') + (e && e.message ? e.message : e), 5000);
       });
     }
     send.addEventListener('click', function (ev) { ev.preventDefault(); doSend(); });
@@ -3627,11 +3615,12 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     cancel.addEventListener('click', function (ev) { ev.preventDefault(); shut(); });
     document.addEventListener('keydown', onKey, true); window.addEventListener('hashchange', shut);
     setHead('في سياق «' + name + '» (' + l.name + ')، ' + CQ_HEAD_A, false);
+    rads[0].checked = true; fillExp();
     root.appendChild(box); headTa.focus({ preventScroll: true });
 
     /* Gemini drafts the stem in the background; it never overwrites something the person already typed */
     var hctl = newCtl();
-    var hp = 'أنت واضع أسئلة امتحانية لطلاب الطب. اعتمد على سياق الفقرة التالي:\n' + ctx + '\n\n' +
+    var hp = 'أنت واضع أسئلة امتحانية لطلاب الطب. اعتمد على سياق الفقرة التالي:\n' + getCtx() + '\n\n' +
       'صغ رأس سؤال تأصيلي واضح بصيغة «اختر الخطأ (ما عدا)» يذكر اسم المرض/الموضوع من اسم المحاضرة ويحدد الجانب المسؤول عنه عنوان الفقرة. مثال: بدلاً من «التدبير» اكتب «في سياق تدبير [اسم المرض]، كل مما يلي صحيح ما عدا:». ' +
       'اجعله جملة واحدة واضحة بحد أقصى 200 حرف وتنتهي بعبارة «كل مما يلي صحيح ما عدا:». أعد الجملة فقط.';
     geminiCall([{ role: 'user', parts: [{ text: hp }] }], hctl, 60000, true).then(function (r) {
