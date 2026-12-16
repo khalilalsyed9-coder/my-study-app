@@ -144,6 +144,19 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 @media (prefers-reduced-motion:reduce){#vSubject .btn.ai-ic.note-on{animation:none}}
 #modal-root .note-ta{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;font-size:16px;line-height:1.7}
 .cq-dlg{max-width:680px}
+#modal-root .cq-dlg{display:flex;flex-direction:column;gap:12px;max-height:85vh;max-height:85dvh;overflow:hidden;position:relative}
+#modal-root .cq-dlg>*{flex:none;position:static}
+#modal-root .cq-dlg>h3{margin:0}
+#modal-root .cq-dlg>.cq-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding-inline-end:2px}
+#modal-root .cq-dlg>.cq-foot{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+#modal-root .cq-dlg>.cq-foot .btn{flex:1 1 140px}
+#modal-root .cq-sec{flex:none;display:flex;flex-direction:column;gap:8px;position:static;height:auto;min-width:0}
+#modal-root .cq-sec>*{flex:none;position:static;height:auto;min-width:0}
+#modal-root .cq-opts{display:flex;flex-direction:column;gap:10px}
+#modal-root .cq-opts>.cq-row{flex:none}
+#modal-root .cq-ta{height:auto;flex:none;display:block}
+#modal-root .cq-in{flex:none;display:block}
+#modal-root .cq-main>*{flex:none}
 #modal-root .cq-ta{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font-size:16px;line-height:1.6}
 #modal-root .cq-in{width:100%;box-sizing:border-box;font-size:16px;direction:ltr;text-align:left}
 .cq-row{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -3501,7 +3514,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     headTa.addEventListener('input', function () { headDirty = true; paint(); });
     expTa.addEventListener('input', paint);
 
-    var optBox = h('div', { class: 'ai-bd', style: 'gap:8px;overflow:visible' });
+    var optBox = h('div', { class: 'cq-opts' });
     function mkOpt(i) {
       var rad = h('input', { type: 'radio', name: 'cq-ans', class: 'cq-rad', 'aria-label': dt('الخيار المطلوب اختياره في تيليجرام ', 'Answer to select in Telegram ') + (i + 1) });
       var ta = h('textarea', { class: 'gm-in cq-ta', dir: 'auto', rows: '3', 'aria-label': dt('الخيار ', 'Option ') + (i + 1) });
@@ -3588,18 +3601,21 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 
     var dlg = h('div', { class: 'ai-dlg cq-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': dt('سؤال للقناة', 'Channel quiz') }, [
       h('h3', { dir: 'auto', text: '📤 ' + dt('سؤال للقناة: ', 'Channel quiz: ') + name }),
-      h('div', { class: 'ai-bd' }, [
-        h('div', { class: 'cq-lbl', text: dt('رأس السؤال التأصيلي', 'Question stem') }), headTa,
-        h('div', { class: 'cq-tools' }, [tog, headCnt]),
-        h('div', { class: 'cq-lbl', text: dt('الخيارات', 'Options') }),
-        h('div', { class: 'cq-hint', dir: 'auto', text: dt('الدائرة = الخيار الذي سيُحدَّد إجابةً صحيحة في تيليجرام. 😈 تمويه يحوّل الخيار إلى خطأ مقنع ويحدّده تلقائياً.', 'The circle marks the correct answer in Telegram. 😈 turns an option into a convincing wrong one and selects it.') }),
-        optBox,
-        h('div', { class: 'cq-lbl', text: dt('شرح الإجابة', 'Explanation') }), expTa,
-        h('div', { class: 'cq-tools' }, [expBtn, expCnt]),
-        h('div', { class: 'cq-lbl', text: dt('معرّف القناة', 'Channel id') }), chIn,
-        err
+      h('div', { class: 'cq-body' }, [
+        h('div', { class: 'cq-sec' }, [
+          h('div', { class: 'cq-lbl', text: dt('1) رأس السؤال التأصيلي', '1) Question stem') }), headTa,
+          h('div', { class: 'cq-tools' }, [tog, headCnt])]),
+        h('div', { class: 'cq-sec' }, [
+          h('div', { class: 'cq-lbl', text: dt('2) الخيارات', '2) Options') }),
+          h('div', { class: 'cq-hint', dir: 'auto', text: dt('الدائرة = الخيار الذي سيُحدَّد إجابةً صحيحة في تيليجرام. 😈 تمويه يحوّل الخيار إلى خطأ مقنع ويحدّده تلقائياً.', 'The circle marks the correct answer in Telegram. 😈 turns an option into a convincing wrong one and selects it.') }),
+          optBox]),
+        h('div', { class: 'cq-sec' }, [
+          h('div', { class: 'cq-lbl', text: dt('3) شرح الإجابة', '3) Explanation') }), expTa,
+          h('div', { class: 'cq-tools' }, [expBtn, expCnt])]),
+        h('div', { class: 'cq-sec' }, [
+          h('div', { class: 'cq-lbl', text: dt('4) معرّف القناة', '4) Channel id') }), chIn, err])
       ]),
-      h('div', { class: 'ai-acts' }, [send, cancel])]);
+      h('div', { class: 'cq-foot' }, [send, cancel])]);
     var box = h('div', { class: 'ai-modal' }, [dlg]);
     function shut() {
       gone = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} });
