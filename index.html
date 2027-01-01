@@ -168,6 +168,13 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 .cq-lbl{font-weight:700;margin-top:4px}
 .cq-hint{font-size:12px;opacity:.75}
 .pn-wi{border-inline-start:3px solid #60a5fa;padding-inline-start:8px;margin:6px 0}
+.cq-dup{display:inline-block;margin:0 6px;padding:0 8px;border:2px solid #e8a317;border-radius:8px;color:#e8a317}
+.cq-mv{margin-top:6px;align-self:flex-start}
+.eo-badge{margin:0 6px;padding:1px 8px;border:1px solid #e8a317;border-radius:99px;font-size:.75em;white-space:nowrap}
+.mv-sel{width:100%;font-size:16px;padding:8px;margin:4px 0 10px}
+.tj-body{line-height:1.9;margin-top:10px}.tj-body mark{background:rgba(232,163,23,.22);color:inherit;font-weight:700;border-radius:4px;padding:0 3px}
+.tj-scroll{overflow-x:auto;margin:8px 0}.tj-body table{width:100%;border-collapse:collapse}.tj-body th,.tj-body td{border:1px solid var(--line);padding:6px 8px;text-align:start}.tj-body th{background:rgba(232,163,23,.12)}
+.tj-li::before{content:'• '}.tj-ta{width:100%;box-sizing:border-box;min-height:320px;font-size:16px}
 </style><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style id="v30css">
 @property --p{syntax:'<number>';inherits:false;initial-value:0}
 #vChallenge>*:not(#vCh2){display:none!important}
@@ -1491,6 +1498,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       if (c.nw) o.nw = 1;
       if (c.isChannelCandidate) o.isChannelCandidate = 1;   /* ❓ channel-question candidate */
       if (c.chSent) o.chSent = 1;                           /* already sent to the channel */
+      if (+c.dup > 0) o.dup = Math.round(+c.dup);
+      if (+c.mv > 0) o.mv = +c.mv;
       if (c.cq && typeof c.cq === 'object' && typeof c.cq.q === 'string' && c.cq.q.trim()) {   /* course (Beta Plus) question: stored verbatim */
         var lst = function (a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 12).map(function (x) { return x.slice(0, 600); }) : []; };
         o.cq = { h: typeof c.cq.h === 'string' ? c.cq.h.slice(0, 300) : '', q: c.cq.q.slice(0, 2000), ok: lst(c.cq.ok), bad: lst(c.cq.bad), ex: typeof c.cq.ex === 'string' ? c.cq.ex.slice(0, 4000) : '' };
@@ -1572,6 +1581,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   }
   function cleanIdeas(o) { var r = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 600).forEach(function (k) { var v = o[k]; if (v && typeof v === 'object') r[k.slice(0, 140)] = { d: v.d ? 1 : 0, at: +v.at || 0 }; }); return r; }
   function ideaStats(l) { var seen = {}, n = 0, d = 0; (l.cards || []).forEach(function (c) { var g = c.g || ''; if (seen[g]) return; seen[g] = 1; n++; var x = l.completedIdeas && l.completedIdeas[g.slice(0, 140)]; if (x && x.d) d++; }); return { n: n, d: d, pc: n ? Math.floor(d / n * 100) : 0 }; }
+  function cleanGone(o) { var r = {}; if (o && typeof o === 'object') Object.keys(o).slice(-2000).forEach(function (k) { if (+o[k] > 0) r[k.slice(0, 40)] = +o[k]; }); return r; }
   function cleanLecture(l) {
     if (!l || typeof l !== 'object' || typeof l.name !== 'string' || !l.name.trim()) return null;
     var pg = Math.round(Number(l.pages));
@@ -1595,6 +1605,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       gh: cleanFlags(l.gh),
       exc: cleanExc(l.exc),
       clin: cleanClin(l.clin),
+      examsOnly: !!l.examsOnly,
+      tj: (l.tj && typeof l.tj.text === 'string') ? { text: l.tj.text.slice(0, 60000), at: +l.tj.at || 0 } : null,
+      gone: cleanGone(l.gone),
       gsum: cleanGsum(l.gsum),
       goldenPath: cleanGoldenPath(l.goldenPath),
       memoryStories: cleanStories(l.memoryStories),
@@ -4812,46 +4825,6 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       if (it.g) card.appendChild(h('div', { class: 'pn-links' }, [srcBtn(it.g)]));
       return card;
     }
-    function clinCard(it, n) {
-      var card = h('div', { class: 'pn-card pn-clin', 'data-gk': 'clin:' + it.id });
-      var head = h('div', { class: 'pn-head' }, [pe('span', 'pn-badge', '🩺 ' + dt('حالة ', 'Case ') + n),
-        acts(card, it, [{ k: 'story', label: dt('القصة السريرية', 'Story'), val: it.story, rows: 6 }, { k: 'links', label: dt('الأفكار المرتبطة (عنوان فقرة في كل سطر)', 'Linked paragraphs (one per line)'), val: (it.links || []).join('\n'), rows: 3 },
-          { k: 'dx', label: dt('التشخيص', 'Diagnosis'), val: it.dx, rows: 1 }, { k: 'steps', label: dt('خطوات التفكيك (خطوة في كل سطر)', 'Steps (one per line)'), val: (it.steps || []).join('\n'), rows: 5 },
-          { k: 'root', label: dt('التأصيل السريع (لماذا يحدث هذا؟)', 'Quick rationale (why?)'), val: it.root || '', rows: 3 }, { k: 'vals', label: dt('مقارنة الأرقام بالقيم الطبيعية (سطر لكل رقم)', 'Numbers vs normal values (one per line)'), val: (it.vals || []).join('\n'), rows: 5 },
-          { k: 'next', label: dt('الخطوة التالية / التدبير', 'Next step / management'), val: it.next || '', rows: 3 }, { k: 'gist', label: dt('زبدة المرض', 'Disease gist'), val: it.gist || '', rows: 5 }, { k: 'rule', label: dt('قاعدة الحفظ والتذكر السريع', 'Quick memory rule'), val: it.rule || '', rows: 3 },
-          { k: 'wi', label: dt('ماذا لو تغيرت المعطيات؟ (سطر لكل احتمال، من المحاضرة فقط)', 'What if the data changed? (one per line, lecture only)'), val: (it.wi || []).join('\n'), rows: 4 }].filter(function (f) { return f.k !== 'wi' || String(f.val || '').trim(); }),
-          function (v) {
-            var t = titlesNow(), ls = {};
-            it.story = pnS(v.story, 2500); it.dx = pnS(v.dx, 200) || it.dx; it.steps = pnArr(v.steps, 14, 500); it.next = pnS(v.next, 1500); it.gist = pnS(v.gist, 2500); it.wi = pnArr(v.wi, 8, 600); it.root = pnS(v.root, 1200); it.vals = pnArr(v.vals, 20, 300); it.rule = pnS(v.rule, 1500);
-            it.links = pnArr(v.links, 8, 140).map(function (q) { return pnFix(t, q); }).filter(function (q) { if (!q || ls[q]) return false; ls[q] = 1; return true; });
-          })]);
-      card.appendChild(head);
-      card.appendChild(pe('div', 'pn-lbl', dt('1) القصة السريرية', '1) Clinical story')));
-      card.appendChild(pe('div', 'pn-tx pn-story', it.story));
-      if ((it.links || []).length) {
-        var lk = h('div', { class: 'pn-links' }, [pe('span', 'pn-lbl', dt('🔗 الأفكار المرتبطة:', '🔗 Linked ideas:'))]);
-        it.links.forEach(function (g) { lk.appendChild(srcBtn(g)); });
-        card.appendChild(lk);
-      }
-      var s1 = sec('🔑 ' + dt('مفتاح التفكيك والحل', 'Key to the solution'), it.id + '|k', function (b) {
-        b.appendChild(pe('div', 'pn-lbl', dt('التشخيص الصحيح', 'Correct diagnosis')));
-        b.appendChild(pe('div', 'pn-dx', it.dx));
-        if (it.root) { b.appendChild(pe('div', 'pn-lbl', '🧬 ' + dt('التأصيل السريع (لماذا يحدث هذا؟)', 'Quick rationale (why does this happen?)'))); b.appendChild(pe('div', 'pn-tx', it.root)); }
-        if ((it.vals || []).length) {
-          b.appendChild(pe('div', 'pn-lbl', '📊 ' + dt('مقارنة الأرقام بالقيم الطبيعية', 'Numbers vs normal values')));
-          var ulv = h('ul', { class: 'pn-ul' }); it.vals.forEach(function (s) { ulv.appendChild(pe('li', 'pn-tx', s)); }); b.appendChild(ulv);
-        }
-        if ((it.steps || []).length) {
-          b.appendChild(pe('div', 'pn-lbl', dt('خطوات تفكيك القصة واصطياد الجواب', 'Break down the story & catch the answer')));
-          var ul = h('ul', { class: 'pn-ul' }); it.steps.forEach(function (s) { ul.appendChild(pe('li', 'pn-tx', s)); }); b.appendChild(ul);
-        }
-        if (it.next) { b.appendChild(pe('div', 'pn-lbl', dt('الخطوة التالية / التدبير الذهبي', 'Next step / golden management'))); b.appendChild(pe('div', 'pn-tx', it.next)); }
-      });
-      s1.forEach(function (n) { card.appendChild(n); });
-      if (it.gist || it.rule) { var s2 = sec('📖 ' + dt('زبدة المرض من المحاضرة', 'Disease gist from the lecture'), it.id + '|g', function (b) { if (it.gist) b.appendChild(pe('div', 'pn-tx', it.gist)); if (it.rule) { b.appendChild(pe('div', 'pn-lbl', '🧠 ' + dt('قاعدة الحفظ والتذكر السريع', 'Quick memory rule'))); b.appendChild(pe('div', 'pn-tx pn-strong', it.rule)); } }); s2.forEach(function (n) { card.appendChild(n); }); }
-      var wiOk = (it.wi || []).filter(function (w) { return typeof w === 'string' && w.trim(); }); if (wiOk.length) { var s3 = sec('🔄 ' + dt('ماذا لو تغيرت المعطيات؟', 'What if the data changed?'), it.id + '|w', function (b) { wiOk.forEach(function (w) { b.appendChild(pe('div', 'pn-tx pn-wi', w)); }); }); s3.forEach(function (n) { card.appendChild(n); }); }
-      return card;
-    }
     function titlesNow() { return pnTitles(lcur()); }
     function build() {
       var lc = lcur(), arr = lc[kind] || [], busy = !!pnBusy[key];
@@ -4871,7 +4844,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         ? dt('اضغط «مسح واستخراج الاستثناءات» ليستخرج Gemini كل قاعدة لها استثناء وكل صفة حصرية (الأشيع، الأندر، الوحيد…) من بطاقات هذه المحاضرة.', 'Tap “Scan & extract exceptions” to pull every rule with an exception and every absolute trait from this lecture.')
         : dt('اضغط «توليد الحالات السريرية للمحاضرة» ليحوّل Gemini المحاضرة إلى حالات سريرية عكسية مع مفتاح الحل وزبدة المرض.', 'Tap “Generate clinical cases” to turn the lecture into reverse-thinking clinical cases.')));
       if (kind === 'clin') arr = pnSort(pnTitles(lc), arr);
-      arr.forEach(function (it, i) { wrap.appendChild(kind === 'exc' ? excCard(it) : clinCard(it, i + 1)); });
+      arr.forEach(function (it, i) { wrap.appendChild(excCard(it)); });
       if (!wrap._auto) {
         wrap._auto = 1;
         if (!Array.isArray(lc[kind]) && GS.gkey && !busy && (lc.cards || []).length) setTimeout(function () { pnRun(lcur(), kind, false); }, 0);
@@ -5306,11 +5279,122 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   /* ---------- course (Beta Plus) question card: verbatim question, ✅ answers, ❌ answers, collapsible explanation ---------- */
   function rich(tag, attrs, text) { var el = h(tag, attrs); el.innerHTML = marks(text); return el; }
   function cqLines(t) { return String(t || '').split('\n').filter(function (x) { return !/^\s*🏷/.test(x); }).join('\n').trim(); }
+  var EXT = 'أسئلة خارجية', mvRefresh = null, tjTried = {};
+  function isExt(g) { return g === EXT || g === '⭐ أسئلة الدورات'; }
+  function whereCard(id) {
+    var r = null;
+    S.study.subjects.forEach(function (s) { s.lectures.forEach(function (l) { (l.cards || []).forEach(function (c) { if (c.id === id) r = { s: s, l: l, c: c }; }); }); });
+    return r;
+  }
+  function openMove(id, cardEl) {
+    var src = whereCard(id), root = document.getElementById('modal-root');
+    if (!src || !root || root.firstChild) return;
+    var selS = h('select', { class: 'mv-sel' }), selL = h('select', { class: 'mv-sel' }), selG = h('select', { class: 'mv-sel' });
+    function opt(sel, v, t) { sel.appendChild(h('option', { value: v, text: t })); }
+    function sub() { return S.study.subjects.filter(function (s) { return s.id === selS.value; })[0]; }
+    function lec() { return findLec(selL.value); }
+    function fillG() {
+      var l = lec(), seen = {}; selG.textContent = ''; ok.disabled = !l; if (!l) return;
+      if (l.examsOnly) { opt(selG, '', 'إضافة مباشرة (دورات فقط)'); return; }
+      (l.cards || []).forEach(function (c) { if (c.g && !isExt(c.g) && !seen[c.g]) { seen[c.g] = 1; opt(selG, c.g, c.g); } });
+      opt(selG, EXT, EXT);
+      if (l === src.l) selG.value = isExt(src.c.g) ? EXT : (src.c.g || EXT);
+    }
+    function fillL() {
+      selL.textContent = ''; ((sub() || {}).lectures || []).forEach(function (l) { opt(selL, l.id, l.name); });
+      if (sub() === src.s) selL.value = src.l.id;
+      fillG();
+    }
+    var ok = h('button', { class: 'pbtn', type: 'button', text: 'تأكيد النقل' }), no = h('button', { class: 'btn', type: 'button', text: 'إلغاء' });
+    S.study.subjects.forEach(function (s) { opt(selS, s.id, s.name || s.title || s.id); });
+    selS.value = src.s.id; selS.addEventListener('change', fillL); selL.addEventListener('change', fillG); fillL();
+    var box = h('div', { class: 'ai-modal' }, [h('div', { class: 'ai-dlg', role: 'dialog', 'aria-modal': 'true' }, [h('h3', { text: '🔀 نقل المكان' }),
+      h('div', { class: 'ai-bd' }, [h('label', { text: 'المادة' }), selS, h('label', { text: 'المحاضرة' }), selL, h('label', { text: 'الفكرة / الفقرة' }), selG]),
+      h('div', { class: 'ai-acts' }, [ok, no])])]);
+    function shut() { box.remove(); unlockScroll(); }
+    no.addEventListener('click', shut);
+    ok.addEventListener('click', function () {
+      var now = whereCard(id), dst = lec(); if (!now || !dst) { shut(); return; }
+      var g = selG.value, c = now.c;
+      if (dst === now.l && g === (c.g || '')) { shut(); return; }
+      if (dst !== now.l && (dst.cards || []).length >= 3000) { toast('المحاضرة المستهدفة ممتلئة'); return; }
+      c.mv = Date.now(); if (g) c.g = g; else delete c.g;
+      if (dst !== now.l) {
+        now.l.cards.splice(now.l.cards.indexOf(c), 1);
+        (now.l.gone = now.l.gone || {})[id] = c.mv;
+        if (dst.gone) delete dst.gone[id];
+        (dst.cards = dst.cards || []).push(c);
+      }
+      saveNow(); shut();
+      keepPlace(function () { if (cardEl) cardEl.remove(); if (mvRefresh) mvRefresh(); });
+      toast('✓ تم النقل');
+    });
+    root.appendChild(box);
+  }
+  function tjRich(el, text) {
+    String(text).split('**').forEach(function (p, i) { if (p) el.appendChild(i % 2 ? h('mark', { text: p }) : document.createTextNode(p)); });
+    return el;
+  }
+  function tjRender(text) {
+    var box = h('div', { class: 'tj-body', dir: 'auto' }), tb = null;
+    String(text).split('\n').forEach(function (line) {
+      var x = line.trim();
+      if (x.charAt(0) === '|') {
+        if (/^[|\s:-]+$/.test(x)) return;
+        var head = !tb; if (head) { tb = h('table'); box.appendChild(h('div', { class: 'tj-scroll' }, [tb])); }
+        tb.appendChild(h('tr', null, x.replace(/^\||\|$/g, '').split('|').map(function (v) { return tjRich(h(head ? 'th' : 'td'), v.trim()); })));
+        return;
+      }
+      tb = null; if (!x) return;
+      var m = /^(#+|[-*•])\s+(.*)$/.exec(x);
+      box.appendChild(tjRich(h(m && m[1].charAt(0) === '#' ? 'h4' : 'p', m && m[1].charAt(0) !== '#' ? { class: 'tj-li' } : null), m ? m[2] : x));
+    });
+    return box;
+  }
+  var tjBusy = {};
+  function tjPanel(l) {
+    var wrap = h('div', { class: 'tj-wrap', 'data-gk': 'tj' }), id = l.id;
+    function src() { var lc = findLec(id) || l; return (lc.cards || []).filter(function (c) { return c.s || (lc.pstars && lc.pstars[c.g || '']); }); }
+    function gen() {
+      var cards = src(); if (tjBusy[id]) return;
+      if (!cards.length) { toast('لا توجد أسئلة دورات في هذه المحاضرة'); return; }
+      tjBusy[id] = 1; build();
+      var body = cards.map(function (c, i) { return (i + 1) + ') ' + (c.cq ? c.cq.q + '\nالصحيح: ' + c.cq.ok.join(' ; ') + '\nالخاطئ: ' + c.cq.bad.join(' ; ') + (c.cq.ex ? '\nالشرح: ' + c.cq.ex : '') : c.t); }).join('\n\n');
+      var p = 'لخّص كل أسئلة الدورات التالية تلخيصاً بصرياً مريحاً سهل الحفظ، دون إغفال أي معلومة ودون إضافة معلومات من خارجها. استخدم فقط: عناوين تبدأ بـ ##، وجداول Markdown للمقارنة والمطابقة، ونقاطاً قصيرة تبدأ بـ -، وأحط الكلمات المفتاحية والإجابات الصحيحة بـ **. لا مقدمات ولا خاتمة.\n\n' + body;
+      geminiCall([{ role: 'user', parts: [{ text: p }] }], new AbortController(), 240000, true).then(function (r) {
+        var lc = findLec(id); if (!lc) return;
+        lc.tj = { text: String(r.text || '').slice(0, 60000), at: Date.now() }; saveNow();
+      }).catch(function () { toast('تعذّر التوليد، حاول مرة أخرى'); }).then(function () { delete tjBusy[id]; if (wrap.isConnected) keepPlace(build); });
+    }
+    function build() {
+      var lc = findLec(id) || l, tj = lc.tj; wrap.textContent = '';
+      var bg = h('button', { class: 'btn', type: 'button', text: tjBusy[id] ? '⏳ جاري التوليد...' : tj && tj.text ? '🔄 إعادة توليد' : '✨ توليد تجميعات الدورات' });
+      bg.disabled = !!tjBusy[id]; bg.addEventListener('click', gen);
+      var tools = h('div', { class: 'row' }, [bg]); wrap.appendChild(tools);
+      if (!tj || !tj.text) return;
+      var view = tjRender(tj.text), ed = h('button', { class: 'btn', type: 'button', text: '✏️ تعديل' });
+      ed.addEventListener('click', function () {
+        var ta = h('textarea', { class: 'tj-ta', dir: 'auto' }); ta.value = tj.text;
+        var sv = h('button', { class: 'pbtn', type: 'button', text: 'حفظ' });
+        sv.addEventListener('click', function () { var x = findLec(id); if (x) { x.tj = { text: ta.value.slice(0, 60000), at: Date.now() }; saveNow(); } keepPlace(build); });
+        view.replaceWith(h('div', null, [ta, sv])); ed.disabled = true;
+      });
+      tools.appendChild(ed); wrap.appendChild(view);
+    }
+    wrap._rebuild = build; build();
+    var cur = findLec(id) || l;
+    if (!(cur.tj && cur.tj.text) && !tjTried[id] && src().length) { tjTried[id] = 1; setTimeout(gen, 0); }
+    return wrap;
+  }
   function cqBody(c) {
     var q = c.cq, wrap = h('div', { class: 'mz-t cq-body', dir: 'auto' });
     var main = h('div', { class: 'cq-main', dir: 'auto' }, [h('span', { class: 'cq-star', title: dt('سؤال دورة', 'Course question'), text: '⭐ ' }), rich('span', { class: 'cq-q' }, cqLines(q.q).replace(/\s*\n+\s*/g, ' '))]);
     q.ok.forEach(function (o) { main.appendChild(rich('span', { class: 'cq-ok', dir: 'auto' }, '✅ ' + String(o).replace(/\s*\n+\s*/g, ' '))); });
+    if (c.dup) main.insertBefore(h('b', { class: 'cq-dup', text: c.dup > 1 ? '(مكرر ×' + c.dup + ')' : '(مكرر)' }), main.children[1]);
     wrap.appendChild(main);
+    var mvb = h('button', { class: 'btn mini cq-mv', type: 'button', text: '🔀 نقل المكان' });
+    mvb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openMove(c.id, mvb.closest('.mz-pt')); });
+    wrap.appendChild(mvb);
     if (q.bad.length) wrap.appendChild(h('div', { class: 'cq-bads', dir: 'auto' }, q.bad.map(function (o) { return rich('span', { class: 'cq-bad' }, '❌ ' + String(o).replace(/\s*\n+\s*/g, ' ')); })));
     return wrap;
   }
@@ -5416,8 +5500,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     root.appendChild(mapSection(l));
     root.appendChild(scopedChat(sub, l));
 
-    if (ptFilter === 'sum') ptFilter = 'all';   /* the removed «ملخص عام» tab can no longer be opened (old remembered state) */
-    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['story', '📖 قصص الحفظ'], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['exc', dt('⚠️ الاستثناءات', '⚠️ Exceptions')], ['clin', dt('🩺 سريريات', '🩺 Clinical')], ['gp', dt('💎 المسار الذهبي', '💎 Golden path')], ['q', dt('❓ أسئلة القناة', '❓ Channel questions')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌']], fbs = {};
+    if (ptFilter === 'sum' || ptFilter === 'clin') ptFilter = 'all';   /* the removed «ملخص عام» tab can no longer be opened (old remembered state) */
+    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['story', '📖 قصص الحفظ'], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['exc', dt('⚠️ الاستثناءات', '⚠️ Exceptions')], ['gp', dt('💎 المسار الذهبي', '💎 Golden path')], ['q', dt('❓ أسئلة القناة', '❓ Channel questions')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌'], ['tj', '📋 تجميعات دورات']], fbs = {};
     var bar = h('div', { class: 'mz-bar', role: 'group', 'aria-label': t.mz });
     fl.forEach(function (f) {
       var b = h('button', { class: 'mz-f', type: 'button', 'aria-pressed': ptFilter === f[0] ? 'true' : 'false' });
@@ -5460,7 +5544,8 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     function goPara(title) { pendingPara = title; switchTab('all'); }
     if (ptFilter === 'pins') { list.style.display = 'none'; pinsEl = lecPins(l); root.appendChild(pinsEl); }
     if (ptFilter === 'gen') { list.style.display = 'none'; genEl = lecGen(l, goPara); root.appendChild(genEl); }
-    if (ptFilter === 'exc' || ptFilter === 'clin') { list.style.display = 'none'; pnEl = pnPanel(l, ptFilter, goPara); root.appendChild(pnEl); }
+    if (ptFilter === 'tj') { list.style.display = 'none'; msEl = tjPanel(l); root.appendChild(msEl); }
+    if (ptFilter === 'exc') { list.style.display = 'none'; pnEl = pnPanel(l, ptFilter, goPara); root.appendChild(pnEl); }
     if (ptFilter === 'q') { list.style.display = 'none'; qEl = qPanel(l, goPara); root.appendChild(qEl); }
     if (ptFilter === 'gp') { list.style.display = 'none'; gpEl = gpPanel(l, goPara); root.appendChild(gpEl); }
     if (ptFilter === 'story') { list.style.display = 'none'; msEl = msPanel(l, goPara); root.appendChild(msEl); }
@@ -5498,10 +5583,11 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         if (qEl) { qEl.remove(); qEl = null; }
         if (gpEl) { gpEl.remove(); gpEl = null; }
         if (msEl) { msEl.remove(); msEl = null; }
-        list.style.display = (nf === 'pins' || nf === 'gen' || nf === 'exc' || nf === 'clin' || nf === 'q' || nf === 'gp' || nf === 'story') ? 'none' : '';
+        list.style.display = (nf === 'pins' || nf === 'gen' || nf === 'exc' || nf === 'tj' || nf === 'q' || nf === 'gp' || nf === 'story') ? 'none' : '';
         if (nf === 'pins') { pinsEl = lecPins(l); root.insertBefore(pinsEl, list); }
         else if (nf === 'gen') { genEl = lecGen(l, goPara); root.insertBefore(genEl, list); }
-        else if (nf === 'exc' || nf === 'clin') { pnEl = pnPanel(l, nf, goPara); root.insertBefore(pnEl, list); }
+        else if (nf === 'tj') { msEl = tjPanel(l); root.insertBefore(msEl, list); }
+        else if (nf === 'exc') { pnEl = pnPanel(l, nf, goPara); root.insertBefore(pnEl, list); }
         else if (nf === 'q') { qEl = qPanel(l, goPara); root.insertBefore(qEl, list); }
         else if (nf === 'gp') { gpEl = gpPanel(l, goPara); root.insertBefore(gpEl, list); }
         if (nf === 'story') { msEl = msPanel(l, goPara); root.insertBefore(msEl, list); }
@@ -5538,9 +5624,9 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var mbar = mapBar(l); if (mbar) { root.appendChild(h('div', { class: 'map-sp', style: 'height:78px' })); root.appendChild(mbar); }
 
     function isStarred(c) { return !!c.s || !!(l.pstars && l.pstars[c.g || '']); }
-    function matches(c) { return (ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin' || ptFilter === 'q' || ptFilter === 'gp' || ptFilter === 'story') ? false : ptFilter === 'all' ? true : ptFilter === 'none' ? !c.r : ptFilter === 'star' ? isStarred(c) : ptFilter === 'vh' ? !!c.x : ptFilter === 'num' ? hasNum(c.t) : ptFilter === 'chg' ? !!(c.nw || c.up) : c.r === ptFilter; }
+    function matches(c) { return (ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'tj' || ptFilter === 'q' || ptFilter === 'gp' || ptFilter === 'story') ? false : ptFilter === 'all' ? true : ptFilter === 'none' ? !c.r : ptFilter === 'star' ? isStarred(c) : ptFilter === 'vh' ? !!c.x : ptFilter === 'num' ? hasNum(c.t) : ptFilter === 'chg' ? !!(c.nw || c.up) : c.r === ptFilter; }
     function syncEmpty() {
-      var has = !!list.querySelector('.mz-pt') || ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'clin' || ptFilter === 'q' || ptFilter === 'gp';
+      var has = !!list.querySelector('.mz-pt') || ptFilter === 'pins' || ptFilter === 'gen' || ptFilter === 'exc' || ptFilter === 'tj' || ptFilter === 'q' || ptFilter === 'gp';
       empty.hidden = has; empty.textContent = l.cards.length ? t.noMatch : t.noPts;
     }
     function dropCard(card) {
@@ -5559,7 +5645,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       l.cards.forEach(function (c) { k[c.x ? 'x' : c.r === 'e' ? 'e' : c.r === 'h' ? 'h' : 'n']++; });
       nE.textContent = k.e; nH.textContent = k.h; nX.textContent = k.x; nN.textContent = k.n;
       cDone.textContent = tl.d; cOf.textContent = ' / ' + tl.t; var full = tl.t > 0 && tl.d >= tl.t; cPct.textContent = Math.round(pct) + '%' + (full ? ' 🏆' : ''); doneCard.classList.toggle('gold', full); neon.classList.toggle('gold', full); setTop(pct);
-      var cnt = { all: tl.t, none: tl.t - tl.d, e: tl.e, h: tl.h, star: l.cards.filter(isStarred).length, vh: l.cards.filter(function (c) { return c.x; }).length, num: l.cards.filter(function (c) { return hasNum(c.t); }).length, chg: l.cards.filter(function (c) { return c.nw || c.up; }).length, gen: gnItems(l).length, exc: (l.exc || []).length, clin: (l.clin || []).length, q: l.cards.filter(function (c) { return c.isChannelCandidate; }).length, gp: (l.goldenPath && l.goldenPath.items) ? l.goldenPath.items.length : 0, pins: (S.pins || []).filter(function (q) { return q.lid ? q.lid === l.id : q.lec === l.name; }).length };
+      var cnt = { all: tl.t, none: tl.t - tl.d, e: tl.e, h: tl.h, star: l.cards.filter(isStarred).length, vh: l.cards.filter(function (c) { return c.x; }).length, num: l.cards.filter(function (c) { return hasNum(c.t); }).length, chg: l.cards.filter(function (c) { return c.nw || c.up; }).length, gen: gnItems(l).length, exc: (l.exc || []).length, tj: (l.tj && l.tj.text) ? 1 : 0, q: l.cards.filter(function (c) { return c.isChannelCandidate; }).length, gp: (l.goldenPath && l.goldenPath.items) ? l.goldenPath.items.length : 0, pins: (S.pins || []).filter(function (q) { return q.lid ? q.lid === l.id : q.lec === l.name; }).length };
       cnt.story = l.memoryStories ? l.memoryStories.items.length : 0;
       fl.forEach(function (f) { fbs[f[0]].textContent = f[1] + ' (' + cnt[f[0]] + ')'; });
       da.disabled = !l.cards.length;
@@ -5691,12 +5777,14 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     function fillList() {
       list.textContent = '';
-      var order = [], by = new Map(), grouped = l.cards.some(function (c) { return c.g; });
+      var order = [], by = new Map(), grouped = !l.examsOnly && l.cards.some(function (c) { return c.g; });
       l.cards.forEach(function (c) { var g = c.g || ''; if (!by.has(g)) { by.set(g, []); order.push(g); } by.get(g).push(c); });
       /* hierarchy: ancestor path of every group, from the level of each heading (1-3) */
       var lvMap = l.lv || {}, pathOf = {}, stack = [];
       function lvOf(g) { var v = lvMap[g]; return v >= 1 && v <= 3 ? v : 1; }
+      if (ptFilter === 'all') order.sort(function (a, b) { return isExt(a) - isExt(b); });
       order.forEach(function (g) {
+        if (isExt(g)) stack = [];
         stack = stack.slice(0, lvOf(g) - 1); stack.push(g || A().other); pathOf[g] = stack.slice();
       });
       if (!grouped) l.cards.forEach(function (c) { if (matches(c)) list.appendChild(buildCard(c)); });
@@ -5734,6 +5822,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         }); });
       }
     }
+    mvRefresh = function () { if (root.contains(list)) fillList(); };
     fillList(); updateLive();
     mzTimer = setInterval(function () {
       if (!document.body.contains(hud)) { clearInterval(mzTimer); mzTimer = null; return; }
@@ -5779,6 +5868,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     opn.addEventListener('click', function () { curLec = { sid: sub.id, id: l.id }; mzReset(); tabPos = {}; ptFilter = 'all'; impOpen = false; impMsg = ''; renderStudyView(); window.scrollTo(0, 0); });
     var star = h('span', { class: 'lec-star', text: '⭐', title: dt('أُنجزت أسئلة دورات هذه المحاضرة', 'Course questions done') });
     var nm = h('div', { class: 'lec-name' }, [star, opn]);
+    if (l.examsOnly) nm.appendChild(h('span', { class: 'eo-badge', text: '⭐ دورات فقط' }));
     if (l.url) {
       var link = h('a', { class: 'ext', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t.openLec, title: t.openLec });
       link.innerHTML = EXT; nm.appendChild(link);
@@ -7743,8 +7833,14 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         var cl = null; cs.lectures.forEach(function (x) { if (x.name === nl.name && x.doc === nl.doc) cl = x; });
         if (!cl) { cs.lectures.push(nl); return; }
         mergeLog(cl.log, nl.log);
+        var gone = cl.gone = Object.assign({}, cl.gone);
+        Object.keys(nl.gone || {}).forEach(function (k) { gone[k] = Math.max(gone[k] || 0, nl.gone[k]); });
+        var alive = function (c) { return !(gone[c.id] && gone[c.id] >= (c.mv || 0)); };
+        cl.cards = cl.cards.filter(alive);
+        if (nl.examsOnly) cl.examsOnly = true;
+        if (nl.tj && (!cl.tj || (nl.tj.at || 0) > (cl.tj.at || 0))) cl.tj = nl.tj;
         var seen = {}, byId = {}; cl.cards.forEach(function (c) { seen[(c.g || '') + '|' + c.t] = c; byId[c.id] = c; });
-        nl.cards.forEach(function (c) { var k = (c.g || '') + '|' + c.t, o = byId[c.id] || seen[k]; if (o) { if (!o.r && c.r) o.r = c.r; if (c.s) o.s = 1; if (c.isChannelCandidate) o.isChannelCandidate = 1; if (c.chSent) o.chSent = 1; if (c.cq && !o.cq) o.cq = c.cq; if (c.x) o.x = 1; if (c.up && !o.up && o.t !== c.t) { o.old = c.old || o.t; o.t = c.t; o.up = 1; } } else if (cl.cards.length < 3000) { seen[k] = c; byId[c.id] = c; cl.cards.push(c); } });
+        nl.cards.filter(alive).forEach(function (c) { var k = (c.g || '') + '|' + c.t, o = byId[c.id] || (c.cq ? null : seen[k]); if (o) { if ((c.mv || 0) > (o.mv || 0)) { o.mv = c.mv; if (c.g) o.g = c.g; else delete o.g; } if ((c.dup || 0) > (o.dup || 0)) o.dup = c.dup; if (!o.r && c.r) o.r = c.r; if (c.s) o.s = 1; if (c.isChannelCandidate) o.isChannelCandidate = 1; if (c.chSent) o.chSent = 1; if (c.cq && !o.cq) o.cq = c.cq; if (c.x) o.x = 1; if (c.up && !o.up && o.t !== c.t) { o.old = c.old || o.t; o.t = c.t; o.up = 1; } } else if (cl.cards.length < 3000) { seen[k] = c; byId[c.id] = c; cl.cards.push(c); } });
         (nl.maps || []).forEach(function (m) { if (!cl.maps) cl.maps = []; if (!cl.maps.some(function (z) { return z.id === m.id; }) && cl.maps.length < 30) cl.maps.push(m); });
         Object.keys(nl.figs || {}).forEach(function (k) { if (!cl.figs) cl.figs = {}; if (!cl.figs[k]) cl.figs[k] = nl.figs[k]; });
         Object.keys(nl.imgs || {}).forEach(function (k) { if (!cl.imgs) cl.imgs = {}; if (!cl.imgs[k] || (nl.imgs[k].at || 0) > (cl.imgs[k].at || 0)) cl.imgs[k] = nl.imgs[k]; });
