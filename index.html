@@ -169,7 +169,9 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{background-color:#2
 .cq-hint{font-size:12px;opacity:.75}
 .pn-wi{border-inline-start:3px solid #60a5fa;padding-inline-start:8px;margin:6px 0}
 .cq-dup{display:inline-block;margin:0 6px;padding:0 8px;border:2px solid #e8a317;border-radius:8px;color:#e8a317}
-.cq-mv{margin-top:6px;align-self:flex-start}
+.cq-head{display:block}
+#vSubject .mz-hud .mz-bar{display:flex;width:100%;min-width:0;max-width:100%;white-space:nowrap;touch-action:pan-x pan-y;overscroll-behavior-x:contain;cursor:grab}
+#vSubject .mz-hud .mz-bar:active{cursor:grabbing}
 .eo-badge{margin:0 6px;padding:1px 8px;border:1px solid #e8a317;border-radius:99px;font-size:.75em;white-space:nowrap}
 .mv-sel{width:100%;font-size:16px;padding:8px;margin:4px 0 10px}
 .tj-body{line-height:1.9;margin-top:10px}.tj-body mark{background:rgba(232,163,23,.22);color:inherit;font-weight:700;border-radius:4px;padding:0 3px}
@@ -5386,15 +5388,30 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (!(cur.tj && cur.tj.text) && !tjTried[id] && src().length) { tjTried[id] = 1; setTimeout(gen, 0); }
     return wrap;
   }
+  function mvBtn(c) {
+    var b = h('button', { class: 'ib cq-mv', type: 'button', title: 'نقل المكان', 'aria-label': 'نقل المكان', text: '🔀' });
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openMove(c.id, b.closest('.mz-pt')); });
+    return b;
+  }
+  function dragScroll(el) {
+    var x = 0, left = 0, down = false, moved = false;
+    el.addEventListener('pointerdown', function (e) { moved = false; if (e.pointerType !== 'mouse' || e.button) return; down = true; x = e.clientX; left = el.scrollLeft; });
+    el.addEventListener('pointermove', function (e) { if (!down) return; if (!e.buttons) { down = false; return; } var d = e.clientX - x; if (Math.abs(d) > 5) moved = true; if (moved) el.scrollLeft = left - d; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { el.addEventListener(n, function () { down = false; }); });
+    el.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    el.addEventListener('wheel', function (e) {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault(); el.scrollLeft += (getComputedStyle(el).direction === 'rtl' ? -1 : 1) * e.deltaY;
+    }, { passive: false });
+  }
   function cqBody(c) {
     var q = c.cq, wrap = h('div', { class: 'mz-t cq-body', dir: 'auto' });
-    var main = h('div', { class: 'cq-main', dir: 'auto' }, [h('span', { class: 'cq-star', title: dt('سؤال دورة', 'Course question'), text: '⭐ ' }), rich('span', { class: 'cq-q' }, cqLines(q.q).replace(/\s*\n+\s*/g, ' '))]);
+    var head = h('div', { class: 'cq-head', dir: 'auto' }, [h('span', { class: 'cq-star', title: dt('سؤال دورة', 'Course question'), text: '⭐ ' })]);
+    if (c.dup) head.appendChild(h('b', { class: 'cq-dup', text: c.dup > 1 ? '(مكرر ×' + c.dup + ')' : '(مكرر)' }));
+    head.appendChild(rich('span', { class: 'cq-q' }, cqLines(q.q).replace(/\s*\n+\s*/g, ' ').trim()));
+    var main = h('div', { class: 'cq-main', dir: 'auto' }, [head]);
     q.ok.forEach(function (o) { main.appendChild(rich('span', { class: 'cq-ok', dir: 'auto' }, '✅ ' + String(o).replace(/\s*\n+\s*/g, ' '))); });
-    if (c.dup) main.insertBefore(h('b', { class: 'cq-dup', text: c.dup > 1 ? '(مكرر ×' + c.dup + ')' : '(مكرر)' }), main.children[1]);
     wrap.appendChild(main);
-    var mvb = h('button', { class: 'btn mini cq-mv', type: 'button', text: '🔀 نقل المكان' });
-    mvb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openMove(c.id, mvb.closest('.mz-pt')); });
-    wrap.appendChild(mvb);
     if (q.bad.length) wrap.appendChild(h('div', { class: 'cq-bads', dir: 'auto' }, q.bad.map(function (o) { return rich('span', { class: 'cq-bad' }, '❌ ' + String(o).replace(/\s*\n+\s*/g, ' ')); })));
     return wrap;
   }
@@ -5501,7 +5518,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     root.appendChild(scopedChat(sub, l));
 
     if (ptFilter === 'sum' || ptFilter === 'clin') ptFilter = 'all';   /* the removed «ملخص عام» tab can no longer be opened (old remembered state) */
-    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['story', '📖 قصص الحفظ'], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['exc', dt('⚠️ الاستثناءات', '⚠️ Exceptions')], ['gp', dt('💎 المسار الذهبي', '💎 Golden path')], ['q', dt('❓ أسئلة القناة', '❓ Channel questions')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌'], ['tj', '📋 تجميعات دورات']], fbs = {};
+    var fl = [['all', t.mzAll], ['none', t.mzNone], ['e', t.mzE], ['h', t.mzH], ['vh', dt('صعب جداً 🔥', 'Very hard 🔥')], ['star', dt('النجوم / أسئلة الدورات ⭐', 'Stars / Course questions ⭐')], ['tj', '📋 تجميعات دورات'], ['story', '📖 قصص الحفظ'], ['gen', dt('📋 الشامل', '📋 Comprehensive')], ['exc', dt('⚠️ الاستثناءات', '⚠️ Exceptions')], ['gp', dt('💎 المسار الذهبي', '💎 Golden path')], ['q', dt('❓ أسئلة القناة', '❓ Channel questions')], ['num', dt('الأرقام 🔢', 'Numbers 🔢')], ['chg', dt('🆕✏️ جديد / محدّث', '🆕✏️ New / updated')], ['pins', 'Overview 📌']], fbs = {};
     var bar = h('div', { class: 'mz-bar', role: 'group', 'aria-label': t.mz });
     fl.forEach(function (f) {
       var b = h('button', { class: 'mz-f', type: 'button', 'aria-pressed': ptFilter === f[0] ? 'true' : 'false' });
@@ -5514,7 +5531,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     if (!l.cards.length) da.disabled = true;
     arm(da, function () { l.cards = []; l.figs = {}; l.lv = {}; save(); renderStudyView(); }, t.sure);
     var bar2 = h('div', { class: 'mz-bar mz-tools' }, [ib, da]);
-    hud.appendChild(bar);   /* the filter bar lives in the sticky HUD: one thin glass line under speed / done / streak */
+    hud.appendChild(bar); dragScroll(bar);   /* the filter bar lives in the sticky HUD: one thin glass line under speed / done / streak */
     root.appendChild(bar2);
     root.appendChild(resetPanel(l));
 
@@ -5770,7 +5787,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       });
       card.appendChild(txt);
       var exw = cqEx(c);
-      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), exw ? exw._btn : null, c.cq ? null : star, qc, fire, aiLink('ib ai-s', '\uD83D\uDD0D', c.cq ? cqAsk(c) : A().qCard + plainTx(c.t), A().search), expBtn(l, c), editCardBtn(l, c, function () { repaintCardEl(card, c); updateHud(); if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); } }), del]));
+      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), exw ? exw._btn : null, c.cq ? null : star, qc, fire, aiLink('ib ai-s', '\uD83D\uDD0D', c.cq ? cqAsk(c) : A().qCard + plainTx(c.t), A().search), expBtn(l, c), c.cq ? mvBtn(c) : null, editCardBtn(l, c, function () { repaintCardEl(card, c); updateHud(); if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); } }), del]));
       if (exw) card.appendChild(exw);
       paint(card, c); paintStar(); paintQ(); paintX();
       return card;
@@ -6077,6 +6094,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     tools.push(h('span', { class: 'mz-mini', text: c.r === 'e' ? t.mzE : c.r === 'h' ? t.mzH : '' }));
     var exw2 = cqEx(c); if (exw2) tools.push(exw2._btn);
+    if (c.cq) tools.push(mvBtn(c));
     tools.push(editCardBtn(l, c, function () { repaintCardEl(card, c); }));
     card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : '') }, [txt, h('div', { class: 'mz-row' }, tools), exw2]);
     if (c.r) card.setAttribute('data-r', c.r); if (c.s) card.setAttribute('data-s', '1'); if (c.x) card.setAttribute('data-x', '1');
