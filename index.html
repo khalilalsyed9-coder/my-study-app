@@ -1622,6 +1622,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       audio: cleanAudio(l.audio),
       lr: (typeof l.lr === 'string' && l.lr) ? l.lr.slice(0, 40) : '',
       tsec: (function (n) { n = Math.round(Number(n)); return (isFinite(n) && n > 0) ? Math.min(n, 360000000) : 0; })(l.tsec),
+      pdfGone: +l.pdfGone || 0,
       pdfUrl: (typeof l.pdfUrl === 'string' && /^(https:\/\/|pdfs:)/.test(l.pdfUrl)) ? l.pdfUrl.slice(0, 500) : ''
     };
   }
@@ -1908,7 +1909,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
   /* PDFs live in the private bucket under <user.id>/...; data stores the reference 'pdfs:<path>' */
   function cloudSetUrl(key, ref) {
     var p = key.split(':');
-    if (p[0] === 'lec') { var l = findLec(p[1]); if (l) { l.pdfUrl = ref; trySave(); } }
+    if (p[0] === 'lec') { var l = findLec(p[1]); if (l) { l.pdfUrl = ref; trySave(); } }   /* pdfGone stays: it only blocks stale links from other devices */
     else if (p[0] === 'de' && DE.levels[p[1]] && (p[2] === 'k' || p[2] === 'a')) { DE.levels[p[1]].urls[p[2]] = ref; deSave(); }
   }
   function cloudUploadFile(key, file) {
@@ -7241,7 +7242,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     MTW.busy = true; var old = btn.textContent; btn.disabled = true; btn.textContent = '⏳';
     var all = [], files = [], done = 0;
     mtAll('', all, 0).then(function () {
-      files = all.filter(function (p) { return aud ? /^audio_notes\//.test(p) : !/^audio_notes\//.test(p); });
+      files = all.filter(function (p) { return aud ? /^audio_notes\//.test(p) : !/^audio_notes\//.test(p) && /\.pdf$/i.test(p); });
       var chunks = []; for (var i = 0; i < files.length; i += 100) chunks.push(files.slice(i, i + 100));
       return chunks.reduce(function (p, ch) {
         return p.then(function () { return sb.storage.from('pdfs').remove(ch).then(function (r) { if (r.error) throw r.error; done += ch.length; }); });
@@ -7250,6 +7251,10 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       if (aud) {
         audStopPlay();
         S.study.subjects.forEach(function (s) { s.lectures.forEach(function (lc) { if (lc.audio && Object.keys(lc.audio).length) lc.audio = {}; }); });
+        save(); flushSave();
+      } else {
+        var now = Date.now();
+        S.study.subjects.forEach(function (s) { s.lectures.forEach(function (lc) { lc.pdfUrl = ''; lc.pdfGone = now; delete lc.pdfData; delete lc.rawText; }); });
         save(); flushSave();
       }
       toast('🗑️ ' + dt('تم حذف ' + done + ' ملف' + (aud ? ' صوتي' : ' PDF') + ' من السحابة', done + ' ' + (aud ? 'audio' : 'PDF') + ' file(s) deleted from the cloud'), 4500);
@@ -7261,7 +7266,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     });
   }
   function wipeCard() {
-    var bp = h('button', { class: 'btn qb', type: 'button', style: 'border-color:#f0786f;color:#f0786f', text: '🗑️ ' + dt('مسح كل سحابة الـ PDF', 'Delete all PDF cloud files') });
+    var bp = h('button', { class: 'btn qb', type: 'button', style: 'border-color:#f0786f;color:#f0786f;height:auto;white-space:normal', text: '🧹 ' + dt('حذف جميع الـ PDFات وتخفيف البيانات (مع إبقاء البطاقات)', 'Delete all PDFs and slim the data (cards stay)') });
     var ba = h('button', { class: 'btn qb', type: 'button', style: 'border-color:#f0786f;color:#f0786f', text: '🗑️ ' + dt('مسح كل سحابة الصوت', 'Delete all audio cloud files') });
     bp.addEventListener('click', function (ev) { ev.preventDefault(); mtWipe('pdf', bp); });
     ba.addEventListener('click', function (ev) { ev.preventDefault(); mtWipe('audio', ba); });
@@ -7893,7 +7898,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         Object.keys(nl.imgs || {}).forEach(function (k) { if (!cl.imgs) cl.imgs = {}; if (!cl.imgs[k] || (nl.imgs[k].at || 0) > (cl.imgs[k].at || 0)) cl.imgs[k] = nl.imgs[k]; });
         if (!cl.url && nl.url) cl.url = nl.url;
         if ((nl.tsec || 0) > (cl.tsec || 0)) cl.tsec = nl.tsec;
-        if (!cl.pdfUrl && nl.pdfUrl) cl.pdfUrl = nl.pdfUrl;
+        if ((nl.pdfGone || 0) > (cl.pdfGone || 0)) { cl.pdfGone = nl.pdfGone; cl.pdfUrl = nl.pdfUrl || ''; } else if (!cl.pdfUrl && nl.pdfUrl && !cl.pdfGone) cl.pdfUrl = nl.pdfUrl;
         if (!cl.lr && nl.lr) cl.lr = nl.lr;
         mergeLecList(cl, 'clin', nl.clin, ['story', 'links', 'steps', 'next', 'gist', 'wi', 'root', 'vals', 'rule']);
         mergeLecList(cl, 'exc', nl.exc, ['t', 'x', 'w', 'g']);
