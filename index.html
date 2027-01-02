@@ -308,6 +308,9 @@ body:has(.map-bar) .sb-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 @keyframes lecPulse{50%{box-shadow:0 0 36px 8px rgba(34,211,238,.9)}}
 .idea-prog{margin-top:6px}.idea-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.28);overflow:hidden}.idea-bar i{display:block;height:100%;transition:width .3s,background .3s}
 .idea-done.on{background:#14532d!important;color:#bbf7d0!important;border-color:#22c55e!important}
+.gm-models{display:grid;gap:6px;margin-bottom:10px}
+.gm-model-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto;text-align:start}
+.gm-model-b[aria-pressed="true"]{border-color:#5fe0bd;background:rgba(95,224,189,.16)}
 </style>
 </head><body>
 <div id="topLine" aria-hidden="true"></div>
@@ -5292,11 +5295,14 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var src = whereCard(id), root = document.getElementById('modal-root');
     if (!src || !root || root.firstChild) return;
     var selS = h('select', { class: 'mv-sel' }), selL = h('select', { class: 'mv-sel' }), selG = h('select', { class: 'mv-sel' });
+    var newG = h('input', { type: 'text', class: 'mv-sel', maxlength: '140', dir: 'auto', placeholder: 'اسم الفكرة الجديدة (اختياري)' });
     function opt(sel, v, t) { sel.appendChild(h('option', { value: v, text: t })); }
     function sub() { return S.study.subjects.filter(function (s) { return s.id === selS.value; })[0]; }
     function lec() { return findLec(selL.value); }
     function fillG() {
       var l = lec(), seen = {}; selG.textContent = ''; ok.disabled = !l; if (!l) return;
+      newG.disabled = !!l.examsOnly; if (l.examsOnly) newG.value = '';
+      selG.disabled = !!newG.value.trim();
       if (l.examsOnly) { opt(selG, '', 'إضافة مباشرة (دورات فقط)'); return; }
       (l.cards || []).forEach(function (c) { if (c.g && !isExt(c.g) && !seen[c.g]) { seen[c.g] = 1; opt(selG, c.g, c.g); } });
       opt(selG, EXT, EXT);
@@ -5311,22 +5317,25 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     S.study.subjects.forEach(function (s) { opt(selS, s.id, s.name || s.title || s.id); });
     selS.value = src.s.id; selS.addEventListener('change', fillL); selL.addEventListener('change', fillG); fillL();
     var box = h('div', { class: 'ai-modal' }, [h('div', { class: 'ai-dlg', role: 'dialog', 'aria-modal': 'true' }, [h('h3', { text: '🔀 نقل المكان' }),
-      h('div', { class: 'ai-bd' }, [h('label', { text: 'المادة' }), selS, h('label', { text: 'المحاضرة' }), selL, h('label', { text: 'الفكرة / الفقرة' }), selG]),
+      h('div', { class: 'ai-bd' }, [h('label', { text: 'المادة' }), selS, h('label', { text: 'المحاضرة' }), selL, h('label', { text: 'الفكرة / الفقرة' }), selG, h('label', { text: '➕ إنشاء فكرة جديدة' }), newG]),
       h('div', { class: 'ai-acts' }, [ok, no])])]);
+    newG.addEventListener('input', function () { selG.disabled = !!newG.value.trim(); });
     function shut() { box.remove(); unlockScroll(); }
     no.addEventListener('click', shut);
     ok.addEventListener('click', function () {
       var now = whereCard(id), dst = lec(); if (!now || !dst) { shut(); return; }
-      var g = selG.value, c = now.c;
+      var made = newG.value.trim().slice(0, 140), g = made || selG.value, c = now.c;
       if (dst === now.l && g === (c.g || '')) { shut(); return; }
       if (dst !== now.l && (dst.cards || []).length >= 3000) { toast('المحاضرة المستهدفة ممتلئة'); return; }
       c.mv = Date.now(); if (g) c.g = g; else delete c.g;
+      var isNew = made && !(dst.cards || []).some(function (x) { return x !== c && x.g === made; });
       if (dst !== now.l) {
         now.l.cards.splice(now.l.cards.indexOf(c), 1);
         (now.l.gone = now.l.gone || {})[id] = c.mv;
         if (dst.gone) delete dst.gone[id];
+        if (now.l.exps && now.l.exps[id]) { (dst.exps = dst.exps || {})[id] = now.l.exps[id]; delete now.l.exps[id]; }
         (dst.cards = dst.cards || []).push(c);
-      }
+      } else if (isNew) { dst.cards.splice(dst.cards.indexOf(c), 1); dst.cards.push(c); }
       saveNow(); shut();
       keepPlace(function () { if (cardEl) cardEl.remove(); if (mvRefresh) mvRefresh(); });
       toast('✓ تم النقل');
@@ -5456,10 +5465,19 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       });
       grid.appendChild(b);
     }
-    act(dt('🗑️ تصفير أسئلة الدورات (النجوم) ⭐', '🗑️ Clear course questions ⭐'), n.cq,
-      dt('سيتم حذف ' + n.cq + ' سؤال دورة من هذه المحاضرة ومن تبويب «أسئلة الدورات» (وتُزال علامة ⭐ من أي بطاقة عادية). لن تُمسّ البطاقات العادية الأخرى. هل أنت متأكد؟',
-        'Delete ' + n.cq + ' course questions from this lecture and the course tab (⭐ is also removed from normal cards). Other cards stay. Sure?'),
-      function () { l.cards = l.cards.filter(function (c) { return !c.cq; }); l.cards.forEach(function (c) { delete c.s; }); }, true);
+    var rzq = h('button', { class: 'btn danger', type: 'button', text: '🗑️ تصفير الدورات (' + n.cq + ')' });
+    rzq.disabled = !n.cq;
+    rzq.addEventListener('click', function () {
+      var lc = findLec(l.id) || l, del = lc.cards.filter(function (c) { return c.cq; });
+      if (!del.length || !confirm('سيتم حذف جميع أسئلة الدورات (' + del.length + ') من هذه المحاضرة نهائياً. بطاقات الشرح العادية لن تُمس. متأكد؟')) return;
+      var now = Date.now(); lc.gone = lc.gone || {};
+      del.forEach(function (c) { lc.gone[c.id] = now; if (lc.exps) delete lc.exps[c.id]; });
+      lc.cards = lc.cards.filter(function (c) { return !c.cq; });
+      saveNow(); rzq.textContent = '🗑️ تصفير الدورات (0)'; rzq.disabled = true;
+      keepPlace(function () { if (mvRefresh) mvRefresh(); });
+      toast('✓ تم حذف أسئلة الدورات');
+    });
+    grid.appendChild(rzq);
     act(dt('♻️ تصفير السهل', '♻️ Reset Easy'), n.e, dt('سيُعاد تقييم ' + n.e + ' بطاقة سهلة إلى «الباقي» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.e + ' easy cards to “Remaining” (nothing is deleted). Sure?'),
       function () { l.cards.forEach(function (c) { if (c.r === 'e') c.r = ''; }); });
     act(dt('♻️ تصفير الصعب', '♻️ Reset Hard'), n.h, dt('سيُعاد تقييم ' + n.h + ' بطاقة صعبة إلى «الباقي» (لا يُحذف شيء). متأكد؟', 'Reset ' + n.h + ' hard cards to “Remaining” (nothing is deleted). Sure?'),
@@ -5787,7 +5805,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
       });
       card.appendChild(txt);
       var exw = cqEx(c);
-      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), exw ? exw._btn : null, c.cq ? null : star, qc, fire, aiLink('ib ai-s', '\uD83D\uDD0D', c.cq ? cqAsk(c) : A().qCard + plainTx(c.t), A().search), expBtn(l, c), c.cq ? mvBtn(c) : null, editCardBtn(l, c, function () { repaintCardEl(card, c); updateHud(); if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); } }), del]));
+      card.appendChild(h('div', { class: 'mz-row' }, [h('div', { class: 'mz-b' }, bs), exw ? exw._btn : null, c.cq ? null : star, qc, fire, aiLink('ib ai-s', '\uD83D\uDD0D', c.cq ? cqAsk(c) : A().qCard + plainTx(c.t), A().search), expBtn(l, c), mvBtn(c), editCardBtn(l, c, function () { repaintCardEl(card, c); updateHud(); if (!matches(c)) { card.classList.add('leaving'); setTimeout(function () { dropCard(card); }, 260); } }), del]));
       if (exw) card.appendChild(exw);
       paint(card, c); paintStar(); paintQ(); paintX();
       return card;
@@ -5839,7 +5857,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
         }); });
       }
     }
-    mvRefresh = function () { if (root.contains(list)) fillList(); };
+    mvRefresh = function () { if (root.contains(list)) { fillList(); updateHud(); } };
     fillList(); updateLive();
     mzTimer = setInterval(function () {
       if (!document.body.contains(hud)) { clearInterval(mzTimer); mzTimer = null; return; }
@@ -6094,7 +6112,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     }
     tools.push(h('span', { class: 'mz-mini', text: c.r === 'e' ? t.mzE : c.r === 'h' ? t.mzH : '' }));
     var exw2 = cqEx(c); if (exw2) tools.push(exw2._btn);
-    if (c.cq) tools.push(mvBtn(c));
+    tools.push(mvBtn(c));
     tools.push(editCardBtn(l, c, function () { repaintCardEl(card, c); }));
     card = h('div', { class: 'mz-pt' + (c.cq ? ' cq' : '') }, [txt, h('div', { class: 'mz-row' }, tools), exw2]);
     if (c.r) card.setAttribute('data-r', c.r); if (c.s) card.setAttribute('data-s', '1'); if (c.x) card.setAttribute('data-x', '1');
@@ -7261,9 +7279,20 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     var gv = GKT[S.lang === 'en' ? 'en' : 'ar'];
     var gm = h('input', { type: 'text', id: 'gm-model', class: 'gm-in', autocomplete: 'off', spellcheck: 'false', dir: 'ltr', placeholder: GEMINI_DEF, 'aria-label': g.gModel }); gm.value = GS.gmodel;
     gm.addEventListener('input', function () { GS.gmodel = gm.value.trim(); gsSave(); });
+    var MODELS = [['gemini-3-flash-preview', 'الأسرع والأقوى للاستخدام اليومي والشرح'], ['gemini-2.5-flash', 'احتياطي (يُحوَّل حالياً إلى 3.5 Flash-Lite)'], ['gemini-2.5-flash-lite', 'الأخف والأسرع للضغط العالي'], ['gemini-3.1-pro-preview', 'الأعلى دقة للمهام المعقدة جداً']];
+    var chips = h('div', { class: 'gm-models' });
+    function paintM() { [].forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === (GS.gmodel || GEMINI_DEF) ? 'true' : 'false'); }); }
+    function setModel(v) { GS.gmodel = v.replace(/^models\//, '').slice(0, 80); gm.value = GS.gmodel; gsSave(); if (cloudUid && cloudReady) cloudPush(); paintM(); toast('✓ الموديل المفعّل: ' + (GS.gmodel || GEMINI_DEF)); }
+    MODELS.forEach(function (m) {
+      var b = h('button', { class: 'btn gm-model-b', type: 'button', 'data-m': m[0] }, [h('b', { dir: 'ltr', text: m[0] }), h('small', { text: m[1] })]);
+      b.addEventListener('click', function () { setModel(m[0]); }); chips.appendChild(b);
+    });
+    paintM(); gm.addEventListener('input', paintM);
+    var gmSave = h('button', { class: 'btn', type: 'button', text: '💾 حفظ وتفعيل الموديل' });
+    gmSave.addEventListener('click', function () { setModel(gm.value.trim()); });
     root.appendChild(h('div', { class: 'gm-card' }, [
-      h('h3', { text: g.settings }),
-      h('label', { class: 'gm-lbl' }, [h('span', { text: g.gModel }), gm]),
+      h('h3', { text: g.settings }), chips,
+      h('label', { class: 'gm-lbl' }, [h('span', { text: g.gModel }), gm]), gmSave,
       h('div', { class: 'gm-lbl' }, [h('span', { text: GS.gkeys.length ? g.keys(GS.gkeys.length) : g.noKeys }), h('span', { text: g.gNote })])
     ]));
     root.appendChild(gkVault(gv));
